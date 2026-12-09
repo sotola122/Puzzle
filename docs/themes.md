@@ -1,12 +1,11 @@
 # Themes
 
-A theme sets how a document looks: page layout, colours, fonts, the title page, and the style of headings, tables, alerts and code. Puzzle includes three themes. The profile selects one with `[theme] id`; the default is `@puzzle/blueprint`.
+A theme sets how a document looks: page layout, colours, fonts, the title page, and the style of headings, tables, alerts and code. Puzzle includes two themes. The profile selects one with `[theme] id`; the default is `@puzzle/blueprint`.
 
 | Theme | For | Look |
 | --- | --- | --- |
 | `@puzzle/blueprint` | Technical documents with a designed cover | Sans-serif, blue accent, a cover with one of seven geometric patterns, light tables |
 | `@puzzle/formal` | Design documents (設計書) in the conservative style of Japanese engineering specifications | Serif text, black and one dark navy, no patterns, a document control table, full-grid tables; prints well in black and white |
-| `@puzzle/plain` | Internal notes and READMEs | Sans-serif throughout, generous whitespace, one teal accent, a title block instead of a cover page, light tables |
 
 Every theme takes the same Markdown and the same settings, so changing `[theme] id` alone restyles a document. Only the cover settings are tied to a theme; see [Cover themes](#cover-themes).
 
@@ -14,7 +13,6 @@ Every theme takes the same Markdown and the same settings, so changing `[theme] 
 $ puzzle theme list
 @puzzle/blueprint  Blueprint  (cover themes: geometric, facet, mosaic, hexagon, isometric, wireframe, bauhaus; default: mosaic)
 @puzzle/formal  Formal  (cover themes: standard; default: standard)
-@puzzle/plain  Plain  (cover themes: titleblock; default: titleblock)
 ```
 
 `puzzle theme show formal` prints the colours, fonts and page area of a theme:
@@ -31,7 +29,7 @@ fonts: body Noto Serif CJK JP; heading Noto Sans CJK JP; mono Intel One Mono, No
 
 ## What every theme draws
 
-- A title page or title block with the title, the document number, version, date and author, the company, the confidentiality mark and, when `stamps` are set, a place for the sign-off.
+- A title page with the title, the document number, version, date and author, the company, the confidentiality mark and, when `stamps` are set, a place for the sign-off.
 - A revision history when `revisions` is set, and a table of contents.
 - A watermark when one is set, and the confidentiality mark and page numbers on the pages.
 - Numbered headings, numbered figures with captions, alerts, tables, footnotes and coloured code.
@@ -69,19 +67,6 @@ The style of a Japanese design document: restrained, with no decorative pattern.
 
 Fonts: the text is Noto Serif CJK JP, and the headings, table headers, header and footer are Noto Sans CJK JP. Code is Intel One Mono (bundled) then Noto Sans Mono CJK JP. None of the Japanese fonts is bundled; see [Fonts](#fonts). Noto Serif CJK JP covers the Latin letters of the text too.
 
-## Plain
-
-![A title block that opens the first page, and a body page with a light table and a note](images/theme-plain.png)
-
-Minimal and modern, with a text area of 150 x 243 mm:
-
-- **Title block** instead of a cover page: the confidentiality mark, the title, a short accent bar, one line with the document number, version, date and author, and one line with the company and department. When `stamps` are set, small empty boxes with their headings follow. The revision history and the table of contents come next, on the same page, and the first chapter follows them.
-- **Footer** only: the title (after the confidentiality mark) at the left, `page / total` at the right. There is no header.
-- Chapters flow on: they do not start a new page.
-- **Tables** are light: hairlines between the rows, one rule under the header, no band. **Alerts** are a faintly tinted box with an accent bar. **Code** is a light grey box without a border.
-
-Fonts: Inter and Intel One Mono (bundled), then Noto Sans CJK JP and Noto Sans Mono CJK JP from the system.
-
 ## Cover themes
 
 `[cover] theme`, or `cover-theme` in the front matter, names a cover theme of the theme in `[theme] id`. Cover themes belong to a theme, and a theme may have one fixed title page instead of patterns:
@@ -90,7 +75,6 @@ Fonts: Inter and Intel One Mono (bundled), then Noto Sans CJK JP and Noto Sans M
 | --- | --- |
 | `@puzzle/blueprint` | `geometric`, `facet`, `mosaic` (the default), `hexagon`, `isometric`, `wireframe`, `bauhaus` |
 | `@puzzle/formal` | `standard`: the title page described above |
-| `@puzzle/plain` | `titleblock`: the title block described above |
 
 The seven patterns of `@puzzle/blueprint`:
 
@@ -121,7 +105,7 @@ A profile that pins a blueprint pattern, such as `[cover] theme = "mosaic"`, fai
 
 ```sh
 puzzle theme use formal --cover standard   # theme and cover theme
-puzzle theme use plain                     # theme only
+puzzle theme use formal                    # theme only
 puzzle theme use --cover hexagon           # cover pattern only, within the current theme
 ```
 
@@ -138,7 +122,7 @@ Without writing a theme of your own, the profile can change:
 
 | Setting | Effect |
 | --- | --- |
-| `[theme] accent`, `accent2` | The two accent colours. In `@puzzle/blueprint` they colour headings, rules and diagrams; `@puzzle/formal` uses `accent` for links only; `@puzzle/plain` uses `accent` for numbers, links and alerts. Diagrams take their colours from the theme's colours |
+| `[theme] accent`, `accent2` | The two accent colours. In `@puzzle/blueprint` they colour headings, rules and diagrams; `@puzzle/formal` uses `accent` for links only. Diagrams take their colours from the theme's colours |
 | `[document] confidential-color` | Colour of the confidentiality mark |
 | `[fonts] body`, `heading`, `mono` | Font families, in order of preference |
 | `[fonts] dirs` | Directories with extra font files |
@@ -147,7 +131,7 @@ Without writing a theme of your own, the profile can change:
 
 ```toml
 [theme]
-id = "@puzzle/plain"
+id = "@puzzle/blueprint"
 accent = "#2457d6"
 
 [html]
@@ -164,9 +148,8 @@ Inter and Intel One Mono are bundled and used by the themes that name them. The 
 | --- | --- |
 | `@puzzle/blueprint` | Noto Sans CJK JP, Noto Sans Mono CJK JP |
 | `@puzzle/formal` | Noto Serif CJK JP, Noto Sans CJK JP, Noto Sans Mono CJK JP |
-| `@puzzle/plain` | Noto Sans CJK JP, Noto Sans Mono CJK JP |
 
-On Debian and Ubuntu, the package `fonts-noto-cjk` has all three. Puzzle looks in the theme, then in `dirs`, then in the system fonts. If a family listed in `[fonts]` or in the theme is missing, the build fails with `E_FONT_MISSING`, naming the family and the places searched. It does not substitute another font. The same fonts are used to draw the text in diagrams.
+On Debian and Ubuntu, the package `fonts-noto-cjk` has all of them. Puzzle looks in the theme, then in `dirs`, then in the system fonts. If a family listed in `[fonts]` or in the theme is missing, the build fails with `E_FONT_MISSING`, naming the family and the places searched. It does not substitute another font. The same fonts are used to draw the text in diagrams.
 
 Mixed Japanese and English text works as long as the Japanese family covers the Japanese characters.
 

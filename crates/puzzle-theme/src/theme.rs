@@ -16,7 +16,7 @@ use crate::tokens::{ColorTokens, FontFamilies, PageTokens, Rgb, Tokens};
 struct Themes;
 
 /// The bundled themes, `@puzzle/blueprint` first (it is the default).
-const BUILTIN_IDS: &[&str] = &["blueprint", "formal", "plain"];
+const BUILTIN_IDS: &[&str] = &["blueprint", "formal"];
 const BUNDLE_PREFIX: &str = "@puzzle/";
 const SHARED_DIR: &str = "_shared";
 const REQUIRED_FILES: &[&str] = &[
@@ -466,7 +466,7 @@ mod tests {
         let mut listed: Vec<String> = BUILTIN_IDS.iter().map(ToString::to_string).collect();
         listed.sort();
         assert_eq!(folders, listed);
-        assert_eq!(builtin_ids(), ["blueprint", "formal", "plain"]);
+        assert_eq!(builtin_ids(), ["blueprint", "formal"]);
     }
 
     #[test]
@@ -540,16 +540,12 @@ mod tests {
     }
 
     #[test]
-    fn the_formal_and_plain_themes_have_one_fixed_title_page_each() {
+    fn the_formal_theme_has_one_fixed_title_page() {
         let formal = resolve("@puzzle/formal", Path::new(".")).unwrap();
         assert_eq!(formal.cover_themes(), ["standard"]);
         assert_eq!(formal.tokens().default_cover, "standard");
         assert_eq!(formal.tokens().fonts.body, ["Noto Serif CJK JP"]);
         assert_eq!(formal.tokens().fonts.heading, ["Noto Sans CJK JP"]);
-
-        let plain = resolve("@puzzle/plain", Path::new(".")).unwrap();
-        assert_eq!(plain.cover_themes(), ["titleblock"]);
-        assert_eq!(plain.tokens().default_cover, "titleblock");
     }
 
     #[test]

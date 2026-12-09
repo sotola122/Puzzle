@@ -1,7 +1,7 @@
 //! Theme resolution, embedded bundled themes and the values passed to templates.
 //!
-//! A theme is a directory of files (see `themes/blueprint/`, `themes/formal/` and
-//! `themes/plain/`). The bundled themes are embedded in the binary; files several of them use
+//! A theme is a directory of files (see `themes/blueprint/` and
+//! `themes/formal/`). The bundled themes are embedded in the binary; files several of them use
 //! (fonts, alert icons, a Typst helper) live once in `themes/_shared/`, and a theme's
 //! `shared` list in `theme.toml` mounts them at the same path.
 //!

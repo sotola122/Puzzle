@@ -180,7 +180,7 @@ puzzle theme show <ID>
 puzzle theme use [<ID>] [--cover <NAME>]
 ```
 
-`list` prints the three bundled themes (`@puzzle/blueprint`, `@puzzle/formal` and `@puzzle/plain`) with their cover themes. `show` prints one theme's colours, fonts, page area and cover themes. `<ID>` is `@puzzle/<id>`, or just `<id>` for a bundled theme.
+`list` prints the two bundled themes (`@puzzle/blueprint` and `@puzzle/formal`) with their cover themes. `show` prints one theme's colours, fonts, page area and cover themes. `<ID>` is `@puzzle/<id>`, or just `<id>` for a bundled theme.
 
 `use` edits `config/build-profile.toml`, keeping its comments and layout:
 

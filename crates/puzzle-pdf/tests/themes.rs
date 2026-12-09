@@ -176,8 +176,7 @@ fn every_bundled_theme_compiles_a_full_document_without_warnings() {
         let theme = theme(id);
         let scratch = scratch(&format!("themes-full-{id}"));
         let pdf = render(&theme, &scratch, &filled(&theme), BODY);
-        // The plain theme has no cover page.
-        assert!(pdf.pages >= 4, "{id}: {} pages", pdf.pages);
+        assert!(pdf.pages >= 5, "{id}: {} pages", pdf.pages);
         assert!(
             pdf.warnings.is_empty(),
             "{id}: {:?}",

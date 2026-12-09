@@ -83,13 +83,13 @@ Values for the cover and the page footer.
 | `confidential` | text | none | Confidentiality mark. Empty means off |
 | `confidential-color` | `#rrggbb` | `#c8102e` | Colour of the mark |
 | `watermark` | text | none | Watermark text. Empty means off |
-| `stamps` | list of text | `[]` | Headings of the stamp boxes on the cover. `@puzzle/formal` turns them into its document control table (name, date and seal rows), `@puzzle/plain` into small sign-off boxes in the title block |
+| `stamps` | list of text | `[]` | Headings of the stamp boxes on the cover. `@puzzle/formal` turns them into its document control table (name, date and seal rows) |
 
 ### `[cover]`
 
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `theme` | text | the theme's default | Cover theme of the theme in `[theme] id`: a pattern of `@puzzle/blueprint`, `standard` for `@puzzle/formal`, `titleblock` for `@puzzle/plain`. A name the theme does not have is `E_COVER_UNKNOWN`; leave the key out to switch themes with `[theme] id` alone |
+| `theme` | text | the theme's default | Cover theme of the theme in `[theme] id`: a pattern of `@puzzle/blueprint` and `standard` for `@puzzle/formal`. A name the theme does not have is `E_COVER_UNKNOWN`; leave the key out to switch themes with `[theme] id` alone |
 | `ratio` | two numbers | `[7, 3]` | Relative sizes of the top-right and bottom-left patterns of `@puzzle/blueprint`; the other themes have no pattern. Both at least 0, the sum above 0 |
 | `seed` | integer | `0` | Changes the random arrangement of a `@puzzle/blueprint` pattern |
 
@@ -97,7 +97,7 @@ Values for the cover and the page footer.
 
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `id` | text | `@puzzle/blueprint` | The theme: `@puzzle/blueprint`, `@puzzle/formal` or `@puzzle/plain` ([Themes](themes.md)) |
+| `id` | text | `@puzzle/blueprint` | The theme: `@puzzle/blueprint` or `@puzzle/formal` ([Themes](themes.md)) |
 | `accent`, `accent2` | `#rrggbb` | the theme's | Replace the two accent colours |
 
 ### `[fonts]`

@@ -18,7 +18,7 @@ These pages come from [`fixtures/sample`](fixtures/sample), a short specificatio
 
 - One or more documents per workspace, written as Markdown split across files with `[include](path)` lines.
 - Diagrams and tables drawn from text by bundled renderers: Mermaid flowcharts, sequence, state, class, ER and XY charts, swimlanes, packet layouts, register maps, memory maps, interface specification tables (`apidoc`) and WaveDrom timing diagrams. Draw.io drawings are exported through the draw.io desktop application.
-- A PDF layout set by one of three bundled themes, chosen with `[theme] id`: `blueprint` (a cover with one of seven geometric patterns), `formal` (the conservative style of a Japanese design document: a title page with a document control table, serif text, ruled tables) and `plain` (minimal, with a title block instead of a cover). All of them give running headers and footers, a watermark, a confidentiality mark, a table of contents, a revision history, and numbered sections and figures. The HTML output follows the same design.
+- A PDF layout set by one of two bundled themes, chosen with `[theme] id`: `blueprint` (a cover with one of seven geometric patterns) and `formal` (the conservative style of a Japanese design document: a title page with a document control table, serif text, ruled tables). Both give running headers and footers, a watermark, a confidentiality mark, a table of contents, a revision history, and numbered sections and figures. The HTML output follows the same design.
 - A self-contained HTML file for every document, with CSS and images embedded.
 - Japanese and English text in the same document.
 - `puzzle lint`: 35 Japanese prose rules, with automatic fixes for many of them. `puzzle format` formats the Markdown sources.
@@ -58,7 +58,7 @@ puzzle watch           # rebuilds on change, preview at http://127.0.0.1:8000/
 | [Diagrams](docs/diagrams.md) | Mermaid, packet, register map, memory map, `apidoc`, WaveDrom and draw.io |
 | [Configuration](docs/configuration.md) | `build-targets.toml`, the build profile, overlays, environment variables, JSON Schema |
 | [Commands](docs/commands.md) | Every subcommand, its options and exit codes |
-| [Themes](docs/themes.md) | The three bundled themes, their title pages, fonts and HTML stylesheets |
+| [Themes](docs/themes.md) | The two bundled themes, their title pages, fonts and HTML stylesheets |
 | [Linting](docs/lint.md) | The 35 rules, presets, options, prh dictionaries, `--fix` |
 | [Migrating](docs/migrating.md) | Converting a profile version 1 workspace with `puzzle migrate` |
 | [Changelog](CHANGELOG.md) | What changed in each release |

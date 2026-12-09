@@ -67,7 +67,7 @@ Any modification of elk-layout made for Puzzle is kept in crates/dsl/puzzle-dsl-
 under EPL-2.0. The full text of the EPL-2.0 accompanies binary distributions.
 
 --------------------------------------------------------------------------------
-Inter 4.1 (bundled in themes/_shared/fonts/Inter, used by the blueprint and plain themes)
+Inter 4.1 (bundled in themes/_shared/fonts/Inter, used by the blueprint theme)
 License: SIL Open Font License 1.1 (themes/_shared/fonts/Inter/OFL-Inter.txt)
 Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
 

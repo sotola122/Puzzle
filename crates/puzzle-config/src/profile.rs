@@ -109,7 +109,7 @@ pub struct Document {
 pub struct Cover {
     /// A cover theme of the theme in `[theme] id`; `None` takes the theme's `default-cover`.
     /// The names differ per theme: `@puzzle/blueprint` has seven patterns, `@puzzle/formal` has
-    /// the title page `standard`, `@puzzle/plain` has the title block `titleblock`.
+    /// the title page `standard`.
     pub theme: Option<String>,
     pub ratio: (f64, f64),
     pub seed: i64,
@@ -129,8 +129,8 @@ impl Default for Cover {
 #[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
 #[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
 pub struct ThemeSelection {
-    /// The bundled themes are `@puzzle/blueprint` (the default), `@puzzle/formal` and
-    /// `@puzzle/plain`.
+    /// The bundled themes are `@puzzle/blueprint` (the default) and
+    /// `@puzzle/formal`.
     pub id: String,
     pub accent: Option<String>,
     pub accent2: Option<String>,

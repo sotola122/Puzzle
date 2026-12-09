@@ -1220,17 +1220,16 @@ mod theme {
         assert_eq!(code(&out), 0, "{}", stderr(&out));
         let listing = stdout(&out);
         let lines: Vec<&str> = listing.lines().collect();
-        assert_eq!(lines.len(), 3, "{listing}");
+        assert_eq!(lines.len(), 2, "{listing}");
         for (line, (id, cover)) in lines.iter().zip([
             ("@puzzle/blueprint", "mosaic"),
             ("@puzzle/formal", "standard"),
-            ("@puzzle/plain", "titleblock"),
         ]) {
             assert!(line.starts_with(id), "{line}");
             assert!(line.contains(&format!("default: {cover}")), "{line}");
         }
 
-        for id in ["blueprint", "formal", "plain"] {
+        for id in ["blueprint", "formal"] {
             for reference in [id.to_owned(), format!("@puzzle/{id}")] {
                 let out = ws.run(&["theme", "show", &reference]);
                 assert_eq!(code(&out), 0, "{}", stderr(&out));
@@ -1251,7 +1250,7 @@ mod theme {
         assert_eq!(code(&out), 1);
         let err = stderr(&out);
         assert!(err.contains("[E_THEME_UNKNOWN]"), "{err}");
-        for id in ["blueprint", "formal", "plain"] {
+        for id in ["blueprint", "formal"] {
             assert!(err.contains(&format!("@puzzle/{id}")), "{err}");
         }
     }
@@ -1278,11 +1277,11 @@ mod theme {
 
         // Without a pinned cover the id alone is enough.
         let ws = Workspace::init();
-        let out = ws.run(&["theme", "use", "plain"]);
+        let out = ws.run(&["theme", "use", "formal"]);
         assert_eq!(code(&out), 0, "{}", stderr(&out));
         assert!(
             ws.read("config/build-profile.toml")
-                .contains("id = \"@puzzle/plain\"")
+                .contains("id = \"@puzzle/formal\"")
         );
     }
 
@@ -1381,7 +1380,7 @@ mod schema {
     fn the_profile_schema_names_every_bundled_theme() {
         let out = Workspace::empty().run(&["schema", "profile"]);
         let schema = stdout(&out);
-        for id in ["blueprint", "formal", "plain"] {
+        for id in ["blueprint", "formal"] {
             assert!(schema.contains(&format!("@puzzle/{id}")), "{id}");
         }
     }
@@ -1599,7 +1598,7 @@ mod themes {
     #[test]
     fn the_sample_builds_in_every_theme_by_changing_the_id_alone() {
         let mut outputs = Vec::new();
-        for theme in ["blueprint", "formal", "plain"] {
+        for theme in ["blueprint", "formal"] {
             let (ws, pdf, html) = built_in(theme);
             assert!(pdf.starts_with(b"%PDF"), "{theme}");
             let document = lopdf::Document::load(ws.path("dist/sample/sample.pdf")).unwrap();

@@ -6,25 +6,18 @@
 // The cover is cover.typ with one of the themes in cover-themes/.
 // Spacing scale: 2 / 4 / 6 / 8 / 12 mm.
 
-#import "cover.typ": cover, corner-pattern, hair, mark, mark-band
+#import "cover.typ": cover, corner-pattern, mark, mark-band
 #import "text-kit.typ": code-breaks, code-run, ltrim, soft-break-points, soft-breaks
 
-#let ink = rgb("#16181d")
-#let mute = rgb("#5f6570")
-#let faint = rgb("#a4a9b1")
-#let blue = rgb("#2B5797")
-#let sky = rgb("#3AA0C8")
-#let red = rgb("#c8102e")
-// A neutral tint of `ink`: it stays a light grey in greyscale print.
-#let code-fill = color.mix((ink, 4%), (rgb("#ffffff"), 96%))
+// The colours of the document, set by `template` for `alert`, which runs in the body: a dictionary
+// of every colour role (ink, mute, faint, accent, accent2, confidential, rule, surface, code, tint,
+// watermark, alert-note ... alert-caution). The design names roles only; a colour theme gives them
+// their colours.
+#let palette = state("puzzle-blueprint-colors", none)
 
-#let alert-styles = (
-  note: (label: "Note", color: blue),
-  tip: (label: "Tip", color: rgb("#1b7a55")),
-  important: (label: "Important", color: rgb("#5b4bb5")),
-  warning: (label: "Warning", color: rgb("#a86a00")),
-  caution: (label: "Caution", color: red),
-)
+// The colour of an alert kind. A note follows the accent of the document.
+#let alert-color(c, kind) = if kind == "note" { c.accent } else { c.at("alert-" + kind) }
+#let alert-labels = (note: "Note", tip: "Tip", important: "Important", warning: "Warning", caution: "Caution")
 
 // The icon of a kind: `icons/alert-<kind>.svg` of the theme, drawn with `fill="currentColor"`;
 // the colour of the kind replaces it.
@@ -38,31 +31,30 @@
 #let alert-keep-together = 100mm
 
 #let alert(kind: "note", title: none, body) = {
-  let s = alert-styles.at(kind)
-  let heading-text = if title != none { title } else { s.label }
-  let content = {
-    block(below: 2mm, sticky: true, {
-      text(size: 9pt, weight: "bold", fill: s.color, {
-        alert-icon(kind, s.color)
-        h(1.5mm)
-        heading-text
-      })
-    })
-    ltrim(body)
-  }
-  let framed(breakable) = block(
-    width: 100%,
-    breakable: breakable,
-    above: 6mm,
-    below: 6mm,
-    inset: (left: 4mm, y: 1mm),
-    stroke: (left: 1.5pt + s.color),
-    content,
-  )
+  let heading-text = if title != none { title } else { alert-labels.at(kind) }
   // The height is measured at the width the alert has: the text width less the left inset.
   layout(size => context {
+    let color = alert-color(palette.get(), kind)
+    let content = {
+      block(below: 2mm, sticky: true, {
+        text(size: 9pt, weight: "bold", fill: color, {
+          alert-icon(kind, color)
+          h(1.5mm)
+          heading-text
+        })
+      })
+      ltrim(body)
+    }
     let height = measure(width: size.width - 4mm, content).height + 2mm
-    framed(height > alert-keep-together)
+    block(
+      width: 100%,
+      breakable: height > alert-keep-together,
+      above: 6mm,
+      below: 6mm,
+      inset: (left: 4mm, y: 1mm),
+      stroke: (left: 1.5pt + color),
+      content,
+    )
   })
 }
 
@@ -90,23 +82,32 @@
   logo: none, // path of the logo image
   // Marks on every page
   confidential: none, // text of the mark at the top left of every page; none leaves it out
-  confidential-color: red,
+  confidential-color: none,
   watermark: none, // text of the diagonal watermark on every page; none leaves it out
   // The cover
   cover-theme: "mosaic", // a file name in cover-themes/
   cover-ratio: (7, 3), // size of the top right pattern to the bottom left one
   cover-seed: 0, // another number gives another arrangement of the same pattern
   stamps: (), // headings of the stamp boxes, e.g. ("承認", "監査", "作成"); empty leaves them out
-  accent: blue,
-  accent2: sky,
+  accent: none,
+  accent2: none,
   revisions: (),
+  features: (), // feature statements: only the datasheet theme shows them
   toc-depth: 3, // 0 leaves the contents out
   number-depth: 4, // 0 leaves heading numbers out
   fonts: (body: ("Inter",), heading: ("Inter",), mono: ("Intel One Mono",)),
+  colors: none, // every colour role; see `palette`
   body,
 ) = {
   let sans = fonts.body
   let mono = fonts.mono
+  palette.update(colors)
+  let ink = colors.ink
+  let mute = colors.mute
+  let faint = colors.faint
+  let hair = colors.rule
+  let code-fill = colors.code
+  let blue = accent
   set document(title: title, author: if company != none { company } else { () })
   set text(font: fonts.body, size: 10.5pt, lang: "ja", fill: ink)
   set par(justify: true, leading: 0.95em, spacing: 1.3em)
@@ -129,7 +130,7 @@
         weight: "bold",
         size: size,
         fill: white.transparentize(100%),
-        stroke: (paint: rgb("#c4c9d0"), thickness: 0.6pt, join: "round"),
+        stroke: (paint: colors.watermark, thickness: 0.6pt, join: "round"),
         watermark,
       )
       let w = measure(mark(100pt)).width
@@ -375,6 +376,7 @@
     confidential-color: confidential-color,
     stamps: stamps,
     fonts: fonts,
+    colors: colors,
   )))
   counter(page).update(1)
 

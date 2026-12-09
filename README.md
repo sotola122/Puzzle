@@ -18,7 +18,8 @@ These pages come from [`fixtures/sample`](fixtures/sample), a short specificatio
 
 - One or more documents per workspace, written as Markdown split across files with `[include](path)` lines.
 - Diagrams and tables drawn from text by bundled renderers: Mermaid flowcharts, sequence, state, class, ER and XY charts, swimlanes, packet layouts, register maps, memory maps, interface specification tables (`apidoc`) and WaveDrom timing diagrams. Draw.io drawings are exported through the draw.io desktop application.
-- A PDF layout set by one of two bundled themes, chosen with `[theme] id`: `blueprint` (a cover with one of seven geometric patterns) and `formal` (the conservative style of a Japanese design document: a title page with a document control table, serif text, ruled tables). Both give running headers and footers, a watermark, a confidentiality mark, a table of contents, a revision history, and numbered sections and figures. The HTML output follows the same design.
+- A PDF layout set by one of five bundled designs, chosen with `[theme] id`: `blueprint` (a cover with one of seven geometric patterns), `formal` (the conservative style of a Japanese design document: a title page with a document control table, serif text, ruled tables), `datasheet` (a coloured bar on every page, a two-column feature list, dense tables), `report` (a full-bleed dark title page and large chapter numbers) and `classic` (a framed page, a drawing-style title block, 第N章 headings). Every design has running headers and footers, a watermark, a confidentiality mark, a table of contents, a revision history, and numbered sections and figures, and an HTML output in the same style.
+- Eight colour themes (`blue`, `navy`, `teal`, `green`, `orange`, `charcoal`, `burgundy`, `mono`), chosen with `[theme] colors` and independent of the design: any design in any palette, with `mono` for printing in greyscale.
 - A self-contained HTML file for every document, with CSS and images embedded.
 - Japanese and English text in the same document.
 - `puzzle lint`: 35 Japanese prose rules, with automatic fixes for many of them. `puzzle format` formats the Markdown sources.
@@ -58,14 +59,14 @@ puzzle watch           # rebuilds on change, preview at http://127.0.0.1:8000/
 | [Diagrams](docs/diagrams.md) | Mermaid, packet, register map, memory map, `apidoc`, WaveDrom and draw.io |
 | [Configuration](docs/configuration.md) | `build-targets.toml`, the build profile, overlays, environment variables, JSON Schema |
 | [Commands](docs/commands.md) | Every subcommand, its options and exit codes |
-| [Themes](docs/themes.md) | The two bundled themes, their title pages, fonts and HTML stylesheets |
+| [Themes](docs/themes.md) | The five designs, the eight colour themes, title pages, fonts and HTML stylesheets |
 | [Linting](docs/lint.md) | The 35 rules, presets, options, prh dictionaries, `--fix` |
 | [Migrating](docs/migrating.md) | Converting a profile version 1 workspace with `puzzle migrate` |
 | [Changelog](CHANGELOG.md) | What changed in each release |
 
 ## Requirements
 
-- Fonts. Puzzle bundles Inter and Intel One Mono. It does not bundle Japanese fonts: install Noto Sans CJK JP and Noto Sans Mono CJK JP (and Noto Serif CJK JP for the `formal` theme) on the system, or put the font files in a directory listed under `[fonts] dirs`. A missing font stops the build with `E_FONT_MISSING`.
+- Fonts. Puzzle bundles Inter and Intel One Mono. It does not bundle Japanese fonts: install Noto Sans CJK JP and Noto Sans Mono CJK JP (and Noto Serif CJK JP for the `formal` and `classic` designs) on the system, or put the font files in a directory listed under `[fonts] dirs`. A missing font stops the build with `E_FONT_MISSING`.
 - Draw.io, only if a document has `.drawio` files: the [draw.io desktop application](https://github.com/jgraph/drawio-desktop/releases). Tested with draw.io 26.2.15 and 32.8.0. On Linux without a display, Puzzle runs it through `xvfb-run` when that is installed.
 - A dictionary for the part-of-speech lint rules, only if you enable them. See [Linting](docs/lint.md).
 

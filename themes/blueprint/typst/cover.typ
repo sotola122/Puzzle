@@ -17,11 +17,6 @@
 
 #import "cover-kit.typ": frame, inset, max-reach
 
-#let ink = rgb("#222222")
-#let ink-sub = rgb("#555555")
-#let ink-label = rgb("#666666")
-#let ink-stamp = rgb("#444444")
-#let hair = rgb("#c9cdd3") // hairlines, on the content pages too
 
 #let at(x, y, body) = place(top + left, dx: x, dy: y, body)
 
@@ -45,7 +40,7 @@
 
 // The title on one line at the largest size that fits `width`; if even the
 // smallest does not fit, it wraps at its own spaces.
-#let title-block(title, width) = context {
+#let title-block(title, width, ink) = context {
   let t(size, x) = text(size: size, weight: "bold", tracking: 0.06em, fill: ink, x)
   let size = (49.5pt, 44pt, 39pt, 34pt, 30pt, 26pt, 22pt).find(s => measure(t(s, title)).width <= width)
   if size != none {
@@ -58,17 +53,21 @@
 }
 
 // The stamp boxes, each `cell` wide.
-#let stamps-table(labels, accent, cell) = grid(
+#let stamps-table(labels, accent, cell, mute) = grid(
   columns: (cell,) * labels.len(),
   rows: (5.3mm, 15.9mm),
-  stroke: 0.75pt + ink-sub,
+  stroke: 0.75pt + mute,
   fill: (x, y) => if y == 0 { accent.transparentize(94%) },
   align: center + horizon,
-  ..labels.map(l => text(size: 9pt, tracking: 0.1em, fill: ink-stamp, l)),
+  ..labels.map(l => text(size: 9pt, tracking: 0.1em, fill: mute, l)),
   ..labels.map(_ => []),
 )
 
 #let cover(m) = {
+  // Colour roles of the document: text, secondary text, hairlines.
+  let ink = m.colors.ink
+  let mute = m.colors.mute
+  let rule = m.colors.rule
   set text(font: m.fonts.body, fill: ink, cjk-latin-spacing: none)
   set par(justify: false)
 
@@ -95,7 +94,7 @@
   // Hero: the title, and the logo below it.
   let hero = stack(
     dir: ttb,
-    title-block(m.title, 126mm),
+    title-block(m.title, 126mm, ink),
     6mm,
     line(length: 10.6mm, stroke: 2.25pt + m.accent2),
     ..if m.logo != none { (10mm, image(m.logo, height: 16mm)) },
@@ -117,7 +116,7 @@
         column-gutter: 7mm,
         row-gutter: 2.4mm,
         ..facts.map(((label, value)) => (
-          line-box(5.95mm, text(size: 9pt, tracking: 0.1em, fill: ink-label, label)),
+          line-box(5.95mm, text(size: 9pt, tracking: 0.1em, fill: mute, label)),
           line-box(5.95mm, text(size: 11.25pt, value)),
         )).flatten(),
       ),
@@ -126,7 +125,7 @@
   // The stamp boxes, right-aligned below the facts: 15.9 mm wide, narrower
   // when more are asked for than the column holds.
   let stamps = if m.stamps.len() > 0 {
-    align(right, stamps-table(m.stamps, m.accent, calc.min(15.9mm, col-w / m.stamps.len())))
+    align(right, stamps-table(m.stamps, m.accent, calc.min(15.9mm, col-w / m.stamps.len()), mute))
   }
 
   // The hero and the facts share the band from the reach of the top right
@@ -146,11 +145,11 @@
   // written, at the right, where the content pages have the page number.
   let org = if m.company != none {
     text(size: 10pt, weight: "bold", tracking: 0.06em, m.company)
-    if m.department != none { h(1em) + text(size: 9pt, tracking: 0.06em, fill: ink-sub, m.department) }
+    if m.department != none { h(1em) + text(size: 9pt, tracking: 0.06em, fill: mute, m.department) }
   }
-  let version = if m.version != none { text(size: 9pt, tracking: 0.04em, fill: ink-sub, m.version) }
+  let version = if m.version != none { text(size: 9pt, tracking: 0.04em, fill: mute, m.version) }
   if org != none or version != none {
-    at(col-x, 277mm, line(length: col-w, stroke: 0.4pt + hair))
+    at(col-x, 277mm, line(length: col-w, stroke: 0.4pt + rule))
     at(col-x, 277.9mm, box(width: col-w, height: 9mm, align(horizon, grid(
       columns: (1fr, auto),
       column-gutter: 6mm,

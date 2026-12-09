@@ -1,0 +1,16 @@
+id = "report"
+name = "Report"
+cover-themes = ["dark"]
+default-cover = "dark"
+# The colour theme (themes/_colors/<id>.toml) the design uses unless a profile or document names another.
+default-colors = "charcoal"
+shared = ["fonts/Inter", "fonts/IntelOneMono", "icons", "typst/text-kit.typ"]
+
+[page]
+body-width-mm = 152
+body-height-mm = 239
+
+[fonts]
+body = ["Inter", "Noto Sans CJK JP"]
+heading = ["Inter", "Noto Sans CJK JP"]
+mono = ["Intel One Mono", "Noto Sans Mono CJK JP"]

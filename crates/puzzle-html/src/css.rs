@@ -34,23 +34,31 @@ impl Origin<'_> {
     }
 }
 
-/// `:root { … }` with the theme tokens, the document's accent colours and the font stacks.
-pub(crate) fn variables(inputs: &TemplateInputs, theme: &Theme) -> String {
-    let c = &theme.tokens().colors;
+/// `:root { … }` with the colour of every role, the font stacks and the document's accent colours.
+/// A stylesheet reads the roles as `var(--<role>)`: `--ink`, `--mute`, `--faint`, `--accent`,
+/// `--accent2`, `--confidential`, `--rule`, `--surface`, `--code`, `--tint`, `--watermark` and
+/// `--alert-note` … `--alert-caution`; and the fonts as `--font-body`, `--font-heading`,
+/// `--font-mono`. The accent colours and the confidentiality colour are the document's own.
+pub(crate) fn variables(inputs: &TemplateInputs, _theme: &Theme) -> String {
     let fonts = &inputs.fonts;
-    format!(
-        ":root {{\n  --ink: {};\n  --mute: {};\n  --faint: {};\n  --accent: {};\n  --accent2: {};\n  \
-         --confidential: {};\n  --font-body: {};\n  --font-heading: {};\n  --font-mono: {};\n}}\n",
-        c.ink,
-        c.mute,
-        c.faint,
-        inputs.accent,
-        inputs.accent2,
-        inputs.confidential_color,
+    let mut out = String::from(":root {\n");
+    for (name, value) in inputs.colors.named() {
+        let value = match name {
+            "accent" => inputs.accent,
+            "accent2" => inputs.accent2,
+            "confidential" => inputs.confidential_color,
+            _ => value,
+        };
+        let _ = writeln!(out, "  --{name}: {value};");
+    }
+    let _ = write!(
+        out,
+        "  --font-body: {};\n  --font-heading: {};\n  --font-mono: {};\n}}\n",
         font_stack(&fonts.body, "sans-serif"),
         font_stack(&fonts.heading, "sans-serif"),
         font_stack(&fonts.mono, "monospace"),
-    )
+    );
+    out
 }
 
 fn font_stack(families: &[String], generic: &str) -> String {

@@ -21,6 +21,10 @@ stamps:
   - Reviewed
   - Author
 cover-theme: facet
+color-theme: teal
+features:
+  - Up to 8 nodes per gateway
+  - Updates over the air
 cover-seed: 3
 revisions:
   - version: "1.0"
@@ -39,8 +43,10 @@ revisions:
 | `confidential` | text | Confidentiality mark at the top of each page. Overrides `[document] confidential`; an empty string removes it |
 | `watermark` | text | Diagonal text behind every page. Overrides `[document] watermark`; an empty string removes it |
 | `stamps` | list of text | Headings of the stamp boxes or the document control table on the title page. Overrides `[document] stamps` |
-| `cover-theme` | text | Cover theme: a pattern of `@puzzle/blueprint`, or the title page of another theme. Overrides `[cover] theme` |
+| `cover-theme` | text | Cover theme: a pattern of `@puzzle/blueprint`, or the title page of another design. Overrides `[cover] theme` |
 | `cover-seed` | integer | Seed of the cover pattern. Overrides `[cover] seed` |
+| `color-theme` | text | Colour theme (`blue`, `navy`, `teal`, `green`, `orange`, `charcoal`, `burgundy`, `mono`). Overrides `[theme] colors` and the design's default |
+| `features` | list of text | Short feature statements, one per entry. `@puzzle/datasheet` shows them in two columns on the first page, only when the list is not empty; every other design ignores them |
 | `revisions` | list | Revision history. Each entry needs `version`, `date` and `note`, all text, and may have an `author` (who made the revision), shown in a 担当 column |
 
 Scalars are read as written, not by YAML type: `version: 1.0` shows `1.0` and `date: 2026-12-07` shows `2026-12-07`. A value of the wrong type is an `E_DOC_FRONT_MATTER` error. Keys that Puzzle does not know are ignored.

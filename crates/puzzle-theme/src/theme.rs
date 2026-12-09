@@ -6,17 +6,18 @@ use puzzle_diag::{Diagnostic, Diagnostics, codes};
 use rust_embed::RustEmbed;
 use serde::Deserialize;
 
-use crate::tokens::{ColorTokens, FontFamilies, PageTokens, Rgb, Tokens};
+use crate::colors::{ColorTheme, resolve_colors};
+use crate::tokens::{FontFamilies, PageTokens, Tokens};
 
 /// Every file under `themes/`: one folder per bundled theme, and `_shared/` with the files
 /// that several themes mount (fonts, alert icons).
 #[derive(RustEmbed)]
 #[folder = "../../themes/"]
 #[exclude = "*.md"]
-struct Themes;
+pub(crate) struct Themes;
 
 /// The bundled themes, `@puzzle/blueprint` first (it is the default).
-const BUILTIN_IDS: &[&str] = &["blueprint", "formal"];
+const BUILTIN_IDS: &[&str] = &["blueprint", "formal", "datasheet", "report", "classic"];
 const BUNDLE_PREFIX: &str = "@puzzle/";
 const SHARED_DIR: &str = "_shared";
 const REQUIRED_FILES: &[&str] = &[
@@ -34,6 +35,7 @@ const REQUIRED_FILES: &[&str] = &[
 pub struct Theme {
     reference: String,
     tokens: Tokens,
+    colors: ColorTheme,
     cover_themes: Vec<String>,
     typst: Vec<(PathBuf, Vec<u8>)>,
     css: String,
@@ -55,6 +57,11 @@ impl Theme {
 
     pub fn tokens(&self) -> &Tokens {
         &self.tokens
+    }
+
+    /// The colour theme the design uses by default (`default-colors` in `theme.toml`).
+    pub fn default_colors(&self) -> &ColorTheme {
+        &self.colors
     }
 
     /// Files under `typst/`, as paths relative to the theme root (`typst/template.typ`),
@@ -169,10 +176,10 @@ struct RawTheme {
     name: String,
     cover_themes: Vec<String>,
     default_cover: String,
+    default_colors: String,
     #[serde(default)]
     shared: Vec<String>,
     page: RawPage,
-    colors: RawColors,
     fonts: RawFonts,
 }
 
@@ -181,17 +188,6 @@ struct RawTheme {
 struct RawPage {
     body_width_mm: f64,
     body_height_mm: f64,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields, rename_all = "kebab-case")]
-struct RawColors {
-    ink: String,
-    mute: String,
-    faint: String,
-    accent: String,
-    accent2: String,
-    confidential: String,
 }
 
 #[derive(Deserialize)]
@@ -284,19 +280,14 @@ impl Theme {
             body_height_mm: positive("body-height-mm", raw.page.body_height_mm)?,
         };
 
-        let colour = |name: &str, value: &str| {
-            value
-                .parse::<Rgb>()
-                .map_err(|e| invalid(format!("[colors] {name}: {e}")))
-        };
-        let colors = ColorTokens {
-            ink: colour("ink", &raw.colors.ink)?,
-            mute: colour("mute", &raw.colors.mute)?,
-            faint: colour("faint", &raw.colors.faint)?,
-            accent: colour("accent", &raw.colors.accent)?,
-            accent2: colour("accent2", &raw.colors.accent2)?,
-            confidential: colour("confidential", &raw.colors.confidential)?,
-        };
+        let colors = resolve_colors(&raw.default_colors).map_err(|e| {
+            invalid(format!(
+                "default-colors: {}",
+                e.iter()
+                    .next()
+                    .map_or_else(String::new, |d| d.message.clone())
+            ))
+        })?;
 
         for (name, list) in [
             ("body", &raw.fonts.body),
@@ -345,14 +336,15 @@ impl Theme {
             tokens: Tokens {
                 name: raw.name,
                 default_cover: raw.default_cover,
+                default_colors: raw.default_colors,
                 page,
-                colors,
                 fonts: FontFamilies {
                     body: raw.fonts.body,
                     heading: raw.fonts.heading,
                     mono: raw.fonts.mono,
                 },
             },
+            colors,
             cover_themes: raw.cover_themes,
             typst,
             css,
@@ -459,14 +451,17 @@ mod tests {
     fn every_theme_folder_is_listed_and_every_listed_theme_has_a_folder() {
         let mut folders: Vec<String> = Themes::iter()
             .filter_map(|p| Some(p.split_once('/')?.0.to_string()))
-            .filter(|dir| dir != SHARED_DIR)
+            .filter(|dir| dir != SHARED_DIR && dir != "_colors")
             .collect();
         folders.sort();
         folders.dedup();
         let mut listed: Vec<String> = BUILTIN_IDS.iter().map(ToString::to_string).collect();
         listed.sort();
         assert_eq!(folders, listed);
-        assert_eq!(builtin_ids(), ["blueprint", "formal"]);
+        assert_eq!(
+            builtin_ids(),
+            ["blueprint", "formal", "datasheet", "report", "classic"]
+        );
     }
 
     #[test]
@@ -533,10 +528,53 @@ mod tests {
         assert_eq!(theme.tokens().name, "Blueprint");
         assert_eq!(theme.tokens().default_cover, "mosaic");
         assert_eq!(theme.tokens().page.body_width_mm, 160.0);
-        assert_eq!(theme.tokens().colors.accent, Rgb(0x2b, 0x57, 0x97));
+        assert_eq!(theme.tokens().default_colors, "blue");
+        assert_eq!(
+            theme.default_colors().roles.accent,
+            crate::tokens::Rgb(0x2b, 0x57, 0x97)
+        );
         assert_eq!(theme.cover_themes().len(), 7);
         assert!(theme.css().contains("var(--accent)"));
         assert_eq!(theme.html_files(), []);
+    }
+
+    #[test]
+    fn every_design_has_a_default_palette_that_keeps_its_look() {
+        // (design, palette, accent, accent2, ink) as the designs were first drawn.
+        for (id, palette, accent, accent2, ink) in [
+            ("blueprint", "blue", "#2b5797", "#3aa0c8", "#16181d"),
+            ("formal", "navy", "#1c2b4a", "#4d5561", "#111111"),
+            ("datasheet", "green", "#0b6b4f", "#e0a100", "#1b1f23"),
+            ("report", "charcoal", "#d9622b", "#23262b", "#23262b"),
+            ("classic", "mono", "#1f1f1f", "#5a5a5a", "#141414"),
+        ] {
+            let theme = resolve(&format!("@puzzle/{id}"), Path::new(".")).unwrap();
+            assert_eq!(theme.tokens().default_colors, palette, "{id}");
+            let roles = theme.default_colors().roles;
+            assert_eq!(theme.default_colors().id(), palette, "{id}");
+            assert_eq!(roles.accent.to_string(), accent, "{id}");
+            assert_eq!(roles.accent2.to_string(), accent2, "{id}");
+            assert_eq!(roles.ink.to_string(), ink, "{id}");
+        }
+    }
+
+    #[test]
+    fn no_design_writes_a_colour() {
+        // The designs name roles; the only literal colours are paper and the white on a dark or
+        // coloured fill (`white`), and the syntax colours of highlight.tmTheme.
+        let hex = |text: &str| {
+            let b = text.as_bytes();
+            (0..b.len().saturating_sub(6))
+                .any(|i| b[i] == b'#' && b[i + 1..i + 7].iter().all(u8::is_ascii_hexdigit))
+        };
+        for id in BUILTIN_IDS {
+            let theme = resolve(&format!("@puzzle/{id}"), Path::new(".")).unwrap();
+            assert!(!hex(theme.css()), "{id}: html/theme.css");
+            for (path, data) in theme.typst_files() {
+                let text = std::str::from_utf8(data).unwrap();
+                assert!(!hex(text), "{id}: {}", path.display());
+            }
+        }
     }
 
     #[test]
@@ -621,6 +659,7 @@ mod tests {
             "@puzzle/",
             "@puzzle/-x",
             "@puzzle/_shared",
+            "@puzzle/_colors",
             "@local/blueprint",
             "blueprint",
         ] {
@@ -642,8 +681,15 @@ mod tests {
         let bad_id = edited_toml(|t| t.replace("id = \"blueprint\"", "id = \"other\""));
         assert_eq!(code_of(from(bad_id)), codes::E_THEME_INVALID);
 
-        let bad_color = edited_toml(|t| t.replace("#16181d", "16181d"));
-        assert_eq!(code_of(from(bad_color)), codes::E_THEME_INVALID);
+        let bad_colors =
+            edited_toml(|t| t.replace("default-colors = \"blue\"", "default-colors = \"plaid\""));
+        assert_eq!(code_of(from(bad_colors)), codes::E_THEME_INVALID);
+
+        let no_colors = edited_toml(|t| t.replace("default-colors = \"blue\"\n", ""));
+        assert_eq!(code_of(from(no_colors)), codes::E_THEME_INVALID);
+
+        let own_colors = edited_toml(|t| format!("{t}\n[colors]\nink = \"#000000\"\n"));
+        assert_eq!(code_of(from(own_colors)), codes::E_THEME_INVALID);
 
         let bad_page = edited_toml(|t| t.replace("body-width-mm = 160", "body-width-mm = 0"));
         assert_eq!(code_of(from(bad_page)), codes::E_THEME_INVALID);

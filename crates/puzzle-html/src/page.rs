@@ -48,6 +48,14 @@ fn header(inputs: &TemplateInputs) -> String {
         }
         out.push_str("</tbody>\n</table>\n");
     }
+    if !inputs.features.is_empty() {
+        // Shown by the datasheet theme; the other stylesheets hide it.
+        out.push_str("<ul class=\"doc-features\">\n");
+        for feature in &inputs.features {
+            let _ = writeln!(out, "<li>{}</li>", esc(feature));
+        }
+        out.push_str("</ul>\n");
+    }
     if !inputs.revisions.is_empty() {
         // The column for who made a revision appears only when a revision names someone.
         let with_author = inputs

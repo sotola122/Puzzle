@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+<key>name</key>
+<string>classic</string>
+<key>settings</key>
+<array>
+<dict>
+<key>settings</key>
+<dict>
+<key>foreground</key>
+<string>#141414</string>
+<key>background</key>
+<string>#FFFFFF</string>
+<key>caret</key>
+<string>#141414</string>
+<key>selection</key>
+<string>#DDDDDD</string>
+<key>lineHighlight</key>
+<string>#EEEEEE</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key>
+<string>comment, punctuation.definition.comment</string>
+<key>settings</key>
+<dict>
+<key>foreground</key>
+<string>#5c5c5c</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key>
+<string>keyword, storage, storage.type, storage.modifier</string>
+<key>settings</key>
+<dict>
+<key>foreground</key>
+<string>#141414</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key>
+<string>string, string.quoted, punctuation.definition.string</string>
+<key>settings</key>
+<dict>
+<key>foreground</key>
+<string>#3f3f3f</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key>
+<string>constant.numeric, constant.language, constant.character, support.constant</string>
+<key>settings</key>
+<dict>
+<key>foreground</key>
+<string>#141414</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key>
+<string>entity.name.function, support.function, meta.function-call</string>
+<key>settings</key>
+<dict>
+<key>foreground</key>
+<string>#141414</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key>
+<string>entity.name.type, entity.name.class, support.type, support.class</string>
+<key>settings</key>
+<dict>
+<key>foreground</key>
+<string>#2a2a2a</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key>
+<string>variable.parameter, variable.other, entity.name.tag</string>
+<key>settings</key>
+<dict>
+<key>foreground</key>
+<string>#222222</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key>
+<string>entity.other.attribute-name</string>
+<key>settings</key>
+<dict>
+<key>foreground</key>
+<string>#333333</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key>
+<string>invalid</string>
+<key>settings</key>
+<dict>
+<key>foreground</key>
+<string>#7a1f1f</string>
+</dict>
+</dict>
+</array>
+</dict>
+</plist>

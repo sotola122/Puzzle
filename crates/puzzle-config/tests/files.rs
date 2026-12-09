@@ -185,7 +185,7 @@ const COMMENTED: &str = "# top comment\nversion = \"2\"\n\n[theme]\n# which them
 
 #[test]
 fn set_theme_changes_only_the_value_and_keeps_comments() {
-    let out = set_theme(COMMENTED, Some("@local/acme"), None).unwrap();
+    let out = set_theme(COMMENTED, Some("@local/acme"), None, None).unwrap();
     assert_eq!(
         out,
         COMMENTED.replace(
@@ -193,7 +193,7 @@ fn set_theme_changes_only_the_value_and_keeps_comments() {
             "\"@local/acme\" # trailing"
         )
     );
-    let out = set_theme(COMMENTED, None, Some("facet")).unwrap();
+    let out = set_theme(COMMENTED, None, Some("facet"), None).unwrap();
     assert_eq!(
         out,
         COMMENTED.replace("\"mosaic\"   # cover", "\"facet\"   # cover")
@@ -202,7 +202,7 @@ fn set_theme_changes_only_the_value_and_keeps_comments() {
 
 #[test]
 fn set_theme_sets_both_and_leaves_the_rest_alone() {
-    let out = set_theme(COMMENTED, Some("@puzzle/other"), Some("hexagon")).unwrap();
+    let out = set_theme(COMMENTED, Some("@puzzle/other"), Some("hexagon"), None).unwrap();
     assert!(out.starts_with("# top comment\nversion = \"2\"\n"));
     assert!(out.contains("# which theme\nid = \"@puzzle/other\" # trailing\naccent = \"#2B5797\""));
     assert!(out.contains("theme   =   \"hexagon\"   # cover\nseed = 3\n"));
@@ -211,7 +211,7 @@ fn set_theme_sets_both_and_leaves_the_rest_alone() {
 #[test]
 fn set_theme_adds_missing_sections_at_the_end() {
     let text = "# profile\nversion = \"2\"\n";
-    let out = set_theme(text, Some("@puzzle/blueprint"), Some("mosaic")).unwrap();
+    let out = set_theme(text, Some("@puzzle/blueprint"), Some("mosaic"), None).unwrap();
     assert!(out.starts_with(text));
     let parsed = toml_json(&out);
     assert_eq!(parsed["theme"]["id"], "@puzzle/blueprint");
@@ -220,15 +220,34 @@ fn set_theme_adds_missing_sections_at_the_end() {
 
 #[test]
 fn set_theme_adds_a_missing_key_to_an_existing_section() {
-    let out = set_theme("version = \"2\"\n[cover]\nseed = 1\n", None, Some("facet")).unwrap();
+    let out = set_theme(
+        "version = \"2\"\n[cover]\nseed = 1\n",
+        None,
+        Some("facet"),
+        None,
+    )
+    .unwrap();
     let parsed = toml_json(&out);
     assert_eq!(parsed["cover"]["theme"], "facet");
     assert_eq!(parsed["cover"]["seed"], 1);
 }
 
 #[test]
+fn set_theme_writes_the_colour_theme_next_to_the_theme_id() {
+    let out = set_theme(COMMENTED, None, None, Some("mono")).unwrap();
+    let parsed: toml::Table = out.parse().unwrap();
+    assert_eq!(parsed["theme"]["colors"].as_str(), Some("mono"));
+    assert_eq!(parsed["theme"]["id"].as_str(), Some("@puzzle/blueprint"));
+    // The comments stay, and a second call changes the value in place.
+    assert!(out.contains("# which theme") && out.contains("# trailing"));
+    let again = set_theme(&out, None, None, Some("teal")).unwrap();
+    assert_eq!(again, out.replace("\"mono\"", "\"teal\""));
+    assert!(set_theme(COMMENTED, None, None, Some("")).is_err());
+}
+
+#[test]
 fn set_theme_without_arguments_returns_the_text_unchanged() {
-    assert_eq!(set_theme(COMMENTED, None, None).unwrap(), COMMENTED);
+    assert_eq!(set_theme(COMMENTED, None, None, None).unwrap(), COMMENTED);
 }
 
 #[test]
@@ -241,7 +260,7 @@ fn set_theme_result_loads() {
         ("a/src/index.md", "# A\n"),
         (
             "config/build-profile.toml",
-            &set_theme(COMMENTED, Some("@puzzle/blueprint"), Some("facet")).unwrap(),
+            &set_theme(COMMENTED, Some("@puzzle/blueprint"), Some("facet"), None).unwrap(),
         ),
     ]);
     let workspace = load(ws.path(), &Env::default()).unwrap();
@@ -253,13 +272,13 @@ fn set_theme_result_loads() {
 
 #[test]
 fn set_theme_reports_bad_input() {
-    let err = set_theme("version = \n", Some("x"), None).unwrap_err();
+    let err = set_theme("version = \n", Some("x"), None, None).unwrap_err();
     let d = err.iter().next().unwrap();
     assert_eq!(d.code, codes::E_CONFIG_PARSE);
     assert!(d.span.is_some());
-    let err = set_theme("theme = 3\n", Some("x"), None).unwrap_err();
+    let err = set_theme("theme = 3\n", Some("x"), None, None).unwrap_err();
     assert_eq!(err.iter().next().unwrap().code, codes::E_CONFIG_SCHEMA);
-    let err = set_theme("version = \"2\"\n", Some(""), None).unwrap_err();
+    let err = set_theme("version = \"2\"\n", Some(""), None, None).unwrap_err();
     assert_eq!(err.iter().next().unwrap().code, codes::E_USAGE);
 }
 

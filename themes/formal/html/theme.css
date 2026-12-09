@@ -7,11 +7,13 @@
  * shade, bordered boxes for code and alerts. Nothing depends on colour, so a printout in black
  * and white reads the same.
  *
- * puzzle-html puts a `:root` block in front of this file that defines
- *   --ink --mute --faint --accent --accent2 --confidential
+ * puzzle-html puts a `:root` block in front of this file that defines one variable per colour
+ * role (--ink --mute --faint --accent --accent2 --confidential --rule --surface --code --tint
+ * --watermark --alert-note ... --alert-caution) and
  *   --font-body --font-heading --font-mono
- * (the document's own accent colours replace the theme's). Everything below reads those; the
- * properties defined here are derived or fixed by the template.
+ * (the document's own accent colours replace the colour theme's). The design names roles only:
+ * no colour is written below, so a colour theme restyles it. The properties defined here are
+ * derived from the roles or fixed by the template.
  *
  * Sections: 1 variables, 2 page, 3 header block, 4 contents, 5 headings, 6 text, 7 lists,
  * 8 tables, 9 alerts, 10 code, 11 figures, 12 footnotes, 13 print.
@@ -23,10 +25,9 @@
 :root {
   color-scheme: light;
 
-  --hair: #b5b5b5;
-  /* The light grey of table headers and of the title rows of warnings. */
-  --shade: #ececec;
-  --tint: #f6f6f6;
+  /* The colours are the roles of the colour theme, defined in front of this file. */
+  --hair: var(--rule);
+  --shade: var(--surface);
 
   /* The text block of the PDF is 160 mm wide at 10 pt: 45.3 em. */
   --measure: 45.3em;
@@ -50,7 +51,7 @@ html {
 body {
   margin: 0;
   padding: 12mm 6mm 24mm;
-  background: #ffffff;
+  background: white;
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 1rem;
@@ -73,7 +74,7 @@ body {
 }
 
 ::selection {
-  background: #d9d9d9;
+  background: color-mix(in srgb, var(--ink) 15%, white);
 }
 
 /* A manual page break (`---`): invisible on screen, a break on paper. */
@@ -337,7 +338,7 @@ b {
 
 mark {
   padding: 0 0.15em;
-  background: #dddddd;
+  background: color-mix(in srgb, var(--ink) 14%, white);
   color: inherit;
 }
 
@@ -532,7 +533,7 @@ table.table-long {
 
 .markdown-alert-warning,
 .markdown-alert-caution {
-  background: #f6f6f6;
+  background: var(--surface);
 }
 
 .markdown-alert > :last-child {
@@ -575,7 +576,7 @@ pre {
 /* Inline code: a light grey run, 0.89 of the text around it. */
 code {
   padding: 0.05em 0.25em;
-  background: var(--tint);
+  background: var(--code);
   font-size: 0.89em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
@@ -589,7 +590,7 @@ pre {
   padding: 2.5mm 3mm;
   overflow-x: auto;
   border: 0.6pt solid var(--ink);
-  background: var(--tint);
+  background: var(--code);
   font-size: 0.85em;
   line-height: 1.55;
   tab-size: 4;
@@ -734,4 +735,9 @@ a.footnote-back {
   .markdown-alert {
     break-inside: avoid;
   }
+}
+
+/* The feature list belongs to the datasheet design only. */
+.doc-features {
+  display: none;
 }

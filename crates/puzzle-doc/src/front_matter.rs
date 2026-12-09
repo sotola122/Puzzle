@@ -21,7 +21,12 @@ pub struct Meta {
     pub stamps: Option<Vec<String>>,
     pub cover_theme: Option<String>,
     pub cover_seed: Option<i64>,
+    /// A colour theme for this document, over `[theme] colors` and the design's default.
+    pub color_theme: Option<String>,
     pub revisions: Vec<Revision>,
+    /// Short feature statements, one per entry, in the order written. The `datasheet` theme
+    /// shows them in a two-column list on the first page; the other themes ignore them.
+    pub features: Vec<String>,
 }
 
 /// One row of the revision history.
@@ -47,7 +52,9 @@ struct FrontMatter {
     stamps: Option<Vec<String>>,
     cover_theme: Option<String>,
     cover_seed: Option<i64>,
+    color_theme: Option<String>,
     revisions: Option<Vec<Revision>>,
+    features: Option<Vec<String>>,
 }
 
 /// A front matter error with its position inside the YAML (1-based).
@@ -84,7 +91,9 @@ pub(crate) fn read(yaml: &str) -> Result<Meta, YamlError> {
         stamps: fm.stamps,
         cover_theme: fm.cover_theme,
         cover_seed: fm.cover_seed,
+        color_theme: fm.color_theme,
         revisions: fm.revisions.unwrap_or_default(),
+        features: fm.features.unwrap_or_default(),
     })
 }
 
@@ -135,6 +144,22 @@ mod tests {
         assert_eq!(m.revisions[0].note, "初版");
         assert_eq!(m.revisions[0].author, None);
         assert_eq!(m.revisions[1].author.as_deref(), Some("B. Reviewer"));
+    }
+
+    #[test]
+    fn features_are_a_list_of_strings_read_as_written() {
+        let m = read("features: [BLE 5.0, 8 MiB, 1.5]\n").unwrap();
+        assert_eq!(m.features, ["BLE 5.0", "8 MiB", "1.5"]);
+        let m = read("features:\n  - 通知は 1 秒周期\n  - \"OTA: 予備スロット\"\n").unwrap();
+        assert_eq!(m.features, ["通知は 1 秒周期", "OTA: 予備スロット"]);
+        assert!(read("doc-id: A\n").unwrap().features.is_empty());
+        assert_eq!(
+            read("color-theme: mono\n").unwrap().color_theme.as_deref(),
+            Some("mono")
+        );
+        // A scalar or a nested list is a type error with a position.
+        assert_eq!(read("version: 1\nfeatures: text\n").err().unwrap().line, 2);
+        assert!(read("features: [[a]]\n").is_err());
     }
 
     #[test]

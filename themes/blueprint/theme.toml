@@ -2,20 +2,14 @@ id = "blueprint"
 name = "Blueprint"
 cover-themes = ["geometric", "facet", "mosaic", "hexagon", "isometric", "wireframe", "bauhaus"]
 default-cover = "mosaic"
+# The colour theme (themes/_colors/<id>.toml) the design uses unless a profile or document names another.
+default-colors = "blue"
 # Folders of themes/_shared/ this theme mounts at the same path.
 shared = ["fonts/Inter", "fonts/IntelOneMono", "icons", "typst/text-kit.typ"]
 
 [page]
 body-width-mm = 160
 body-height-mm = 239
-
-[colors]
-ink = "#16181d"
-mute = "#5f6570"
-faint = "#a4a9b1"
-accent = "#2B5797"
-accent2 = "#3AA0C8"
-confidential = "#c8102e"
 
 [fonts]
 body = ["Inter", "Noto Sans CJK JP"]

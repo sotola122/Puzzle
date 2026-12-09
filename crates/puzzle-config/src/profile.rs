@@ -129,9 +129,14 @@ impl Default for Cover {
 #[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
 #[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
 pub struct ThemeSelection {
-    /// The bundled themes are `@puzzle/blueprint` (the default) and
-    /// `@puzzle/formal`.
+    /// The design: layout, typography, cover, header and footer. The bundled designs are
+    /// `@puzzle/blueprint` (the default), `@puzzle/formal`, `@puzzle/datasheet`,
+    /// `@puzzle/report` and `@puzzle/classic`.
     pub id: String,
+    /// The colour theme, a palette independent of the design: `blue`, `navy`, `teal`, `green`,
+    /// `orange`, `charcoal`, `burgundy` or `mono`. `None` takes the design's `default-colors`.
+    /// `accent` and `accent2` below replace the palette's accent colours.
+    pub colors: Option<String>,
     pub accent: Option<String>,
     pub accent2: Option<String>,
 }
@@ -140,6 +145,7 @@ impl Default for ThemeSelection {
     fn default() -> Self {
         Self {
             id: "@puzzle/blueprint".to_owned(),
+            colors: None,
             accent: None,
             accent2: None,
         }

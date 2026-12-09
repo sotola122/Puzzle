@@ -5,24 +5,29 @@ use std::path::PathBuf;
 use puzzle_diag::{Diagnostic, Diagnostics, Span, codes};
 use toml_edit::{DocumentMut, Item, Table, Value};
 
-/// Sets `[theme] id` and `[cover] theme` in the text of
+/// Sets `[theme] id`, `[theme] colors` and `[cover] theme` in the text of
 /// `config/build-profile.toml`, keeping comments, order and spacing. A `None`
-/// leaves that key alone; with both `None` the text comes back unchanged. A
-/// missing section is appended at the end. The caller checks that the theme
-/// and cover exist.
+/// leaves that key alone; with all `None` the text comes back unchanged. A
+/// missing section is appended at the end. The caller checks that the theme,
+/// colour theme and cover exist.
 pub fn set_theme(
     profile_text: &str,
     theme_id: Option<&str>,
     cover: Option<&str>,
+    colors: Option<&str>,
 ) -> Result<String, Diagnostics> {
-    for (what, value) in [("theme id", theme_id), ("cover theme", cover)] {
+    for (what, value) in [
+        ("theme id", theme_id),
+        ("cover theme", cover),
+        ("colour theme", colors),
+    ] {
         if value.is_some_and(str::is_empty) {
             return Err(
                 Diagnostic::new(codes::E_USAGE, format!("the {what} must not be empty")).into(),
             );
         }
     }
-    if theme_id.is_none() && cover.is_none() {
+    if theme_id.is_none() && cover.is_none() && colors.is_none() {
         return Ok(profile_text.to_owned());
     }
 
@@ -41,6 +46,9 @@ pub fn set_theme(
 
     if let Some(id) = theme_id {
         set_key(&mut doc, "theme", "id", id)?;
+    }
+    if let Some(name) = colors {
+        set_key(&mut doc, "theme", "colors", name)?;
     }
     if let Some(name) = cover {
         set_key(&mut doc, "cover", "theme", name)?;

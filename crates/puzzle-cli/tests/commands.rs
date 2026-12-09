@@ -1572,8 +1572,12 @@ mod build {
 mod themes {
     use super::*;
 
-    /// The public sample, built in `theme` with the bundled fonts only: the sample's Japanese
-    /// text has no glyphs there, which a build accepts.
+    /// Intel One Mono is the one face every bundled theme bundles (the formal theme has no
+    /// Inter), so a build needs no font from the system.
+    const MONO_ONLY: &str = "\n[fonts]\nbody = [\"Intel One Mono\"]\nheading = [\"Intel One Mono\"]\nmono = [\"Intel One Mono\"]\n";
+
+    /// The public sample, built in `theme` with the bundled mono face only: the sample's
+    /// Japanese text has no glyphs there, which a build accepts.
     fn built_in(theme: &str) -> (Workspace, Vec<u8>, String) {
         let ws = sample();
         let profile = ws.read("config/build-profile.toml");
@@ -1581,7 +1585,7 @@ mod themes {
         ws.write(
             "config/build-profile.toml",
             &format!(
-                "{}{BUNDLED_FONTS}",
+                "{}{MONO_ONLY}",
                 profile.replace("@puzzle/blueprint", &format!("@puzzle/{theme}"))
             ),
         );
@@ -1621,7 +1625,7 @@ mod themes {
         ws.write(
             "config/build-profile.toml",
             &format!(
-                "{}\n[cover]\ntheme = \"mosaic\"\n{BUNDLED_FONTS}",
+                "{}\n[cover]\ntheme = \"mosaic\"\n{MONO_ONLY}",
                 profile.replace("@puzzle/blueprint", "@puzzle/formal")
             ),
         );

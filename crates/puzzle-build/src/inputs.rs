@@ -3,9 +3,10 @@
 //! (overlay over shared), then the theme.
 
 use puzzle_config::{BreakMode, NumberingStyle, PdfStandard as ConfigStandard, Profile};
+use puzzle_diag::Diagnostics;
 use puzzle_doc::{Break, Meta, Numbering, Page, RenderOptions, Tables, Toc};
 use puzzle_pdf::PdfStandard;
-use puzzle_theme::{FontFamilies, Revision, Rgb, TemplateInputs, Theme};
+use puzzle_theme::{ColorTheme, FontFamilies, Revision, Rgb, TemplateInputs, Theme};
 
 /// `body_width_mm` is the text width of the theme's page.
 pub(crate) fn render_options(profile: &Profile, body_width_mm: f64) -> RenderOptions {
@@ -67,15 +68,36 @@ fn color(value: Option<&String>) -> Option<Rgb> {
     value.and_then(|v| v.parse().ok())
 }
 
+/// The colour theme of a document: the front matter's `color-theme`, else `[theme] colors`,
+/// else the design's default. An empty name counts as not written.
+pub(crate) fn color_theme(
+    theme: &Theme,
+    profile: &Profile,
+    document: Option<&str>,
+) -> Result<ColorTheme, Diagnostics> {
+    let id = [document, profile.theme.colors.as_deref()]
+        .into_iter()
+        .flatten()
+        .find(|id| !id.is_empty())
+        .unwrap_or(&theme.tokens().default_colors);
+    if id == theme.default_colors().id() {
+        Ok(theme.default_colors().clone())
+    } else {
+        puzzle_theme::resolve_colors(id)
+    }
+}
+
 /// `body_toc` is `Body.toc`: whether the document qualifies for a table of
-/// contents.
+/// contents. `palette` is the document's colour theme (see [`color_theme`]).
 pub(crate) fn template_inputs(
     theme: &Theme,
+    palette: &ColorTheme,
     meta: &Meta,
     profile: &Profile,
     body_toc: bool,
 ) -> TemplateInputs {
     let mut inputs = TemplateInputs::from_theme(theme, meta.title.clone());
+    inputs.apply_colors(palette);
     let document = &profile.document;
 
     inputs.doc_id.clone_from(&meta.doc_id);
@@ -132,6 +154,7 @@ pub(crate) fn template_inputs(
             author: r.author.clone(),
         })
         .collect();
+    inputs.features.clone_from(&meta.features);
 
     inputs.toc_depth = if profile.toc.enabled && body_toc {
         profile.toc.depth
@@ -150,10 +173,14 @@ pub(crate) fn template_inputs(
 /// The options of the DSL renderers: the palette from the theme tokens (the
 /// profile's accents over them), the font lists, and the packet settings on
 /// the theme's body size.
-pub(crate) fn dsl_options(theme: &Theme, profile: &Profile) -> puzzle_dsl::Options {
+pub(crate) fn dsl_options(
+    theme: &Theme,
+    palette: &ColorTheme,
+    profile: &Profile,
+) -> puzzle_dsl::Options {
     use puzzle_dsl::{Color, Fonts, PacketFontSizes, PacketOptions, PacketWidth, Palette};
 
-    let colors = &theme.tokens().colors;
+    let colors = &palette.roles;
     let accent = color(profile.theme.accent.as_ref()).unwrap_or(colors.accent);
     let accent2 = color(profile.theme.accent2.as_ref()).unwrap_or(colors.accent2);
     let paint = |c: Rgb| Color::rgb(c.0, c.1, c.2);
@@ -217,7 +244,9 @@ mod tests {
             stamps: None,
             cover_theme: None,
             cover_seed: None,
+            color_theme: None,
             revisions: Vec::new(),
+            features: Vec::new(),
         }
     }
 
@@ -242,7 +271,7 @@ mod tests {
     #[test]
     fn theme_values_are_the_floor() {
         let theme = theme();
-        let inputs = template_inputs(&theme, &meta(), &profile(""), true);
+        let inputs = template_inputs(&theme, theme.default_colors(), &meta(), &profile(""), true);
         let defaults = TemplateInputs::from_theme(&theme, "Spec");
         assert_eq!(inputs.accent, defaults.accent);
         assert_eq!(inputs.cover_theme, defaults.cover_theme);
@@ -260,7 +289,7 @@ mod tests {
             "[document]\nauthor = \"Profile\"\nwatermark = \"Profile mark\"\nconfidential = \"Profile conf\"\nstamps = [\"A\"]\ncompany = \"Co\"\n[cover]\ntheme = \"facet\"\nseed = 5\n",
         );
 
-        let from_profile = template_inputs(&theme, &meta(), &p, true);
+        let from_profile = template_inputs(&theme, theme.default_colors(), &meta(), &p, true);
         assert_eq!(from_profile.author.as_deref(), Some("Profile"));
         assert_eq!(from_profile.watermark.as_deref(), Some("Profile mark"));
         assert_eq!(from_profile.stamps, ["A"]);
@@ -275,7 +304,7 @@ mod tests {
         m.cover_theme = Some("mosaic".into());
         m.cover_seed = Some(9);
         m.confidential = Some("FM conf".into());
-        let from_fm = template_inputs(&theme, &m, &p, true);
+        let from_fm = template_inputs(&theme, theme.default_colors(), &m, &p, true);
         assert_eq!(from_fm.author.as_deref(), Some("FM"));
         // An empty front matter value switches the profile's value off.
         assert_eq!(from_fm.watermark.as_deref(), Some(""));
@@ -289,14 +318,14 @@ mod tests {
     fn depths_follow_the_switches_and_the_document() {
         let theme = theme();
         let p = profile("[toc]\ndepth = 2\n[numbering]\ndepth = 3\n");
-        let on = template_inputs(&theme, &meta(), &p, true);
+        let on = template_inputs(&theme, theme.default_colors(), &meta(), &p, true);
         assert_eq!((on.toc_depth, on.number_depth), (2, 3));
         // A document with nothing to list gets no table of contents.
-        let none = template_inputs(&theme, &meta(), &p, false);
+        let none = template_inputs(&theme, theme.default_colors(), &meta(), &p, false);
         assert_eq!(none.toc_depth, 0);
 
         let off = profile("[toc]\nenabled = false\n[numbering]\nenabled = false\n");
-        let inputs = template_inputs(&theme, &meta(), &off, true);
+        let inputs = template_inputs(&theme, theme.default_colors(), &meta(), &off, true);
         assert_eq!((inputs.toc_depth, inputs.number_depth), (0, 0));
     }
 
@@ -313,7 +342,7 @@ mod tests {
             note: "First".into(),
             author: Some("A. Writer".into()),
         }];
-        let inputs = template_inputs(&theme, &m, &p, true);
+        let inputs = template_inputs(&theme, theme.default_colors(), &m, &p, true);
         assert_eq!(inputs.accent, Rgb(0x11, 0x22, 0x33));
         assert_eq!(
             inputs.accent2,
@@ -325,6 +354,9 @@ mod tests {
         assert_eq!(inputs.revisions.len(), 1);
         assert_eq!(inputs.revisions[0].note, "First");
         assert_eq!(inputs.revisions[0].author.as_deref(), Some("A. Writer"));
+        m.features = vec!["One".into(), "Two".into()];
+        let with_features = template_inputs(&theme, theme.default_colors(), &m, &p, true);
+        assert_eq!(with_features.features, ["One", "Two"]);
     }
 
     #[test]
@@ -337,5 +369,57 @@ mod tests {
         assert_eq!(options.tables.long_cell, 80);
         assert_eq!(options.toc.depth, 2);
         assert!(options.numbering.enabled);
+    }
+
+    #[test]
+    fn the_colour_theme_is_the_documents_then_the_profiles_then_the_designs() {
+        let theme = theme();
+        let plain = profile("");
+        let id = |p: &Profile, document: Option<&str>| {
+            color_theme(&theme, p, document).unwrap().id().to_owned()
+        };
+        assert_eq!(id(&plain, None), "blue");
+        let teal = profile("[theme]\ncolors = \"teal\"\n");
+        assert_eq!(id(&teal, None), "teal");
+        assert_eq!(id(&teal, Some("mono")), "mono");
+        // An empty name counts as not written.
+        assert_eq!(id(&teal, Some("")), "teal");
+        assert_eq!(id(&plain, Some("")), "blue");
+    }
+
+    #[test]
+    fn an_unknown_colour_theme_is_an_error_with_its_own_code() {
+        let theme = theme();
+        let bad = profile("[theme]\ncolors = \"plaid\"\n");
+        let err = color_theme(&theme, &bad, None).unwrap_err();
+        assert_eq!(
+            err.iter().next().unwrap().code,
+            puzzle_diag::codes::E_THEME_COLORS_UNKNOWN
+        );
+        let err = color_theme(&theme, &profile(""), Some("plaid")).unwrap_err();
+        assert_eq!(
+            err.iter().next().unwrap().code,
+            puzzle_diag::codes::E_THEME_COLORS_UNKNOWN
+        );
+    }
+
+    #[test]
+    fn the_palette_reaches_the_template_inputs_and_the_diagram_palette() {
+        let theme = theme();
+        let p = profile("[theme]\ncolors = \"burgundy\"\naccent = \"#112233\"\n");
+        let palette = color_theme(&theme, &p, None).unwrap();
+        let inputs = template_inputs(&theme, &palette, &meta(), &p, true);
+        // Every role is the palette's; the accent is the profile's.
+        assert_eq!(inputs.colors, palette.roles);
+        assert_eq!(inputs.accent, Rgb(0x11, 0x22, 0x33));
+        assert_eq!(inputs.accent2, palette.roles.accent2);
+        assert_eq!(inputs.confidential_color, palette.roles.confidential);
+        // The diagrams are drawn in the same colours as the document.
+        let blue = dsl_options(&theme, theme.default_colors(), &p);
+        let burgundy = dsl_options(&theme, &palette, &p);
+        assert_ne!(
+            format!("{:?}", blue.palette),
+            format!("{:?}", burgundy.palette)
+        );
     }
 }

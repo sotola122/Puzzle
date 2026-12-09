@@ -65,23 +65,13 @@ pub struct PageTokens {
     pub body_height_mm: f64,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub struct ColorTokens {
-    pub ink: Rgb,
-    pub mute: Rgb,
-    pub faint: Rgb,
-    pub accent: Rgb,
-    pub accent2: Rgb,
-    pub confidential: Rgb,
-}
-
-/// The values of a theme's `theme.toml`.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Tokens {
     pub name: String,
     pub default_cover: String,
+    /// The id of the colour theme the design uses unless the profile or the document names one.
+    pub default_colors: String,
     pub page: PageTokens,
-    pub colors: ColorTokens,
     pub fonts: FontFamilies,
 }
 

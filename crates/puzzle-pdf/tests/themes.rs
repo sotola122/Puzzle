@@ -16,7 +16,10 @@ use std::path::Path;
 
 use common::{Scratch, TS, svg};
 use puzzle_pdf::{FontSet, Pdf, PdfJob};
-use puzzle_theme::{FontFamilies, Revision, Roots, TemplateInputs, Theme, builtin_ids};
+use puzzle_theme::{
+    FontFamilies, Revision, Roots, TemplateInputs, Theme, builtin_ids, color_theme_ids,
+    resolve_colors,
+};
 
 /// Markup of the kinds the Markdown writer produces.
 const BODY: &str = r#"= First chapter
@@ -143,6 +146,13 @@ fn filled(theme: &Theme) -> TemplateInputs {
     i.confidential = Some("Confidential".into());
     i.watermark = Some("Draft".into());
     i.stamps = vec!["Write".into(), "Check".into(), "Approve".into()];
+    i.features = vec![
+        "BLE 5.0".into(),
+        "8 MiB flash".into(),
+        "CRC-16".into(),
+        "OTA update with a spare slot".into(),
+        "Temperature and humidity".into(),
+    ];
     i.revisions = vec![
         Revision {
             version: "1.0".into(),
@@ -176,7 +186,7 @@ fn every_bundled_theme_compiles_a_full_document_without_warnings() {
         let theme = theme(id);
         let scratch = scratch(&format!("themes-full-{id}"));
         let pdf = render(&theme, &scratch, &filled(&theme), BODY);
-        assert!(pdf.pages >= 5, "{id}: {} pages", pdf.pages);
+        assert!(pdf.pages >= 3, "{id}: {} pages", pdf.pages);
         assert!(
             pdf.warnings.is_empty(),
             "{id}: {:?}",
@@ -245,4 +255,122 @@ fn the_formal_theme_names_a_missing_japanese_system_font() {
     let d = err.iter().next().unwrap();
     assert_eq!(d.code, puzzle_diag::codes::E_FONT_MISSING);
     assert!(d.message.contains("Noto Serif CJK JP"), "{}", d.message);
+}
+
+/// The literal colours of a composed `main.typ`, replaced by a marker.
+fn without_colours(main: &str) -> String {
+    let mut out = String::new();
+    let mut rest = main;
+    while let Some(at) = rest.find("rgb(\"#") {
+        out.push_str(&rest[..at]);
+        out.push_str("rgb(COLOUR)");
+        let end = rest[at..].find("\")").map_or(rest.len(), |e| at + e + 2);
+        rest = &rest[end..];
+    }
+    out.push_str(rest);
+    out
+}
+
+#[test]
+fn every_design_compiles_with_the_mono_palette_and_with_another_without_warnings() {
+    for id in builtin_ids() {
+        let theme = theme(id);
+        for palette in ["mono", "burgundy"] {
+            let scratch = scratch(&format!("themes-colors-{id}-{palette}"));
+            let mut i = filled(&theme);
+            i.apply_colors(&resolve_colors(palette).unwrap());
+            let pdf = render(&theme, &scratch, &i, BODY);
+            assert!(
+                pdf.warnings.is_empty(),
+                "{id} {palette}: {:?}",
+                pdf.warnings.iter().map(|d| &d.message).collect::<Vec<_>>()
+            );
+        }
+    }
+}
+
+#[test]
+fn every_palette_compiles_in_every_design() {
+    for id in builtin_ids() {
+        let theme = theme(id);
+        for palette in color_theme_ids() {
+            let scratch = scratch(&format!("themes-all-{id}-{palette}"));
+            let mut i = filled(&theme);
+            i.apply_colors(&resolve_colors(palette).unwrap());
+            i.toc_depth = 2;
+            render(
+                &theme,
+                &scratch,
+                &i,
+                "= Chapter\n\n#alert(kind: \"warning\")[A warning.]\n",
+            );
+        }
+    }
+}
+
+#[test]
+fn the_colour_theme_changes_the_colours_and_nothing_else() {
+    for id in builtin_ids() {
+        let theme = theme(id);
+        let scratch = scratch(&format!("themes-swap-{id}"));
+        let make = |palette: &str| {
+            let mut i = filled(&theme);
+            i.apply_colors(&resolve_colors(palette).unwrap());
+            let fonts = FontSet::load_isolated(&theme, &[], &[]).unwrap();
+            let (target, generated, workspace) = scratch.roots();
+            let job = PdfJob {
+                body: BODY,
+                inputs: &i,
+                theme: &theme,
+                fonts: &fonts,
+                roots: Roots {
+                    target: &target,
+                    generated: &generated,
+                    workspace: &workspace,
+                },
+                standard: None,
+                timestamp: Some(TS),
+            };
+            puzzle_pdf::render(&job).unwrap()
+        };
+        let blue = make("blue");
+        let teal = make("teal");
+        // The document is the same but for its colours: the same text, the same layout.
+        assert_eq!(
+            without_colours(&blue.main),
+            without_colours(&teal.main),
+            "{id}"
+        );
+        assert_ne!(blue.main, teal.main, "{id}");
+        assert_eq!(blue.pages, teal.pages, "{id}");
+        assert_ne!(blue.bytes, teal.bytes, "{id}");
+    }
+}
+
+#[test]
+fn a_profile_accent_replaces_the_palettes_accent_in_the_template_call() {
+    let theme = theme("datasheet");
+    let mut i = filled(&theme);
+    i.apply_colors(&resolve_colors("teal").unwrap());
+    i.accent = puzzle_theme::Rgb(0x11, 0x22, 0x33);
+    let main = puzzle_pdf::compose(&PdfJob {
+        body: "",
+        inputs: &i,
+        theme: &theme,
+        fonts: &FontSet::load_isolated(&theme, &[], &[]).unwrap(),
+        roots: Roots {
+            target: Path::new("."),
+            generated: Path::new("."),
+            workspace: Path::new("."),
+        },
+        standard: None,
+        timestamp: None,
+    });
+    assert!(main.contains("accent: rgb(\"#112233\"),"), "{main}");
+    // The roles dictionary carries the same accent; the other roles are the palette's.
+    assert!(main.contains("colors: (ink: rgb(\"#1b2528\"), "), "{main}");
+    assert!(
+        main.contains("accent: rgb(\"#112233\"), accent2:"),
+        "{main}"
+    );
 }

@@ -59,6 +59,26 @@ fn colour(c: Rgb) -> String {
     format!("rgb(\"{c}\")")
 }
 
+/// The colours of every role as a dictionary. The accent colours and the confidentiality colour
+/// are the document's (a profile may have replaced the palette's), the rest the palette's.
+fn colors(i: &puzzle_theme::TemplateInputs) -> String {
+    let parts: Vec<String> = i
+        .colors
+        .named()
+        .iter()
+        .map(|(name, value)| {
+            let value = match *name {
+                "accent" => i.accent,
+                "accent2" => i.accent2,
+                "confidential" => i.confidential_color,
+                _ => *value,
+            };
+            format!("{name}: {}", colour(value))
+        })
+        .collect();
+    format!("({})", parts.join(", "))
+}
+
 fn fonts(f: &FontFamilies) -> String {
     format!(
         "(body: {}, heading: {}, mono: {})",
@@ -90,7 +110,7 @@ pub(crate) fn compose(job: &PdfJob) -> String {
         .as_deref()
         .filter(|l| !l.is_empty())
         .map(|l| format!("/workspace/{}", l.trim_start_matches('/')));
-    let fields: [(&str, String); 22] = [
+    let fields: [(&str, String); 24] = [
         ("title", string(&i.title)),
         ("doc-id", optional(i.doc_id.as_deref())),
         ("version", optional(i.version.as_deref())),
@@ -117,6 +137,8 @@ pub(crate) fn compose(job: &PdfJob) -> String {
         ("accent", colour(i.accent)),
         ("accent2", colour(i.accent2)),
         ("revisions", array(&revisions)),
+        ("features", strings(&i.features)),
+        ("colors", colors(i)),
         ("toc-depth", i.toc_depth.to_string()),
         ("number-depth", i.number_depth.to_string()),
         ("fonts", fonts(&i.fonts)),
@@ -212,6 +234,8 @@ mod tests {
   accent: rgb("#2b5797"),
   accent2: rgb("#3aa0c8"),
   revisions: (),
+  features: (),
+  colors: (ink: rgb("#16181d"), mute: rgb("#5f6570"), faint: rgb("#a4a9b1"), accent: rgb("#2b5797"), accent2: rgb("#3aa0c8"), confidential: rgb("#c8102e"), rule: rgb("#c9cdd3"), surface: rgb("#eceef1"), code: rgb("#f5f6f6"), tint: rgb("#e9eff7"), watermark: rgb("#c4c9d0"), alert-note: rgb("#2b5797"), alert-tip: rgb("#1b7a55"), alert-important: rgb("#5b4bb5"), alert-warning: rgb("#a86a00"), alert-caution: rgb("#c8102e")),
   toc-depth: 3,
   number-depth: 4,
   fonts: (body: ("Inter", "Noto Sans CJK JP"), heading: ("Inter", "Noto Sans CJK JP"), mono: ("Intel One Mono", "Noto Sans Mono CJK JP")),

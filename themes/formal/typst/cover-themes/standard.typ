@@ -1,5 +1,5 @@
 // The title page of the formal theme: the one fixed page behind the cover theme name
-// `standard`. There is no pattern and no colour but black and one dark grey.
+// `standard`. There is no pattern.
 //
 // Top: company, department and logo at the left, the confidentiality mark at the right.
 // Middle: the title between two rules, then a ruled table of document number, version, date and
@@ -7,10 +7,6 @@
 // a hairline with the copyright line.
 // The page is laid out in the margins of the content pages (25 mm at the sides).
 
-#let ink = rgb("#111111")
-#let mute = rgb("#444444")
-#let hair = rgb("#b5b5b5")
-#let shade = rgb("#ececec")
 
 // The confidentiality mark: bold tracked text in a thin box.
 #let mark(body, color, font) = box(
@@ -21,7 +17,8 @@
 
 // The document control table. One column per stamp heading, in the order given; the rows are
 // the heading, the name, the date and a box for the seal with a dotted circle as a guide.
-#let control-table(labels, fonts, width) = {
+#let control-table(labels, fonts, width, c) = {
+  let (ink, shade, hair) = (c.ink, c.surface, c.rule)
   let label-width = 16mm
   let cell = calc.min(32mm, (width - label-width) / labels.len())
   align(right, block(breakable: false, grid(
@@ -42,6 +39,8 @@
 }
 
 #let cover(m) = {
+  // Colour roles of the document.
+  let (ink, mute, hair, shade) = (m.colors.ink, m.colors.mute, m.colors.rule, m.colors.surface)
   set text(font: m.fonts.body, size: 10pt, fill: ink, lang: "ja")
   set par(justify: false)
 
@@ -91,7 +90,7 @@
 
   v(1fr)
   if m.stamps.len() > 0 {
-    control-table(m.stamps, m.fonts, 160mm)
+    control-table(m.stamps, m.fonts, 160mm, m.colors)
     v(10mm)
   }
   line(length: 100%, stroke: 0.4pt + hair)

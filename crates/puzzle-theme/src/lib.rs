@@ -9,10 +9,12 @@
 //! receives, and the same Markdown, so changing `[theme] id` alone restyles a document.
 //! `TemplateInputs` is owned here because both the PDF and the HTML back ends use it.
 
+mod colors;
 mod inputs;
 mod theme;
 mod tokens;
 
+pub use colors::{ColorRoles, ColorTheme, color_theme_ids, resolve_colors};
 pub use inputs::{Revision, Roots, TemplateInputs};
 pub use theme::{Theme, builtin_ids, resolve};
-pub use tokens::{ColorTokens, FontFamilies, PageTokens, ParseRgbError, Rgb, Tokens};
+pub use tokens::{FontFamilies, PageTokens, ParseRgbError, Rgb, Tokens};

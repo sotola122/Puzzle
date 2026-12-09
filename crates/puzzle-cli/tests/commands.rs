@@ -1213,23 +1213,59 @@ mod theme {
         ws
     }
 
+    const DESIGNS: [(&str, &str, &str); 5] = [
+        ("blueprint", "mosaic", "blue"),
+        ("formal", "standard", "navy"),
+        ("datasheet", "headerbar", "green"),
+        ("report", "dark", "charcoal"),
+        ("classic", "frame", "mono"),
+    ];
+    const PALETTES: [&str; 8] = [
+        "blue", "navy", "teal", "green", "orange", "charcoal", "burgundy", "mono",
+    ];
+
     #[test]
-    fn list_and_show_describe_every_bundled_theme() {
+    fn list_names_the_designs_and_the_colour_themes_apart() {
         let ws = Workspace::empty();
         let out = ws.run(&["theme", "list"]);
         assert_eq!(code(&out), 0, "{}", stderr(&out));
         let listing = stdout(&out);
-        let lines: Vec<&str> = listing.lines().collect();
-        assert_eq!(lines.len(), 2, "{listing}");
-        for (line, (id, cover)) in lines.iter().zip([
-            ("@puzzle/blueprint", "mosaic"),
-            ("@puzzle/formal", "standard"),
-        ]) {
-            assert!(line.starts_with(id), "{line}");
+        let at = |needle: &str| {
+            listing
+                .find(needle)
+                .unwrap_or_else(|| panic!("{needle}: {listing}"))
+        };
+        assert!(at("designs:") < at("colour themes:"), "{listing}");
+        let (designs, palettes) = listing.split_at(at("colour themes:"));
+        for (id, cover, colors) in DESIGNS {
+            let line = designs
+                .lines()
+                .find(|l| l.trim_start().starts_with(&format!("@puzzle/{id} ")))
+                .unwrap_or_else(|| panic!("{id}: {designs}"));
             assert!(line.contains(&format!("default: {cover}")), "{line}");
+            assert!(
+                line.contains(&format!("default colour theme: {colors}")),
+                "{line}"
+            );
         }
+        for id in PALETTES {
+            assert!(
+                palettes
+                    .lines()
+                    .any(|l| l.trim_start().starts_with(&format!("{id} "))),
+                "{id}: {palettes}"
+            );
+            assert!(
+                !designs.contains(&format!("\n  {id} ")),
+                "{id} listed as a design"
+            );
+        }
+    }
 
-        for id in ["blueprint", "formal"] {
+    #[test]
+    fn show_describes_a_design_and_a_colour_theme() {
+        let ws = Workspace::empty();
+        for (id, _, colors) in DESIGNS {
             for reference in [id.to_owned(), format!("@puzzle/{id}")] {
                 let out = ws.run(&["theme", "show", &reference]);
                 assert_eq!(code(&out), 0, "{}", stderr(&out));
@@ -1237,6 +1273,11 @@ mod theme {
                 assert!(shown.contains(&format!("id: @puzzle/{id}")), "{shown}");
                 assert!(shown.contains("cover themes:"), "{shown}");
                 assert!(shown.contains("fonts: body"), "{shown}");
+                assert!(
+                    shown.contains(&format!("default colors: {colors}")),
+                    "{shown}"
+                );
+                assert!(shown.contains("  accent  #"), "{shown}");
             }
         }
         let out = ws.run(&["theme", "show", "formal"]);
@@ -1246,13 +1287,81 @@ mod theme {
             stdout(&out)
         );
 
+        // A colour theme shows every role.
+        for id in PALETTES {
+            let out = ws.run(&["theme", "show", id]);
+            assert_eq!(code(&out), 0, "{id}: {}", stderr(&out));
+            let shown = stdout(&out);
+            assert!(shown.contains(&format!("colour theme: {id}")), "{shown}");
+            for role in [
+                "ink",
+                "mute",
+                "faint",
+                "accent",
+                "accent2",
+                "confidential",
+                "rule",
+                "surface",
+                "code",
+                "tint",
+                "watermark",
+                "alert-note",
+                "alert-tip",
+                "alert-important",
+                "alert-warning",
+                "alert-caution",
+            ] {
+                assert!(
+                    shown.contains(&format!("  {role}  #")),
+                    "{id} {role}: {shown}"
+                );
+            }
+        }
+
+        // Neither a design nor a colour theme: both are named.
         let out = ws.run(&["theme", "show", "nope"]);
         assert_eq!(code(&out), 1);
         let err = stderr(&out);
         assert!(err.contains("[E_THEME_UNKNOWN]"), "{err}");
-        for id in ["blueprint", "formal"] {
+        for (id, _, _) in DESIGNS {
             assert!(err.contains(&format!("@puzzle/{id}")), "{err}");
         }
+        assert!(err.contains("burgundy"), "{err}");
+    }
+
+    #[test]
+    fn use_colors_sets_the_palette_and_nothing_else() {
+        let ws = themed();
+        let out = ws.run(&["theme", "use", "--colors", "burgundy"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert!(
+            stdout(&out).contains("colour theme: burgundy"),
+            "{}",
+            stdout(&out)
+        );
+        let profile = ws.read("config/build-profile.toml");
+        assert_eq!(
+            profile,
+            PROFILE.replace(
+                "id = \"@puzzle/blueprint\"\n",
+                "id = \"@puzzle/blueprint\"\ncolors = \"burgundy\"\n"
+            )
+        );
+        // The design with its own colours at once, and a palette that does not exist.
+        let out = ws.run(&[
+            "theme", "use", "formal", "--cover", "standard", "--colors", "mono",
+        ]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        let profile = ws.read("config/build-profile.toml");
+        assert!(profile.contains("id = \"@puzzle/formal\""), "{profile}");
+        assert!(profile.contains("colors = \"mono\""), "{profile}");
+        let before = profile;
+        let out = ws.run(&["theme", "use", "--colors", "plaid"]);
+        assert_eq!(code(&out), 1);
+        let err = stderr(&out);
+        assert!(err.contains("[E_THEME_COLORS_UNKNOWN]"), "{err}");
+        assert!(err.contains("teal"), "{err}");
+        assert_eq!(ws.read("config/build-profile.toml"), before);
     }
 
     #[test]
@@ -1380,8 +1489,17 @@ mod schema {
     fn the_profile_schema_names_every_bundled_theme() {
         let out = Workspace::empty().run(&["schema", "profile"]);
         let schema = stdout(&out);
-        for id in ["blueprint", "formal"] {
+        for id in ["blueprint", "formal", "datasheet", "report", "classic"] {
             assert!(schema.contains(&format!("@puzzle/{id}")), "{id}");
+        }
+        // `[theme] colors` is in the schema, with the colour themes it takes.
+        let value: serde_json::Value = serde_json::from_str(&schema).unwrap();
+        let colors = &value["$defs"]["ThemeSelection"]["properties"]["colors"];
+        assert!(colors.is_object(), "{value}");
+        for id in [
+            "blue", "navy", "teal", "green", "orange", "charcoal", "burgundy", "mono",
+        ] {
+            assert!(colors["description"].as_str().unwrap().contains(id), "{id}");
         }
     }
 
@@ -1577,7 +1695,7 @@ mod themes {
 
     /// The public sample, built in `theme` with the bundled mono face only: the sample's
     /// Japanese text has no glyphs there, which a build accepts.
-    fn built_in(theme: &str) -> (Workspace, Vec<u8>, String) {
+    fn built_in(theme: &str, colors: Option<&str>) -> (Workspace, Vec<u8>, String) {
         let ws = sample();
         let profile = ws.read("config/build-profile.toml");
         assert!(profile.contains("id = \"@puzzle/blueprint\""), "{profile}");
@@ -1585,7 +1703,13 @@ mod themes {
             "config/build-profile.toml",
             &format!(
                 "{}{MONO_ONLY}",
-                profile.replace("@puzzle/blueprint", &format!("@puzzle/{theme}"))
+                profile.replace(
+                    "id = \"@puzzle/blueprint\"",
+                    &format!(
+                        "id = \"@puzzle/{theme}\"{}",
+                        colors.map_or_else(String::new, |c| format!("\ncolors = \"{c}\""))
+                    )
+                )
             ),
         );
         let out = ws.run(&["build", "--format", "all"]);
@@ -1595,26 +1719,97 @@ mod themes {
         (ws, pdf, html)
     }
 
+    const ALL: [&str; 5] = ["blueprint", "formal", "datasheet", "report", "classic"];
+
     #[test]
-    fn the_sample_builds_in_every_theme_by_changing_the_id_alone() {
+    fn the_sample_builds_in_every_design_by_changing_the_id_alone() {
         let mut outputs = Vec::new();
-        for theme in ["blueprint", "formal"] {
-            let (ws, pdf, html) = built_in(theme);
+        for theme in ALL {
+            let (ws, pdf, html) = built_in(theme, None);
             assert!(pdf.starts_with(b"%PDF"), "{theme}");
             let document = lopdf::Document::load(ws.path("dist/sample/sample.pdf")).unwrap();
-            assert!(document.get_pages().len() >= 5, "{theme}");
+            assert!(document.get_pages().len() >= 4, "{theme}");
             assert!(html.contains("class=\"doc-title\""), "{theme}");
             // The revision history names who made each revision.
             assert!(html.contains("<th>担当</th>"), "{theme}");
+            // The sample has `features`: every design's page lists them in HTML, and only the
+            // datasheet shows the list (the others hide it in their stylesheet).
+            assert!(html.contains("<ul class=\"doc-features\">"), "{theme}");
+            assert_eq!(
+                html.contains(".doc-features {\n  display: none;"),
+                theme != "datasheet",
+                "{theme}"
+            );
             outputs.push((theme, pdf, html));
         }
-        // A theme changes both outputs.
+        // A design changes both outputs.
         for (i, (a, pdf_a, html_a)) in outputs.iter().enumerate() {
             for (b, pdf_b, html_b) in &outputs[i + 1..] {
                 assert_ne!(pdf_a, pdf_b, "{a} and {b} made the same PDF");
                 assert_ne!(html_a, html_b, "{a} and {b} made the same HTML");
             }
         }
+    }
+
+    #[test]
+    fn the_sample_builds_in_every_design_with_the_mono_palette_and_another() {
+        for theme in ALL {
+            let (_, pdf_blue, html_blue) = built_in(theme, Some("burgundy"));
+            let (_, pdf_mono, html_mono) = built_in(theme, Some("mono"));
+            assert!(
+                pdf_blue.starts_with(b"%PDF") && pdf_mono.starts_with(b"%PDF"),
+                "{theme}"
+            );
+            // The diagrams are drawn in the palette too, so the pages differ beyond the variables.
+            assert_ne!(html_blue, html_mono, "{theme}");
+            assert_ne!(pdf_blue, pdf_mono, "{theme}");
+        }
+    }
+
+    #[test]
+    fn a_document_may_name_its_own_colour_theme_over_the_profile() {
+        let ws = sample();
+        let profile = ws.read("config/build-profile.toml");
+        ws.write(
+            "config/build-profile.toml",
+            &format!(
+                "{}{MONO_ONLY}",
+                profile.replace(
+                    "id = \"@puzzle/blueprint\"",
+                    "id = \"@puzzle/formal\"\ncolors = \"burgundy\""
+                )
+            ),
+        );
+        let out = ws.run(&["build", "--format", "html"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+        let burgundy = ws.read("dist/sample/sample.html");
+        assert!(burgundy.contains("--accent: #7f1d2d;"), "{burgundy}");
+
+        let index = ws.read("sample/src/index.md");
+        ws.write(
+            "sample/src/index.md",
+            &index.replacen("doc-id:", "color-theme: teal\ndoc-id:", 1),
+        );
+        let out = ws.run(&["build", "--format", "html"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+        let teal = ws.read("dist/sample/sample.html");
+        assert!(teal.contains("--accent: #0f766e;"), "{teal}");
+        assert!(
+            !teal.contains("#7f1d2d"),
+            "the profile's palette is replaced"
+        );
+
+        ws.write(
+            "sample/src/index.md",
+            &index.replacen("doc-id:", "color-theme: plaid\ndoc-id:", 1),
+        );
+        let out = ws.run(&["build", "--format", "html"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_THEME_COLORS_UNKNOWN]"),
+            "{}",
+            stderr(&out)
+        );
     }
 
     #[test]

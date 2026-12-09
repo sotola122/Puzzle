@@ -163,6 +163,62 @@ fn writes_the_header_block_with_escaped_values() {
 }
 
 #[test]
+fn the_feature_list_is_written_only_when_there_are_features() {
+    let mut fx = Fx::new();
+    assert!(!fx.render("").contains("<ul class=\"doc-features\">"));
+    fx.inputs.features = vec!["BLE <5>".into(), "8 MiB".into()];
+    let html = fx.render("");
+    assert!(
+        html.contains("<ul class=\"doc-features\">\n<li>BLE &lt;5&gt;</li>\n<li>8 MiB</li>\n</ul>")
+    );
+}
+
+/// The page without its first `<style>` block, the one with the variables.
+fn without_variables(html: &str) -> String {
+    let start = html.find("<style").unwrap();
+    let end = html[start..].find("</style>").unwrap() + start + "</style>".len();
+    format!("{}{}", &html[..start], &html[end..])
+}
+
+#[test]
+fn every_colour_role_is_a_variable_and_a_palette_changes_only_those() {
+    let mut fx = Fx::new();
+    let blue = fx.render("<p>text</p>");
+    for role in [
+        "ink",
+        "mute",
+        "faint",
+        "accent",
+        "accent2",
+        "confidential",
+        "rule",
+        "surface",
+        "code",
+        "tint",
+        "watermark",
+        "alert-note",
+        "alert-tip",
+        "alert-important",
+        "alert-warning",
+        "alert-caution",
+    ] {
+        assert!(blue.contains(&format!("--{role}: #")), "{role}");
+    }
+    assert!(blue.contains("--accent: #2b5797;"));
+
+    fx.inputs
+        .apply_colors(&puzzle_theme::resolve_colors("mono").unwrap());
+    let mono = fx.render("<p>text</p>");
+    assert!(mono.contains("--accent: #1f1f1f;"));
+    assert_ne!(blue, mono);
+    assert_eq!(without_variables(&blue), without_variables(&mono));
+
+    // The accent of the profile is the document's accent, whatever the palette.
+    fx.inputs.accent = puzzle_theme::Rgb(1, 2, 3);
+    assert!(fx.render("").contains("--accent: #010203;"));
+}
+
+#[test]
 fn the_revision_table_has_a_column_for_authors_only_when_one_is_named() {
     let mut fx = Fx::new();
     fx.inputs.revisions = vec![

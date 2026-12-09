@@ -3,6 +3,13 @@ doc-id: EX-SPEC-0042
 version: 1.2.0
 date: 2026-12-06
 author: ファームウェア設計課
+features:
+  - BLE 通知（1 秒周期、45 バイト固定）
+  - OTA 更新（予備スロットへ書き込んで切り替え）
+  - 8 MiB のフラッシュ（2 スロット構成）
+  - CRC-16/CCITT-FALSE による検査
+  - 温度、湿度、気圧の計測
+  - 送信電力 -20 から +8 dBm
 revisions:
   - version: "1.0.0"
     date: "2026-09-01"

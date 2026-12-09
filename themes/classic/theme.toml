@@ -1,0 +1,16 @@
+id = "classic"
+name = "Classic"
+cover-themes = ["frame"]
+default-cover = "frame"
+# The colour theme (themes/_colors/<id>.toml) the design uses unless a profile or document names another.
+default-colors = "mono"
+shared = ["fonts/IntelOneMono", "icons", "typst/text-kit.typ"]
+
+[page]
+body-width-mm = 154
+body-height-mm = 232
+
+[fonts]
+body = ["Noto Serif CJK JP"]
+heading = ["Noto Serif CJK JP"]
+mono = ["Intel One Mono", "Noto Sans Mono CJK JP"]

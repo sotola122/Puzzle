@@ -182,6 +182,10 @@ pub fn assets(workspace: &Workspace, targets: &[String], reporter: &dyn Reporter
         Ok(theme) => theme,
         Err(d) => return d,
     };
+    let palette = match inputs::color_theme(&theme, &first.profile, None) {
+        Ok(palette) => palette,
+        Err(d) => return d,
+    };
     let launch = Launch::detect(&workspace.tools.drawio);
 
     let per_target: Vec<Diagnostics> = selected
@@ -189,7 +193,7 @@ pub fn assets(workspace: &Workspace, targets: &[String], reporter: &dyn Reporter
         .map(|target| {
             reporter.event(Event::TargetStarted { id: &target.id });
             let start = Instant::now();
-            let dsl = inputs::dsl_options(&theme, &target.profile);
+            let dsl = inputs::dsl_options(&theme, &palette, &target.profile);
             let out = assets::run(
                 workspace,
                 target,
@@ -305,6 +309,8 @@ struct Context<'a> {
     fences: &'a fences::Outcome,
     /// The options the fences were drawn with.
     dsl: &'a puzzle_dsl::Options,
+    /// The colour theme of the document.
+    palette: &'a puzzle_theme::ColorTheme,
     /// `.puzzle/<id>`
     work: &'a Path,
     /// `.puzzle/<id>/diagrams`
@@ -338,7 +344,15 @@ fn run_target(
         return;
     }
 
-    let dsl = inputs::dsl_options(&shared.theme, &target.profile);
+    // The assets are drawn before the document is read, in the colours of the profile.
+    let palette = match inputs::color_theme(&shared.theme, &target.profile, None) {
+        Ok(palette) => palette,
+        Err(d) => {
+            add(&mut report.diagnostics, d);
+            return;
+        }
+    };
+    let dsl = inputs::dsl_options(&shared.theme, &palette, &target.profile);
     let generated = assets::run(
         workspace,
         target,
@@ -384,6 +398,20 @@ fn run_target(
     };
     report.title.clone_from(&document.meta().title);
 
+    // The document's own colour theme, for the fences and both outputs.
+    let palette = match inputs::color_theme(
+        &shared.theme,
+        &target.profile,
+        document.meta().color_theme.as_deref(),
+    ) {
+        Ok(palette) => palette,
+        Err(d) => {
+            add(&mut report.diagnostics, d);
+            return;
+        }
+    };
+    let dsl = inputs::dsl_options(&shared.theme, &palette, &target.profile);
+
     let cache = workspace.root.join(".puzzle").join("cache").join("dsl");
     let src_root = target.root.join("src");
     let mut fences = fences::render(
@@ -410,6 +438,7 @@ fn run_target(
         document: &document,
         fences: &fences,
         dsl: &dsl,
+        palette: &palette,
         work: &work,
         diagrams: &diagrams,
     };
@@ -466,6 +495,7 @@ fn make_pdf(
 
     let template = inputs::template_inputs(
         &context.shared.theme,
+        context.palette,
         context.document.meta(),
         &target.profile,
         body.toc,
@@ -547,6 +577,7 @@ fn make_html(context: &Context, report: &mut TargetReport) -> Option<String> {
 
     let template = inputs::template_inputs(
         &context.shared.theme,
+        context.palette,
         context.document.meta(),
         &target.profile,
         body.toc,

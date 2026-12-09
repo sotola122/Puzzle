@@ -176,20 +176,21 @@ Checks the Japanese prose of the sources with the rules set in `[lint]` ([Lintin
 
 ```text
 puzzle theme list
-puzzle theme show <ID>
-puzzle theme use [<ID>] [--cover <NAME>]
+puzzle theme show <ID | COLOUR THEME>
+puzzle theme use [<ID>] [--cover <NAME>] [--colors <NAME>]
 ```
 
-`list` prints the two bundled themes (`@puzzle/blueprint` and `@puzzle/formal`) with their cover themes. `show` prints one theme's colours, fonts, page area and cover themes. `<ID>` is `@puzzle/<id>`, or just `<id>` for a bundled theme.
+`list` prints the five bundled designs (`@puzzle/blueprint`, `@puzzle/formal`, `@puzzle/datasheet`, `@puzzle/report`, `@puzzle/classic`) with their cover themes and default colour theme, and then the eight colour themes (`blue`, `navy`, `teal`, `green`, `orange`, `charcoal`, `burgundy`, `mono`), under separate headings. `show <ID>` prints a design's cover themes, page area and fonts, and the roles of its default colour theme. `show <COLOUR THEME>` prints the colour of every role of a colour theme. A design is `@puzzle/<id>`, or just `<id>`; a colour theme is its bare name.
 
 `use` edits `config/build-profile.toml`, keeping its comments and layout:
 
 | Call | Effect |
 | --- | --- |
-| `use <ID>` | Sets `[theme] id`. `[cover] theme` is kept, and the command fails with `E_COVER_UNKNOWN` when the new theme has no cover theme of that name. Without a `[cover] theme` in the profile, the id alone switches the theme |
+| `use <ID>` | Sets `[theme] id`. `[cover] theme` is kept, and the command fails with `E_COVER_UNKNOWN` when the new design has no cover theme of that name. Without a `[cover] theme` in the profile, the id alone switches the design |
 | `use <ID> --cover <NAME>` | Sets both |
-| `use --cover <NAME>` | Sets the cover theme within the current theme |
-| `use` | Asks for a theme and a cover theme in a terminal; without a terminal it is `E_USAGE` |
+| `use --cover <NAME>` | Sets the cover theme within the current design |
+| `use --colors <NAME>` | Sets `[theme] colors`. It can be combined with an id and `--cover`. An unknown name is `E_THEME_COLORS_UNKNOWN` and nothing is written |
+| `use` | Asks for a design, a cover theme and a colour theme in a terminal; without a terminal it is `E_USAGE` |
 
 See [Themes](themes.md).
 

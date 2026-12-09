@@ -2,6 +2,7 @@ use std::path::Path;
 
 use puzzle_diag::{Diagnostic, Diagnostics, codes};
 
+use crate::colors::{ColorRoles, ColorTheme};
 use crate::theme::Theme;
 use crate::tokens::{FontFamilies, Rgb};
 
@@ -39,7 +40,14 @@ pub struct TemplateInputs {
     pub stamps: Vec<String>,
     pub accent: Rgb,
     pub accent2: Rgb,
+    /// The colour of every role, from the colour theme. `accent`, `accent2` and
+    /// `confidential_color` above are the ones a profile or document may replace; the back ends
+    /// read those three from there, not from here.
+    pub colors: ColorRoles,
     pub revisions: Vec<Revision>,
+    /// Feature statements for the `datasheet` theme's first page; every other theme ignores
+    /// them. Empty means no list.
+    pub features: Vec<String>,
     /// 0..=5; 0 leaves the table of contents out.
     pub toc_depth: u8,
     /// 0..=5; 0 leaves heading numbers out.
@@ -50,9 +58,10 @@ pub struct TemplateInputs {
 const MAX_DEPTH: u8 = 5;
 
 impl TemplateInputs {
-    /// The theme's tokens as defaults. Document values (everything but `title`) are empty.
+    /// The theme's tokens and its default colour theme as defaults. Document values (everything but `title`) are empty.
     pub fn from_theme(theme: &Theme, title: impl Into<String>) -> TemplateInputs {
         let tokens = theme.tokens();
+        let roles = theme.default_colors().roles;
         TemplateInputs {
             title: title.into(),
             doc_id: None,
@@ -64,19 +73,30 @@ impl TemplateInputs {
             copyright_year: None,
             logo: None,
             confidential: None,
-            confidential_color: tokens.colors.confidential,
+            confidential_color: roles.confidential,
             watermark: None,
             cover_theme: tokens.default_cover.clone(),
             cover_ratio: (7.0, 3.0),
             cover_seed: 0,
             stamps: Vec::new(),
-            accent: tokens.colors.accent,
-            accent2: tokens.colors.accent2,
+            accent: roles.accent,
+            accent2: roles.accent2,
+            colors: roles,
             revisions: Vec::new(),
+            features: Vec::new(),
             toc_depth: 3,
             number_depth: 4,
             fonts: tokens.fonts.clone(),
         }
+    }
+
+    /// Takes the colours of `palette`: every role, and the accent colours and the confidentiality
+    /// colour that a profile may then replace.
+    pub fn apply_colors(&mut self, palette: &ColorTheme) {
+        self.colors = palette.roles;
+        self.accent = palette.roles.accent;
+        self.accent2 = palette.roles.accent2;
+        self.confidential_color = palette.roles.confidential;
     }
 
     /// `cover_theme` exists in the theme, `cover_ratio` is finite, non-negative and sums to a
@@ -147,7 +167,23 @@ mod tests {
         assert_eq!(inputs.title, "Doc");
         assert_eq!(inputs.cover_theme, "mosaic");
         assert_eq!(inputs.confidential_color, Rgb(0xc8, 0x10, 0x2e));
+        assert_eq!(inputs.colors, theme.default_colors().roles);
         assert_eq!(inputs.fonts, theme.tokens().fonts);
+        assert!(inputs.check(&theme).is_ok());
+    }
+
+    #[test]
+    fn a_colour_theme_replaces_every_role_and_the_three_overridable_colours() {
+        let theme = theme();
+        let mut inputs = TemplateInputs::from_theme(&theme, "Doc");
+        let mono = crate::resolve_colors("mono").unwrap();
+        inputs.apply_colors(&mono);
+        assert_eq!(inputs.colors, mono.roles);
+        assert_eq!(inputs.accent, mono.roles.accent);
+        assert_eq!(inputs.accent2, mono.roles.accent2);
+        assert_eq!(inputs.confidential_color, mono.roles.confidential);
+        // The design does not change: a colour theme is not a cover theme.
+        assert_eq!(inputs.cover_theme, "mosaic");
         assert!(inputs.check(&theme).is_ok());
     }
 

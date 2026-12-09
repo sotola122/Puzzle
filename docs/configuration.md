@@ -97,8 +97,9 @@ Values for the cover and the page footer.
 
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `id` | text | `@puzzle/blueprint` | The theme: `@puzzle/blueprint` or `@puzzle/formal` ([Themes](themes.md)) |
-| `accent`, `accent2` | `#rrggbb` | the theme's | Replace the two accent colours |
+| `id` | text | `@puzzle/blueprint` | The design: `@puzzle/blueprint`, `@puzzle/formal`, `@puzzle/datasheet`, `@puzzle/report` or `@puzzle/classic` ([Themes](themes.md)) |
+| `colors` | text | the design's default | The colour theme: `blue`, `navy`, `teal`, `green`, `orange`, `charcoal`, `burgundy` or `mono`. A front matter `color-theme` overrides it. An unknown name is `E_THEME_COLORS_UNKNOWN` |
+| `accent`, `accent2` | `#rrggbb` | the colour theme's | Replace the two accent colours of the colour theme |
 
 ### `[fonts]`
 

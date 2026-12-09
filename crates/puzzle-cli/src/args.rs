@@ -160,14 +160,14 @@ pub struct ThemeArgs {
 
 #[derive(Debug, Subcommand)]
 pub enum ThemeCommand {
-    /// List the bundled themes and their cover themes
+    /// List the bundled designs and the bundled colour themes
     List,
-    /// Show one theme
+    /// Show a design, or the roles of a colour theme
     Show {
-        /// `@puzzle/<id>`, or just `<id>` for a bundled theme
+        /// A design (`@puzzle/<id>`, or just `<id>`) or a colour theme (`blue`, `mono`, ...)
         id: String,
     },
-    /// Switch the theme or the cover theme in config/build-profile.toml
+    /// Switch the design, the colour theme or the cover theme in config/build-profile.toml
     Use {
         /// `@puzzle/<id>`, or just `<id>` for a bundled theme
         id: Option<String>,
@@ -175,6 +175,11 @@ pub enum ThemeCommand {
         /// Cover theme, from the theme in use after the switch
         #[arg(long, value_name = "NAME")]
         cover: Option<String>,
+
+        /// Colour theme (`blue`, `navy`, `teal`, `green`, `orange`, `charcoal`, `burgundy`,
+        /// `mono`), independent of the design
+        #[arg(long, value_name = "NAME")]
+        colors: Option<String>,
     },
 }
 
@@ -305,15 +310,25 @@ mod tests {
 
     #[test]
     fn theme_and_schema_arguments() {
-        let cli = parse(&["theme", "use", "blueprint", "--cover", "mosaic"]).unwrap();
+        let cli = parse(&[
+            "theme",
+            "use",
+            "blueprint",
+            "--cover",
+            "mosaic",
+            "--colors",
+            "mono",
+        ])
+        .unwrap();
         let Command::Theme(ThemeArgs {
-            command: ThemeCommand::Use { id, cover },
+            command: ThemeCommand::Use { id, cover, colors },
         }) = cli.command
         else {
             panic!("not theme use");
         };
         assert_eq!(id.as_deref(), Some("blueprint"));
         assert_eq!(cover.as_deref(), Some("mosaic"));
+        assert_eq!(colors.as_deref(), Some("mono"));
 
         let cli = parse(&["schema"]).unwrap();
         let Command::Schema(schema) = cli.command else {

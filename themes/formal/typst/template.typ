@@ -15,20 +15,16 @@
 #import "cover-themes/standard.typ": cover
 #import "text-kit.typ": code-breaks, code-run, ltrim, soft-break-points, soft-breaks
 
-#let ink = rgb("#111111")
-#let mute = rgb("#444444")
-#let faint = rgb("#8a8a8a")
-#let hair = rgb("#b5b5b5")
-// A light grey for table headers and the title rows of warnings: it stays light in greyscale print.
-#let shade = rgb("#ececec")
-#let code-fill = rgb("#f6f6f6")
+// The colours of the document, set by `template` for `alert`, which runs in the body: a dictionary
+// of every colour role (ink, mute, faint, accent, accent2, confidential, rule, surface, code, tint,
+// watermark, alert-note ... alert-caution). The design names roles only; a colour theme gives them
+// their colours. The heading font is kept the same way.
+#let palette = state("puzzle-formal-colors", none)
+#let heading-fonts = state("puzzle-formal-heading-fonts", none)
 
-// The heading font, for the parts of the template that run outside `template` (alerts).
-#let heading-fonts = state("puzzle-formal-heading-fonts", ("Noto Sans CJK JP",))
-
-// The kinds differ by their border: thin solid, thin dashed, heavy, heavy with a shaded title row,
-// and a double border with a shaded title row.
-#let alert-styles = (
+// The kinds differ by their border, not by colour: thin solid, thin dashed, heavy, heavy with a
+// shaded title row, and a double border with a shaded title row.
+#let alert-styles(ink) = (
   note: (label: "Note", stroke: 0.6pt + ink, shaded: false, double: false),
   tip: (label: "Tip", stroke: (paint: ink, thickness: 0.6pt, dash: "dashed"), shaded: false, double: false),
   important: (label: "Important", stroke: 1.3pt + ink, shaded: false, double: false),
@@ -48,7 +44,9 @@
 #let alert-keep-together = 100mm
 
 #let alert(kind: "note", title: none, body) = layout(size => context {
-  let s = alert-styles.at(kind)
+  let c = palette.get()
+  let ink = c.ink
+  let s = alert-styles(ink).at(kind)
   let label = if title != none { title } else { s.label }
   let inset = (x: 3.5mm, y: 2.8mm)
   let content = {
@@ -69,7 +67,7 @@
     breakable: breakable,
     inset: inset,
     stroke: s.stroke,
-    fill: if s.shaded { shade.lighten(55%) },
+    fill: if s.shaded { c.surface.lighten(55%) },
     content,
   )
   block(
@@ -106,24 +104,33 @@
   logo: none, // path of the logo image
   // Marks on every page
   confidential: none, // text of the mark on the title page and in every footer; none leaves it out
-  confidential-color: ink,
+  confidential-color: none,
   watermark: none, // text of the diagonal watermark on every page; none leaves it out
   // The title page
   cover-theme: "standard", // the formal theme has one title page; no pattern
   cover-ratio: (7, 3), // not used: there is no pattern
   cover-seed: 0, // not used: there is no pattern
   stamps: (), // headings of the document control table, e.g. ("作成", "確認", "承認"); empty leaves it out
-  accent: rgb("#1c2b4a"),
-  accent2: rgb("#4d5561"),
+  accent: none,
+  accent2: none,
   revisions: (), // (version, date, note, author) rows; author may be none
+  features: (), // feature statements: only the datasheet theme shows them
   toc-depth: 3, // 0 leaves the contents out
   number-depth: 4, // 0 leaves heading numbers out
   fonts: (body: ("Noto Serif CJK JP",), heading: ("Noto Sans CJK JP",), mono: ("Intel One Mono",)),
+  colors: none, // every colour role; see `palette`
   body,
 ) = {
   let sans = fonts.heading
   let mono = fonts.mono
   heading-fonts.update(sans)
+  palette.update(colors)
+  let ink = colors.ink
+  let mute = colors.mute
+  let faint = colors.faint
+  let hair = colors.rule
+  let shade = colors.surface
+  let code-fill = colors.code
   set document(title: title, author: if company != none { company } else { () })
   set text(font: fonts.body, size: 10pt, lang: "ja", fill: ink)
   set par(justify: true, leading: 0.9em, spacing: 1.15em)
@@ -136,7 +143,7 @@
         weight: "bold",
         size: size,
         fill: white.transparentize(100%),
-        stroke: (paint: rgb("#c9c9c9"), thickness: 0.6pt, join: "round"),
+        stroke: (paint: colors.watermark, thickness: 0.6pt, join: "round"),
         watermark,
       )
       let w = measure(mark(100pt)).width
@@ -348,6 +355,7 @@
     confidential-color: confidential-color,
     stamps: stamps,
     fonts: fonts,
+    colors: colors,
   )))
   counter(page).update(1)
 

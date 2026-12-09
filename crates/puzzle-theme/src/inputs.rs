@@ -73,7 +73,7 @@ impl TemplateInputs {
             copyright_year: None,
             logo: None,
             confidential: None,
-            confidential_color: roles.confidential,
+            confidential_color: roles.mark,
             watermark: None,
             cover_theme: tokens.default_cover.clone(),
             cover_ratio: (7.0, 3.0),
@@ -96,7 +96,7 @@ impl TemplateInputs {
         self.colors = palette.roles;
         self.accent = palette.roles.accent;
         self.accent2 = palette.roles.accent2;
-        self.confidential_color = palette.roles.confidential;
+        self.confidential_color = palette.roles.mark;
     }
 
     /// `cover_theme` exists in the theme, `cover_ratio` is finite, non-negative and sums to a
@@ -181,7 +181,7 @@ mod tests {
         assert_eq!(inputs.colors, mono.roles);
         assert_eq!(inputs.accent, mono.roles.accent);
         assert_eq!(inputs.accent2, mono.roles.accent2);
-        assert_eq!(inputs.confidential_color, mono.roles.confidential);
+        assert_eq!(inputs.confidential_color, mono.roles.mark);
         // The design does not change: a colour theme is not a cover theme.
         assert_eq!(inputs.cover_theme, "mosaic");
         assert!(inputs.check(&theme).is_ok());

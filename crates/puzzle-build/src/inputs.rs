@@ -413,7 +413,7 @@ mod tests {
         assert_eq!(inputs.colors, palette.roles);
         assert_eq!(inputs.accent, Rgb(0x11, 0x22, 0x33));
         assert_eq!(inputs.accent2, palette.roles.accent2);
-        assert_eq!(inputs.confidential_color, palette.roles.confidential);
+        assert_eq!(inputs.confidential_color, palette.roles.mark);
         // The diagrams are drawn in the same colours as the document.
         let blue = dsl_options(&theme, theme.default_colors(), &p);
         let burgundy = dsl_options(&theme, &palette, &p);

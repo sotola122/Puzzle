@@ -366,11 +366,8 @@ fn a_profile_accent_replaces_the_palettes_accent_in_the_template_call() {
         standard: None,
         timestamp: None,
     });
-    assert!(main.contains("accent: rgb(\"#112233\"),"), "{main}");
+    assert!(main.contains("accent: rgb(\"#112233\"),"));
     // The roles dictionary carries the same accent; the other roles are the palette's.
-    assert!(main.contains("colors: (ink: rgb(\"#1b2528\"), "), "{main}");
-    assert!(
-        main.contains("accent: rgb(\"#112233\"), accent2:"),
-        "{main}"
-    );
+    assert!(main.contains("colors: (ink: rgb(\"#1b2528\"), "));
+    assert!(main.contains("accent: rgb(\"#112233\"), accent2:"));
 }

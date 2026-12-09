@@ -28,8 +28,9 @@ pub struct ColorRoles {
     pub accent: Rgb,
     /// The second colour of diagrams.
     pub accent2: Rgb,
-    /// The confidentiality mark.
-    pub confidential: Rgb,
+    /// The confidentiality mark. (The field is `mark`, the role is named `confidential` in the
+    /// files and in the templates.)
+    pub mark: Rgb,
     /// Hairlines and borders.
     pub rule: Rgb,
     /// A light neutral fill: table headers, shaded cells.
@@ -56,7 +57,7 @@ impl ColorRoles {
             ("faint", self.faint),
             ("accent", self.accent),
             ("accent2", self.accent2),
-            ("confidential", self.confidential),
+            ("confidential", self.mark),
             ("rule", self.rule),
             ("surface", self.surface),
             ("code", self.code),
@@ -161,7 +162,7 @@ pub fn resolve_colors(id: &str) -> Result<ColorTheme, Diagnostics> {
             faint: role("faint", &raw.faint)?,
             accent: role("accent", &raw.accent)?,
             accent2: role("accent2", &raw.accent2)?,
-            confidential: role("confidential", &raw.confidential)?,
+            mark: role("confidential", &raw.confidential)?,
             rule: role("rule", &raw.rule)?,
             surface: role("surface", &raw.surface)?,
             code: role("code", &raw.code)?,
@@ -211,7 +212,7 @@ mod tests {
         assert_eq!(sorted.len(), names.len());
         assert_eq!(blue.accent, Rgb(0x2b, 0x57, 0x97));
         assert_eq!(blue.accent2, Rgb(0x3a, 0xa0, 0xc8));
-        assert_eq!(blue.confidential, Rgb(0xc8, 0x10, 0x2e));
+        assert_eq!(blue.mark, Rgb(0xc8, 0x10, 0x2e));
         assert_eq!(blue.ink, Rgb(0x16, 0x18, 0x1d));
     }
 

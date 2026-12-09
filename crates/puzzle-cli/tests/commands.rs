@@ -1316,6 +1316,23 @@ mod theme {
                     "{id} {role}: {shown}"
                 );
             }
+            for role in [
+                "comment",
+                "keyword",
+                "string",
+                "number",
+                "function",
+                "type",
+                "variable",
+                "attribute",
+                "operator",
+                "invalid",
+            ] {
+                assert!(
+                    shown.contains(&format!("  syntax-{role}  #")),
+                    "{id} syntax-{role}: {shown}"
+                );
+            }
         }
 
         // Neither a design nor a colour theme: both are named.

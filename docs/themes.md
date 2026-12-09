@@ -139,7 +139,7 @@ A colour theme gives a colour to every role the designs use. A design names role
 | `burgundy` | A dark wine red | `#241a1c` | `#7f1d2d` | `#c0766a` |
 | `mono` | Greyscale: for printing in black and white; the look of `@puzzle/classic` | `#141414` | `#1f1f1f` | `#5a5a5a` |
 
-Every colour theme keeps its text and its accent readable in greyscale: the ink has a contrast of at least 12:1 against white, the secondary text 4.5:1, and the accent and the alert colours 3.5:1. Choose `mono` when the document is printed in black and white and you want every colour to be a grey.
+Every colour theme keeps its text and its accent readable in greyscale (the syntax roles are checked against the code background, 4.5:1): the ink has a contrast of at least 12:1 against white, the secondary text 4.5:1, and the accent and the alert colours 3.5:1. Choose `mono` when the document is printed in black and white and you want every colour to be a grey.
 
 The same design in two colour themes, with nothing else changed:
 
@@ -163,8 +163,13 @@ The same design in two colour themes, with nothing else changed:
 | `tint` | A light fill of the accent: a heading band, a box |
 | `watermark` | The outline of the watermark |
 | `alert-note`, `alert-tip`, `alert-important`, `alert-warning`, `alert-caution` | The kinds of alert, in the designs that colour them (`blueprint`, which draws a note in the accent, and `datasheet`) |
+| `syntax-comment`, `syntax-keyword`, `syntax-string`, `syntax-number`, `syntax-function`, `syntax-type`, `syntax-variable`, `syntax-attribute`, `syntax-operator`, `syntax-invalid` | The colours of syntax highlighting in code blocks and inline code, in the PDF and in the HTML. Numbers cover numeric, character and language constants (`true`, `NULL`); variables cover parameters, other variables and tag names; operators have a colour of their own |
 
-`puzzle theme show <colour theme>` prints the colour of every role. The palette files are in `themes/_colors/`.
+`puzzle theme show <colour theme>` prints the colour of every role, the syntax roles included. The palette files are in `themes/_colors/`.
+
+Every syntax role is readable on the palette's `code` colour, at a contrast of at least 4.5:1, comments included, and the `mono` palette's syntax colours are greys. The highlight is made from the palette when the document is built, the same for Typst's code blocks and for the HTML, so a design has no highlight file of its own.
+
+![The same C code in four design and palette pairs: blueprint with blue and with burgundy, report with orange, classic with mono.](images/syntax-colors.png)
 
 ### Choosing the colours
 

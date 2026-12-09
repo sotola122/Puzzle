@@ -3,7 +3,8 @@
 //! | virtual path | source |
 //! | --- | --- |
 //! | `/main.typ` | the composed text |
-//! | `/theme/typst/**`, `/theme/icons/**`, `/theme/highlight.tmTheme` | the theme's files, in memory |
+//! | `/theme/typst/**`, `/theme/icons/**` | the theme's files, in memory |
+//! | `/theme/highlight.tmTheme` | the highlight theme made from the document's colour theme |
 //! | `/target/**`, `/gen/**`, `/workspace/**` | the matching directory of [`Roots`] |
 //!
 //! Everything else is "not found".
@@ -33,6 +34,7 @@ pub(crate) struct PuzzleWorld<'a> {
     fonts: &'a FontSet,
     theme_id: &'a str,
     theme_files: HashMap<String, &'a [u8]>,
+    highlight: String,
     roots: Roots<'a>,
     main: FileId,
     main_source: Source,
@@ -47,6 +49,7 @@ impl<'a> PuzzleWorld<'a> {
         fonts: &'a FontSet,
         roots: Roots<'a>,
         main_text: String,
+        highlight: String,
         now: Datetime,
     ) -> Self {
         let mut theme_files: HashMap<String, &[u8]> = theme
@@ -60,7 +63,6 @@ impl<'a> PuzzleWorld<'a> {
                 .iter()
                 .map(|(path, data)| (path.to_string_lossy().replace('\\', "/"), data.as_slice())),
         );
-        theme_files.insert("highlight.tmTheme".to_string(), theme.highlight());
         let main = RootedPath::new(
             VirtualRoot::Project,
             VirtualPath::new("/main.typ").expect("a fixed, valid virtual path"),
@@ -71,6 +73,7 @@ impl<'a> PuzzleWorld<'a> {
             fonts,
             theme_id: theme.id(),
             theme_files,
+            highlight,
             roots,
             main,
             main_source: Source::new(main, main_text),
@@ -88,6 +91,9 @@ impl<'a> PuzzleWorld<'a> {
             .ok_or_else(not_found)?;
         let base = match head {
             "theme" => {
+                if rest == "highlight.tmTheme" {
+                    return Ok(self.highlight.clone().into_bytes());
+                }
                 return self
                     .theme_files
                     .get(rest)

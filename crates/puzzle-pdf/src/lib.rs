@@ -80,7 +80,14 @@ pub fn render(job: &PdfJob) -> Result<Pdf, Diagnostics> {
 
     let main = compose(job);
     let now = datetime(job.timestamp)?;
-    let world = PuzzleWorld::new(job.theme, job.fonts, job.roots, main.clone(), now);
+    let world = PuzzleWorld::new(
+        job.theme,
+        job.fonts,
+        job.roots,
+        main.clone(),
+        job.inputs.colors.highlight_theme(),
+        now,
+    );
 
     let to_diagnostics = |errors: &[typst::diag::SourceDiagnostic]| -> Diagnostics {
         errors.iter().map(|e| diag::convert(&world, e)).collect()

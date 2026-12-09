@@ -14,7 +14,7 @@ mod inputs;
 mod theme;
 mod tokens;
 
-pub use colors::{ColorRoles, ColorTheme, color_theme_ids, resolve_colors};
+pub use colors::{ColorRoles, ColorTheme, SyntaxRoles, color_theme_ids, resolve_colors};
 pub use inputs::{Revision, Roots, TemplateInputs};
 pub use theme::{Theme, builtin_ids, resolve};
 pub use tokens::{FontFamilies, PageTokens, ParseRgbError, Rgb, Tokens};

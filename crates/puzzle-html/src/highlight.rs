@@ -1,4 +1,4 @@
-//! Code colouring with `syntect`, using the theme's `highlight.tmTheme`.
+//! Code colouring with `syntect`, using the highlight theme made from the document's colour theme.
 
 use std::io::Cursor;
 use std::sync::LazyLock;

@@ -638,7 +638,7 @@ code {
 }
 
 /* A block: tinted, with a hairline border. The colours of the tokens are inline styles
-   from the theme's highlight.tmTheme. */
+   from the colour theme's syntax roles. */
 pre {
   margin: 6mm 0;
   padding: 2.5mm 3mm;

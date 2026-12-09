@@ -22,7 +22,6 @@ const BUNDLE_PREFIX: &str = "@puzzle/";
 const SHARED_DIR: &str = "_shared";
 const REQUIRED_FILES: &[&str] = &[
     "typst/template.typ",
-    "highlight.tmTheme",
     "icons/alert-note.svg",
     "icons/alert-tip.svg",
     "icons/alert-important.svg",
@@ -41,7 +40,6 @@ pub struct Theme {
     css: String,
     html_files: Vec<(PathBuf, Vec<u8>)>,
     icons: Vec<(PathBuf, Vec<u8>)>,
-    highlight: Vec<u8>,
     fonts: Vec<Vec<u8>>,
 }
 
@@ -99,11 +97,6 @@ impl Theme {
             .iter()
             .find(|(p, _)| p.as_path() == Path::new(&name))?;
         std::str::from_utf8(data).ok()
-    }
-
-    /// The `highlight.tmTheme` file.
-    pub fn highlight(&self) -> &[u8] {
-        &self.highlight
     }
 
     /// The font files under `fonts/`, in ascending path order.
@@ -350,7 +343,6 @@ impl Theme {
             css,
             html_files,
             icons,
-            highlight: files["highlight.tmTheme"].clone(),
             fonts,
         })
     }
@@ -474,7 +466,6 @@ mod tests {
                 theme.cover_themes().contains(&theme.tokens().default_cover),
                 "{id}"
             );
-            assert_ne!(theme.highlight(), [], "{id}");
             assert!(!theme.css().is_empty(), "{id}");
             assert!(
                 theme
@@ -560,8 +551,9 @@ mod tests {
 
     #[test]
     fn no_design_writes_a_colour() {
-        // The designs name roles; the only literal colours are paper and the white on a dark or
-        // coloured fill (`white`), and the syntax colours of highlight.tmTheme.
+        // The designs name roles; the only literal colour is white, as the keyword `white`, for
+        // paper and for text on a dark or coloured fill. The colours of the code are roles too
+        // (`syntax-*`): the highlight theme is made from the palette, and no design ships one.
         let hex = |text: &str| {
             let b = text.as_bytes();
             (0..b.len().saturating_sub(6))
@@ -574,6 +566,13 @@ mod tests {
                 let text = std::str::from_utf8(data).unwrap();
                 assert!(!hex(text), "{id}: {}", path.display());
             }
+        }
+    }
+
+    #[test]
+    fn no_design_ships_a_highlight_theme() {
+        for path in Themes::iter() {
+            assert!(!path.ends_with(".tmTheme"), "{path}");
         }
     }
 
@@ -716,7 +715,6 @@ mod tests {
         for file in [
             "typst/cover-themes/facet.typ",
             "typst/template.typ",
-            "highlight.tmTheme",
             "icons/alert-note.svg",
             "icons/alert-caution.svg",
             "theme.toml",

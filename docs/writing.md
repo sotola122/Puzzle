@@ -158,7 +158,7 @@ A line with only `---`, with blank lines before and after, starts a new page.
 
 ## Code
 
-Fenced code blocks are coloured by language, with the same colours in PDF and HTML. Inline code uses the monospace font. A fence whose language is one of the diagram languages is drawn as a diagram instead; see [Diagrams](diagrams.md).
+Fenced code blocks are coloured by language, with the same colours in PDF and HTML. The colours are the syntax roles of the colour theme ([Themes](themes.md#colour-themes)), so changing `[theme] colors` recolours the code. Inline code uses the monospace font. A fence whose language is one of the diagram languages is drawn as a diagram instead; see [Diagrams](diagrams.md).
 
 ````markdown
 ```python

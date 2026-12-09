@@ -163,6 +163,63 @@ fn writes_the_header_block_with_escaped_values() {
 }
 
 #[test]
+fn code_is_coloured_in_the_syntax_colours_of_the_palette() {
+    let code =
+        "<pre><code class=\"language-rust\">fn main() { let x = 1 + 2; } // done</code></pre>";
+    let colours_of = |fx: &Fx| {
+        let html = fx.render(code);
+        let mut found: Vec<String> = html
+            .split("style=\"color:")
+            .skip(1)
+            .map(|rest| rest[..rest.find(';').unwrap()].to_owned())
+            .collect();
+        found.sort();
+        found.dedup();
+        found
+    };
+    let mut fx = Fx::new();
+    let blue = fx.theme.default_colors().roles;
+    let default = colours_of(&fx);
+    // The keyword, the function, the number, the comment and the operator are in the palette's
+    // colours, and the base is the palette's ink.
+    for c in [
+        blue.syntax.keyword,
+        blue.syntax.function,
+        blue.syntax.number,
+        blue.syntax.comment,
+        blue.syntax.operator,
+        blue.ink,
+    ] {
+        assert!(default.contains(&c.to_string()), "{c} in {default:?}");
+    }
+
+    // Another palette colours the same code in its own colours, and none of the first's.
+    let burgundy = puzzle_theme::resolve_colors("burgundy").unwrap();
+    fx.inputs.apply_colors(&burgundy);
+    let other = colours_of(&fx);
+    assert!(
+        other.contains(&burgundy.roles.syntax.keyword.to_string()),
+        "{other:?}"
+    );
+    assert!(
+        other.contains(&burgundy.roles.syntax.number.to_string()),
+        "{other:?}"
+    );
+    assert!(
+        !other.contains(&blue.syntax.keyword.to_string()),
+        "{other:?}"
+    );
+
+    // The mono palette's code is grey: red = green = blue in every colour.
+    fx.inputs
+        .apply_colors(&puzzle_theme::resolve_colors("mono").unwrap());
+    for c in colours_of(&fx) {
+        let hex = c.trim_start_matches('#');
+        assert!(hex[0..2] == hex[2..4] && hex[2..4] == hex[4..6], "{c}");
+    }
+}
+
+#[test]
 fn the_feature_list_is_written_only_when_there_are_features() {
     let mut fx = Fx::new();
     assert!(!fx.render("").contains("<ul class=\"doc-features\">"));

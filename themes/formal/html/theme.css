@@ -584,7 +584,7 @@ code {
 }
 
 /* A block: a bordered box with square corners. The colours of the tokens are inline styles from
-   the theme's highlight.tmTheme. */
+   the colour theme's syntax roles. */
 pre {
   margin: 5mm 0;
   padding: 2.5mm 3mm;

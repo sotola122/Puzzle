@@ -371,3 +371,49 @@ fn a_profile_accent_replaces_the_palettes_accent_in_the_template_call() {
     assert!(main.contains("colors: (ink: rgb(\"#1b2528\"), "));
     assert!(main.contains("accent: rgb(\"#112233\"), accent2:"));
 }
+
+#[test]
+fn the_highlight_theme_of_the_pdf_is_made_from_the_documents_palette() {
+    // The template reads `/theme/highlight.tmTheme` for `raw`. The body asserts, in Typst, that
+    // the file holds the palette's keyword colour and not another palette's.
+    for id in builtin_ids() {
+        let theme = theme(id);
+        for (palette, other) in [("mono", "burgundy"), ("burgundy", "teal")] {
+            let scratch = scratch(&format!("themes-highlight-{id}-{palette}"));
+            let mut i = filled(&theme);
+            let roles = resolve_colors(palette).unwrap();
+            i.apply_colors(&roles);
+            let keyword = roles.roles.syntax.keyword;
+            let not = resolve_colors(other).unwrap().roles.syntax.keyword;
+            let body = format!(
+                "= Chapter\n\n#let t = read(\"/theme/highlight.tmTheme\")\n#assert(t.contains(\"<string>{keyword}</string>\"))\n#assert(not t.contains(\"<string>{not}</string>\"))\n```rust\nfn main() {{}}\n```\n"
+            );
+            render(&theme, &scratch, &i, &body);
+        }
+    }
+}
+
+#[test]
+fn a_palette_recolours_code_in_the_pdf_and_nothing_else_of_the_layout() {
+    let theme = theme("datasheet");
+    let scratch = scratch("themes-code-colours");
+    let body = "= Chapter\n\n```rust\nfn main() { let x = 1 + 2; } // done\n```\n";
+    let make = |palette: &str| {
+        let mut i = filled(&theme);
+        i.apply_colors(&resolve_colors(palette).unwrap());
+        // The UI roles are the same in both: only the syntax roles differ.
+        let mut base = resolve_colors("blue").unwrap().roles;
+        base.syntax = resolve_colors(palette).unwrap().roles.syntax;
+        i.colors = base;
+        i.accent = base.accent;
+        i.accent2 = base.accent2;
+        i.confidential_color = base.mark;
+        render(&theme, &scratch, &i, body)
+    };
+    let a = make("blue");
+    let b = make("burgundy");
+    // Same layout, same text; the PDF differs, and the template call differs in no colour.
+    assert_eq!(a.pages, b.pages);
+    assert_eq!(a.main, b.main);
+    assert_ne!(a.bytes, b.bytes);
+}

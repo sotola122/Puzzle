@@ -77,6 +77,10 @@ fn print_roles(ctx: &Ctx, palette: &puzzle_theme::ColorTheme) {
     for (name, value) in palette.roles.named() {
         ctx.printer.info(format!("  {name}  {value}"));
     }
+    ctx.printer.info("syntax roles:");
+    for (name, value) in palette.roles.syntax.named() {
+        ctx.printer.info(format!("  syntax-{name}  {value}"));
+    }
 }
 
 fn show(ctx: &Ctx, id: &str) -> Result<(), Diagnostics> {

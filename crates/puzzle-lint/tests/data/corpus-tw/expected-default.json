@@ -1,0 +1,690 @@
+{
+ "stage2.md": [
+  {
+   "rule": "ja-technical-writing/max-kanji-continuous-len",
+   "line": 5,
+   "column": 12,
+   "message": "漢字が7つ以上連続しています: 日本語入力方式変換処理装置"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 7,
+   "column": 11,
+   "message": "二番目 => 2番目\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/max-ten",
+   "line": 7,
+   "column": 32,
+   "message": "一つの文で\"、\"を4つ以上使用しています"
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 7,
+   "column": 51,
+   "message": "Disallow to use \"！\"."
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 7,
+   "column": 55,
+   "message": "Disallow to use \"？\"."
+  },
+  {
+   "rule": "ja-technical-writing/no-nfd",
+   "line": 9,
+   "column": 9,
+   "message": "Disallow to use NFD(well-known as UTF8-MAC 濁点): \"が\" => \"が\""
+  },
+  {
+   "rule": "ja-technical-writing/no-nfd",
+   "line": 9,
+   "column": 11,
+   "message": "Disallow to use NFD(well-known as UTF8-MAC 濁点): \"き゚\" => \"き゚\""
+  },
+  {
+   "rule": "ja-technical-writing/no-nfd",
+   "line": 9,
+   "column": 12,
+   "message": "Disallow to use NFD(well-known as UTF8-MAC 濁点): \"゚゛\" => \"゚゙\""
+  },
+  {
+   "rule": "ja-technical-writing/no-nfd",
+   "line": 9,
+   "column": 14,
+   "message": "Disallow to use NFD(well-known as UTF8-MAC 濁点): \"は゛\" => \"ば\""
+  },
+  {
+   "rule": "ja-technical-writing/no-nfd",
+   "line": 9,
+   "column": 15,
+   "message": "Disallow to use NFD(well-known as UTF8-MAC 濁点): \"゛゜\" => \"゙゚\""
+  },
+  {
+   "rule": "ja-technical-writing/no-hankaku-kana",
+   "line": 9,
+   "column": 25,
+   "message": "Disallow to use 半角カタカナ: \"ｶﾀｶﾅﾃﾞｽ\""
+  },
+  {
+   "rule": "ja-technical-writing/no-hankaku-kana",
+   "line": 9,
+   "column": 35,
+   "message": "Disallow to use 半角カタカナ: \"ﾊﾝｶｸ\""
+  },
+  {
+   "rule": "ja-technical-writing/no-zero-width-spaces",
+   "line": 9,
+   "column": 46,
+   "message": "Zero width space is disallowed."
+  },
+  {
+   "rule": "ja-technical-writing/no-zero-width-spaces",
+   "line": 9,
+   "column": 51,
+   "message": "Zero width space is disallowed."
+  },
+  {
+   "rule": "ja-technical-writing/no-invalid-control-character",
+   "line": 9,
+   "column": 57,
+   "message": "Found invalid control character(START OF HEADING \\u0001)"
+  },
+  {
+   "rule": "ja-technical-writing/no-invalid-control-character",
+   "line": 9,
+   "column": 60,
+   "message": "Found invalid control character(DELETE \\u007f)"
+  },
+  {
+   "rule": "ja-technical-writing/ja-unnatural-alphabet",
+   "line": 11,
+   "column": 17,
+   "message": "不自然なアルファベットがあります: k"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-joshi",
+   "line": 11,
+   "column": 19,
+   "message": "一文に二回以上利用されている助詞 \"は\" がみつかりました。\n\n次の助詞が連続しているため、文を読みにくくしています。\n\n- \"は\"\n- \"は\"\n\n同じ助詞を連続して利用しない、文の中で順番を入れ替える、文を分割するなどを検討してください。\n"
+  },
+  {
+   "rule": "ja-technical-writing/ja-unnatural-alphabet",
+   "line": 11,
+   "column": 61,
+   "message": "不自然なアルファベットがあります: h"
+  },
+  {
+   "rule": "ja-technical-writing/ja-unnatural-alphabet",
+   "line": 11,
+   "column": 67,
+   "message": "不自然なアルファベットがあります: ｘ"
+  },
+  {
+   "rule": "ja-technical-writing/max-kanji-continuous-len",
+   "line": 13,
+   "column": 8,
+   "message": "漢字が7つ以上連続しています: 国際連合安全保障理事会常任理事国"
+  },
+  {
+   "rule": "ja-technical-writing/max-kanji-continuous-len",
+   "line": 13,
+   "column": 33,
+   "message": "漢字が7つ以上連続しています: 法務省入国管理局出入国在留管理庁"
+  },
+  {
+   "rule": "ja-technical-writing/max-comma",
+   "line": 15,
+   "column": 67,
+   "message": "This sentence exceeds the maximum count of comma. Maximum is 3."
+  },
+  {
+   "rule": "ja-technical-writing/max-comma",
+   "line": 15,
+   "column": 70,
+   "message": "This sentence exceeds the maximum count of comma. Maximum is 3."
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 15,
+   "column": 71,
+   "message": "Disallow to use \"?\"."
+  },
+  {
+   "rule": "ja-technical-writing/no-unmatched-pair",
+   "line": 17,
+   "column": 12,
+   "message": "Cannot find a pairing character for 「.\n                    \nYou should close this sentence with 」.\nThis pair of marks is called かぎ括弧「」."
+  },
+  {
+   "rule": "ja-technical-writing/no-unmatched-pair",
+   "line": 17,
+   "column": 26,
+   "message": "Cannot find a pairing character for （.\n                    \nYou should close this sentence with ）.\nThis pair of marks is called 丸括弧（）."
+  },
+  {
+   "rule": "ja-technical-writing/no-unmatched-pair",
+   "line": 17,
+   "column": 38,
+   "message": "Cannot find a pairing character for [.\n                    \nYou should close this sentence with ].\nThis pair of marks is called angled bracket[]."
+  },
+  {
+   "rule": "ja-technical-writing/no-unmatched-pair",
+   "line": 19,
+   "column": 6,
+   "message": "Cannot find a pairing character for \".\n                    \nYou should close this sentence with \".\nThis pair of marks is called double quote."
+  },
+  {
+   "rule": "ja-technical-writing/no-unmatched-pair",
+   "line": 19,
+   "column": 35,
+   "message": "Cannot find a pairing character for 【.\n                    \nYou should close this sentence with 】.\nThis pair of marks is called 隅付き括弧【】."
+  },
+  {
+   "rule": "ja-technical-writing/max-ten",
+   "line": 23,
+   "column": 24,
+   "message": "一つの文で\"、\"を4つ以上使用しています"
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 23,
+   "column": 70,
+   "message": "Disallow to use \"！\"."
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 23,
+   "column": 81,
+   "message": "Disallow to use \"？\"."
+  },
+  {
+   "rule": "ja-technical-writing/sentence-length",
+   "line": 25,
+   "column": 1,
+   "message": "Line 25 sentence length(117) exceeds the maximum sentence length of 100.\nOver 17 characters."
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 25,
+   "column": 58,
+   "message": "一つ => 1つ\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/max-ten",
+   "line": 29,
+   "column": 25,
+   "message": "一つの文で\"、\"を4つ以上使用しています"
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 30,
+   "column": 7,
+   "message": "Disallow to use \"！\"."
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 34,
+   "column": 21,
+   "message": "Disallow to use \"！\"."
+  },
+  {
+   "rule": "ja-technical-writing/no-hankaku-kana",
+   "line": 36,
+   "column": 9,
+   "message": "Disallow to use 半角カタカナ: \"ｶﾅ\""
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 36,
+   "column": 14,
+   "message": "Disallow to use \"！\"."
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 36,
+   "column": 15,
+   "message": "Disallow to use \"？\"."
+  },
+  {
+   "rule": "ja-technical-writing/max-ten",
+   "line": 38,
+   "column": 51,
+   "message": "一つの文で\"、\"を4つ以上使用しています"
+  }
+ ],
+ "stage3.md": [
+  {
+   "rule": "ja-technical-writing/no-mix-dearu-desumasu",
+   "line": 1,
+   "column": 11,
+   "message": "見出し: \"である\"調 と \"ですます\"調 が混在\n=> \"ですます\"調 の文体に、次の \"である\"調 の箇所があります: \"である\"\nTotal:\nである  : 1\nですます: 1\n"
+  },
+  {
+   "rule": "ja-technical-writing/no-mix-dearu-desumasu",
+   "line": 3,
+   "column": 26,
+   "message": "本文: \"ですます\"調 でなければなりません\n=> \"ですます\"調 であるべき箇所に、次の \"である\"調 の箇所があります: \"である。\"\nTotal:\nである  : 1\nですます: 17\n"
+  },
+  {
+   "rule": "ja-technical-writing/no-mix-dearu-desumasu",
+   "line": 6,
+   "column": 7,
+   "message": "箇条書き: \"である\"調 でなければなりません\n=> \"である\"調 であるべき箇所に、次の \"ですます\"調 の箇所があります: \"です。\"\nTotal:\nである  : 1\nですます: 2\n"
+  },
+  {
+   "rule": "ja-technical-writing/no-mix-dearu-desumasu",
+   "line": 7,
+   "column": 7,
+   "message": "箇条書き: \"である\"調 でなければなりません\n=> \"である\"調 であるべき箇所に、次の \"ですます\"調 の箇所があります: \"です。\"\nTotal:\nである  : 1\nですます: 2\n"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-conjunctive-particle-ga",
+   "line": 11,
+   "column": 6,
+   "message": "文中に逆接の接続助詞 \"が\" が二回以上使われています。"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-conjunctive-particle-ga",
+   "line": 11,
+   "column": 14,
+   "message": "文中に逆接の接続助詞 \"が\" が二回以上使われています。"
+  },
+  {
+   "rule": "ja-technical-writing/max-ten",
+   "line": 13,
+   "column": 37,
+   "message": "一つの文で\"、\"を4つ以上使用しています"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-conjunction",
+   "line": 17,
+   "column": 11,
+   "message": "同じ接続詞（しかし）が連続して使われています。"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-conjunction",
+   "line": 17,
+   "column": 31,
+   "message": "同じ接続詞（そして）が連続して使われています。"
+  },
+  {
+   "rule": "ja-technical-writing/no-dropping-the-ra",
+   "line": 19,
+   "column": 16,
+   "message": "ら抜き言葉を使用しています。"
+  },
+  {
+   "rule": "ja-technical-writing/no-dropping-the-ra",
+   "line": 19,
+   "column": 24,
+   "message": "ら抜き言葉を使用しています。"
+  },
+  {
+   "rule": "ja-technical-writing/no-dropping-the-ra",
+   "line": 19,
+   "column": 34,
+   "message": "ら抜き言葉を使用しています。"
+  },
+  {
+   "rule": "ja-technical-writing/no-dropping-the-ra",
+   "line": 19,
+   "column": 41,
+   "message": "ら抜き言葉を使用しています。"
+  },
+  {
+   "rule": "ja-technical-writing/no-dropping-the-ra",
+   "line": 19,
+   "column": 49,
+   "message": "ら抜き言葉を使用しています。"
+  },
+  {
+   "rule": "ja-technical-writing/no-double-negative-ja",
+   "line": 21,
+   "column": 11,
+   "message": "二重否定: 〜なくもない"
+  },
+  {
+   "rule": "ja-technical-writing/no-double-negative-ja",
+   "line": 21,
+   "column": 33,
+   "message": "二重否定: 〜ないわけではない"
+  },
+  {
+   "rule": "ja-technical-writing/no-double-negative-ja",
+   "line": 21,
+   "column": 44,
+   "message": "二重否定: 〜ないことはない"
+  },
+  {
+   "rule": "ja-technical-writing/no-double-negative-ja",
+   "line": 21,
+   "column": 52,
+   "message": "二重否定: 〜ないこともない"
+  },
+  {
+   "rule": "ja-technical-writing/no-double-negative-ja",
+   "line": 21,
+   "column": 64,
+   "message": "二重否定: 〜ないとはいいきれない"
+  },
+  {
+   "rule": "ja-technical-writing/no-double-negative-ja",
+   "line": 21,
+   "column": 76,
+   "message": "二重否定: 〜ないとはかぎらない"
+  },
+  {
+   "rule": "ja-technical-writing/no-double-negative-ja",
+   "line": 21,
+   "column": 88,
+   "message": "二重否定: 〜ないともかぎらない"
+  },
+  {
+   "rule": "ja-technical-writing/no-double-negative-ja",
+   "line": 21,
+   "column": 100,
+   "message": "二重否定: 〜ないものでもない"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-weak-phrase",
+   "line": 23,
+   "column": 5,
+   "message": "弱い表現: \"かも\" が使われています。"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-weak-phrase",
+   "line": 23,
+   "column": 14,
+   "message": "弱い表現: \"思う\" が使われています。"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-weak-phrase",
+   "line": 23,
+   "column": 22,
+   "message": "弱い表現: \"思います\" が使われています。"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-weak-phrase",
+   "line": 23,
+   "column": 30,
+   "message": "弱い表現: \"可能性を示唆している\" が使われています。\n「可能性がある」または「. . . を示唆している」を利用してください。\n弱い表現を二つ重ねることはしないでください。"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-successive-word",
+   "line": 25,
+   "column": 5,
+   "message": "\"は\" が連続して2回使われています。"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-successive-word",
+   "line": 25,
+   "column": 16,
+   "message": "\"です\" が連続して2回使われています。"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-abusage",
+   "line": 27,
+   "column": 1,
+   "message": "\"適用\"の誤用である可能性があります。適応 => 適用"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-abusage",
+   "line": 27,
+   "column": 19,
+   "message": "「可変する」という使い方は適切ではありません。「可逆」と同じ使い方になります。\nhttp://qiita.com/scivola/items/f02589968a4ca27bc52b"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-abusage",
+   "line": 27,
+   "column": 30,
+   "message": "動詞の連用形+辛い（つらい）の場合は、「ずらい」ではなく「づらい」が適切です。\n        \n参考: \n- https://www.nhk.or.jp/bunken/summary/kotoba/uraomote/023.html\n- https://ameblo.jp/writer-yama/entry-10522384501.html"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-abusage",
+   "line": 27,
+   "column": 46,
+   "message": "愛想を振りまく => 愛嬌を振りまく\nhttps://web.archive.org/web/20150408182846/http://japanknowledge.com/articles/blognihongo/entry.html?entryid=115"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-redundant-expression",
+   "line": 29,
+   "column": 21,
+   "message": "【dict2】 \"することができる。\"は冗長な表現です。\"することが\"を省き簡潔な表現にすると文章が明瞭になります。\n解説: https://github.com/textlint-ja/textlint-rule-ja-no-redundant-expression#dict2"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-redundant-expression",
+   "line": 29,
+   "column": 32,
+   "message": "【dict3】 \"であると言えます\"は冗長な表現です。\"である\" または \"と言えます\"を省き簡潔な表現にすると文章が明瞭になります。\n解説: https://github.com/textlint-ja/textlint-rule-ja-no-redundant-expression#dict3"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-redundant-expression",
+   "line": 29,
+   "column": 51,
+   "message": "【dict1】 \"することが可能です\"は冗長な表現です。\"することが\"を省き簡潔な表現にすると文章が明瞭になります。\n解説: https://github.com/textlint-ja/textlint-rule-ja-no-redundant-expression#dict1"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 1,
+   "message": "一回 => 1回\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 9,
+   "message": "二つ => 2つ\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 14,
+   "message": "第三章 => 第3章\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 18,
+   "message": "三万 => 3万\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 22,
+   "message": "十一か月 => 11か月\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 32,
+   "message": "世界1 => 世界一\n慣用的表現、熟語、概数、固有名詞、副詞など、漢数字を使用することが一般的な語句では漢数字を使います。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 36,
+   "message": "1時的 => 一時的\n慣用的表現、熟語、概数、固有名詞、副詞など、漢数字を使用することが一般的な語句では漢数字を使います。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 40,
+   "message": "第3者 => 第三者\n慣用的表現、熟語、概数、固有名詞、副詞など、漢数字を使用することが一般的な語句では漢数字を使います。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 43,
+   "message": "の1種 => の一種\n慣用的表現、熟語、概数、固有名詞、副詞など、漢数字を使用することが一般的な語句では漢数字を使います。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 49,
+   "message": "数10倍 => 数十倍\n慣用的表現、熟語、概数、固有名詞、副詞など、漢数字を使用することが一般的な語句では漢数字を使います。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 54,
+   "message": "数100年 => 数百年\n慣用的表現、熟語、概数、固有名詞、副詞など、漢数字を使用することが一般的な語句では漢数字を使います。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 60,
+   "message": "2次関数 => 二次関数\n慣用的表現、熟語、概数、固有名詞、副詞など、漢数字を使用することが一般的な語句では漢数字を使います。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 65,
+   "message": "5大陸 => 五大陸\n慣用的表現、熟語、概数、固有名詞、副詞など、漢数字を使用することが一般的な語句では漢数字を使います。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 69,
+   "message": "十二番目 => 12番目\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 74,
+   "message": "三進法 => 3進法\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 78,
+   "message": "五次元 => 5次元\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-mixed-period",
+   "line": 33,
+   "column": 12,
+   "message": "文末が\"。\"で終わっていません。\n理由: 句点は文の境界を明確にし、読み手の理解を助けます\n修正: 適切な文末表現で文を完結させ、句点を追加してください\n例: 「〜です。」「〜ます。」「〜でした。」など"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-mixed-period",
+   "line": 35,
+   "column": 18,
+   "message": "文末が\"。\"で終わっていません。\n理由: 日本語文章では\"。\"を使用します\n修正: \".\"を\"。\"に置き換えてください"
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 39,
+   "column": 16,
+   "message": "Disallow to use \"！\"."
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-mixed-period",
+   "line": 43,
+   "column": 15,
+   "message": "文末が\"。\"で終わっていません。\n理由: 句点は文の境界を明確にし、読み手の理解を助けます\n修正: 適切な文末表現で文を完結させ、句点を追加してください\n例: 「〜です。」「〜ます。」「〜でした。」など"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-mixed-period",
+   "line": 45,
+   "column": 12,
+   "message": "文末が\"。\"で終わっていません。\n理由: 句点は文の境界を明確にし、読み手の理解を助けます\n修正: 適切な文末表現で文を完結させ、句点を追加してください\n例: 「〜です。」「〜ます。」「〜でした。」など"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-mixed-period",
+   "line": 47,
+   "column": 31,
+   "message": "文末が\"。\"で終わっていません。\n理由: 句点は文の境界を明確にし、読み手の理解を助けます\n修正: 適切な文末表現で文を完結させ、句点を追加してください\n例: 「〜です。」「〜ます。」「〜でした。」など"
+  },
+  {
+   "rule": "ja-technical-writing/max-ten",
+   "line": 52,
+   "column": 15,
+   "message": "一つの文で\"、\"を4つ以上使用しています"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-joshi",
+   "line": 54,
+   "column": 4,
+   "message": "一文に二回以上利用されている助詞 \"は\" がみつかりました。\n\n次の助詞が連続しているため、文を読みにくくしています。\n\n- \"は\"\n- \"は\"\n\n同じ助詞を連続して利用しない、文の中で順番を入れ替える、文を分割するなどを検討してください。\n"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-joshi",
+   "line": 56,
+   "column": 28,
+   "message": "一文に二回以上利用されている助詞 \"か\" がみつかりました。\n\n次の助詞が連続しているため、文を読みにくくしています。\n\n- \"か\"\n- \"か\"\n\n同じ助詞を連続して利用しない、文の中で順番を入れ替える、文を分割するなどを検討してください。\n"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-joshi",
+   "line": 56,
+   "column": 42,
+   "message": "一文に二回以上利用されている助詞 \"は\" がみつかりました。\n\n次の助詞が連続しているため、文を読みにくくしています。\n\n- \"は\"\n- \"は\"\n\n同じ助詞を連続して利用しない、文の中で順番を入れ替える、文を分割するなどを検討してください。\n"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-joshi",
+   "line": 58,
+   "column": 7,
+   "message": "一文に二回以上利用されている助詞 \"は\" がみつかりました。\n\n次の助詞が連続しているため、文を読みにくくしています。\n\n- \"は\"\n- \"は\"\n\n同じ助詞を連続して利用しない、文の中で順番を入れ替える、文を分割するなどを検討してください。\n"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-joshi",
+   "line": 58,
+   "column": 23,
+   "message": "一文に二回以上利用されている助詞 \"は\" がみつかりました。\n\n次の助詞が連続しているため、文を読みにくくしています。\n\n- \"は\"\n- \"は\"\n\n同じ助詞を連続して利用しない、文の中で順番を入れ替える、文を分割するなどを検討してください。\n"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-joshi",
+   "line": 58,
+   "column": 41,
+   "message": "一文に二回以上利用されている助詞 \"は\" がみつかりました。\n\n次の助詞が連続しているため、文を読みにくくしています。\n\n- \"は\"\n- \"は\"\n\n同じ助詞を連続して利用しない、文の中で順番を入れ替える、文を分割するなどを検討してください。\n"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-joshi",
+   "line": 58,
+   "column": 97,
+   "message": "一文に二回以上利用されている助詞 \"は\" がみつかりました。\n\n次の助詞が連続しているため、文を読みにくくしています。\n\n- \"は\"\n- \"は\"\n\n同じ助詞を連続して利用しない、文の中で順番を入れ替える、文を分割するなどを検討してください。\n"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-joshi",
+   "line": 60,
+   "column": 14,
+   "message": "一文に二回以上利用されている助詞 \"に\" がみつかりました。\n\n次の助詞が連続しているため、文を読みにくくしています。\n\n- \"に\"\n- \"に\"\n\n同じ助詞を連続して利用しない、文の中で順番を入れ替える、文を分割するなどを検討してください。\n"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-joshi",
+   "line": 60,
+   "column": 18,
+   "message": "一文に二回以上利用されている助詞 \"に\" がみつかりました。\n\n次の助詞が連続しているため、文を読みにくくしています。\n\n- \"に\"\n- \"に\"\n\n同じ助詞を連続して利用しない、文の中で順番を入れ替える、文を分割するなどを検討してください。\n"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-joshi",
+   "line": 62,
+   "column": 5,
+   "message": "一文に二回以上利用されている助詞 \"は\" がみつかりました。\n\n次の助詞が連続しているため、文を読みにくくしています。\n\n- \"は\"\n- \"は\"\n\n同じ助詞を連続して利用しない、文の中で順番を入れ替える、文を分割するなどを検討してください。\n"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-joshi",
+   "line": 62,
+   "column": 8,
+   "message": "一文に二回以上利用されている助詞 \"は\" がみつかりました。\n\n次の助詞が連続しているため、文を読みにくくしています。\n\n- \"は\"\n- \"は\"\n\n同じ助詞を連続して利用しない、文の中で順番を入れ替える、文を分割するなどを検討してください。\n"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-successive-word",
+   "line": 62,
+   "column": 43,
+   "message": "\"は\" が連続して2回使われています。"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-joshi",
+   "line": 64,
+   "column": 9,
+   "message": "一文に二回以上利用されている助詞 \"は\" がみつかりました。\n\n次の助詞が連続しているため、文を読みにくくしています。\n\n- \"は\"\n- \"は\"\n\n同じ助詞を連続して利用しない、文の中で順番を入れ替える、文を分割するなどを検討してください。\n"
+  },
+  {
+   "rule": "ja-technical-writing/no-doubled-joshi",
+   "line": 64,
+   "column": 12,
+   "message": "一文に二回以上利用されている助詞 \"は\" がみつかりました。\n\n次の助詞が連続しているため、文を読みにくくしています。\n\n- \"は\"\n- \"は\"\n\n同じ助詞を連続して利用しない、文の中で順番を入れ替える、文を分割するなどを検討してください。\n"
+  }
+ ]
+}

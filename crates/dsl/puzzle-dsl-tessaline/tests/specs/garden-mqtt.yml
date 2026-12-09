@@ -1,0 +1,44 @@
+apiVersion: interface-spec/v1
+info:
+  id: garden-telemetry
+  title: Garden Telemetry
+  version: 2.0.0
+operations:
+  - id: telemetry.publish
+    title: Publish telemetry
+    interfaceType: event
+    transport: mqtt
+    pattern: publishSubscribe
+    address:
+      kind: topic
+      value: garden/{gardenId}/telemetry
+    bindings:
+      mqtt:
+        direction: publish
+        qos: 1
+        retain: false
+        delivery:
+          ttl: 60s
+    parameters:
+      topic:
+        gardenId:
+          type: string
+          required: true
+    messages:
+      - id: reading
+        direction: outbound
+        contentType: application/json
+        schema:
+          type: object
+          fields:
+            soil:
+              type: number
+              unit: percent
+              deprecated: true
+      - role: heartbeat-status
+        schema:
+          type: string
+          enum: [ok, degraded]
+    errors:
+      - code: 42
+        description: Quota exceeded.

@@ -1,0 +1,7 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+failed
+[PKT_E305] error line 6: Invalid detailRange "B6-3" — end byte (3) must be >= start byte (6)
+[PKT_E305] error line 11: detailRange "B5-12" is outside 1..8

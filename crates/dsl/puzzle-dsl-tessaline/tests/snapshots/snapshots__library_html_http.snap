@@ -1,0 +1,519 @@
+---
+source: crates/dsl/puzzle-dsl-tessaline/tests/snapshots.rs
+expression: result.html
+---
+<section class="if-spec">
+<header class="if-spec__header if-section">
+  <h2 class="if-spec__title">Garden Hub REST API</h2>
+  <div class="if-spec__meta"><code class="if-code">garden-hub</code> <span class="if-badge if-badge--version">1.2.0</span></div>
+<p class="if-spec__description">Reads soil sensors and records watering events.<br />Fictional example.<br /></p>
+</header>
+<section class="if-section">
+  <h4 class="if-section__title">Operation Overview</h4>
+  <div class="if-table-wrap if-table-wrap--operation-overview">
+  <table class="if-overview-table if-table--operation-overview">
+    <caption>Operation Overview</caption>
+    <thead>
+    <tr>
+      <th scope="col">Operation</th>
+      <th scope="col">Transport</th>
+      <th scope="col">Pattern</th>
+      <th scope="col">Address</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><div class="if-stack"><a class="if-link" href="#if-op-sensors-list">List sensors</a></div><div class="if-subtle"><code class="if-code">sensors.list</code></div></td>
+      <td><span class="if-chip if-chip--http">http</span></td>
+      <td>requestResponse</td>
+      <td>Path<br /><code class="if-code">/v1/gardens/{gardenId}/sensors</code></td>
+    </tr>
+    <tr>
+      <td><div class="if-stack"><a class="if-link" href="#if-op-readings-create">Record a reading</a></div><div class="if-subtle"><code class="if-code">readings.create</code></div></td>
+      <td><span class="if-chip if-chip--http">http</span></td>
+      <td>requestResponse</td>
+      <td>Path<br /><code class="if-code">/v1/sensors/{sensorId}/readings</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<article class="if-operation" id="if-op-sensors-list">
+  <header class="if-operation__header">
+    <div class="if-kicker"><span class="if-chip if-chip--http">http</span><span class="if-chip if-chip--interface">api</span><span class="if-chip if-chip--pattern">requestResponse</span><span class="if-chip if-chip--tag">sensor</span><span class="if-chip if-chip--tag">read</span></div>
+    <h3 class="if-operation__title">List sensors</h3>
+    <div class="if-subtle"><code class="if-code">sensors.list</code></div>
+    <p class="if-operation__summary">Returns the sensors of one garden.</p>
+    
+  </header>
+<section class="if-section">
+  <h4 class="if-section__title">Address</h4>
+  <div class="if-table-wrap if-table-wrap--address">
+  <table class="if-address-table if-table--address">
+    <caption>Address</caption>
+    <thead>
+    <tr>
+      <th scope="col">Label</th>
+      <th scope="col">Kind</th>
+      <th scope="col">Method</th>
+      <th scope="col">Value</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Path</td>
+      <td>path</td>
+      <td>GET</td>
+      <td><code class="if-code">/v1/gardens/{gardenId}/sensors</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Operation Metadata</h4>
+  <div class="if-table-wrap if-table-wrap--operation-metadata">
+  <table class="if-meta-table if-table--operation-metadata">
+    <caption>Operation Metadata</caption>
+    <thead>
+    <tr>
+      <th scope="col">Key</th>
+      <th scope="col">Value</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Operation ID</td>
+      <td><code class="if-code">sensors.list</code></td>
+    </tr>
+    <tr>
+      <td>Interface Type</td>
+      <td><code class="if-code">api</code></td>
+    </tr>
+    <tr>
+      <td>Transport</td>
+      <td><code class="if-code">http</code></td>
+    </tr>
+    <tr>
+      <td>Pattern</td>
+      <td><code class="if-code">requestResponse</code></td>
+    </tr>
+    <tr>
+      <td>Auth</td>
+      <td><code class="if-code">bearer</code></td>
+    </tr>
+    <tr>
+      <td>Tags</td>
+      <td>sensor, read</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Path Parameters</h4>
+  <div class="if-table-wrap if-table-wrap--path-parameters">
+  <table class="if-field-table if-table--path-parameters">
+    <caption>Path Parameters</caption>
+    <thead>
+    <tr>
+      <th scope="col">Field</th>
+      <th scope="col">Type</th>
+      <th scope="col">Required</th>
+      <th scope="col">Description</th>
+      <th scope="col">Example</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">gardenId</span></td>
+      <td><code class="if-code">string</code></td>
+      <td><span class="if-badge if-badge--required">Required</span></td>
+      <td>Garden identifier</td>
+      <td>—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Query Parameters</h4>
+  <div class="if-table-wrap if-table-wrap--query-parameters">
+  <table class="if-field-table if-table--query-parameters">
+    <caption>Query Parameters</caption>
+    <thead>
+    <tr>
+      <th scope="col">Field</th>
+      <th scope="col">Type</th>
+      <th scope="col">Required</th>
+      <th scope="col">Description</th>
+      <th scope="col">Example</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">limit</span></td>
+      <td><code class="if-code">integer</code></td>
+      <td><span class="if-badge if-badge--optional">Optional</span></td>
+      <td>Page size</td>
+      <td>25</td>
+    </tr>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">kind</span></td>
+      <td><code class="if-code">string&lt;moisture | temperature | light&gt;</code><div class="if-inline-list"><span class="if-inline-meta">Enum: moisture | temperature | light</span></div></td>
+      <td><span class="if-badge if-badge--optional">Optional</span></td>
+      <td>— · Enum: moisture | temperature | light</td>
+      <td>—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Responses</h4>
+  <div class="if-table-wrap if-table-wrap--responses">
+  <table class="if-response-table if-table--responses">
+    <caption>Responses</caption>
+    <thead>
+    <tr>
+      <th scope="col">Status</th>
+      <th scope="col">Schema</th>
+      <th scope="col">Content Type</th>
+      <th scope="col">Description</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-status if-status--2xx">200</span></td>
+      <td><code class="if-code">SensorPage</code></td>
+      <td>application/json</td>
+      <td>Sensor page</td>
+    </tr>
+    <tr>
+      <td><span class="if-status if-status--4xx">404</span></td>
+      <td>—</td>
+      <td>—</td>
+      <td>Garden not found</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Errors</h4>
+  <div class="if-table-wrap if-table-wrap--errors">
+  <table class="if-error-table if-table--errors">
+    <caption>Errors</caption>
+    <thead>
+    <tr>
+      <th scope="col">Code</th>
+      <th scope="col">Status</th>
+      <th scope="col">Retryable</th>
+      <th scope="col">Description</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code class="if-code">GARDEN_UNKNOWN</code></td>
+      <td><span class="if-status if-status--4xx">404</span></td>
+      <td><span class="if-badge if-badge--retryable-no">Non-retryable</span></td>
+      <td>The garden does not exist.</td>
+    </tr>
+    <tr>
+      <td><code class="if-code">HUB_BUSY</code></td>
+      <td><span class="if-status if-status--5xx">503</span></td>
+      <td><span class="if-badge if-badge--retryable-yes">Retryable</span></td>
+      <td>The hub is rebooting.</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Examples</h4>
+<div class="if-example-grid"><div class="if-example-card">
+  <div class="if-example-card__header"><strong>Request</strong><span class="if-badge if-badge--example-role">request</span></div>
+  <pre class="if-example"><code>GET /v1/gardens/g-1/sensors?limit=2</code></pre>
+</div>
+<div class="if-example-card">
+  <div class="if-example-card__header"><strong>Response</strong><span class="if-badge if-badge--example-role">response</span></div>
+  <pre class="if-example"><code>{
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;s-1&quot;,
+      &quot;kind&quot;: &quot;moisture&quot;
+    }
+  ],
+  &quot;next&quot;: null
+}</code></pre>
+</div></div>
+</section>
+</article>
+<article class="if-operation" id="if-op-readings-create">
+  <header class="if-operation__header">
+    <div class="if-kicker"><span class="if-chip if-chip--http">http</span><span class="if-chip if-chip--interface">api</span><span class="if-chip if-chip--pattern">requestResponse</span></div>
+    <h3 class="if-operation__title">Record a reading</h3>
+    <div class="if-subtle"><code class="if-code">readings.create</code></div>
+    
+    
+  </header>
+<section class="if-section">
+  <h4 class="if-section__title">Address</h4>
+  <div class="if-table-wrap if-table-wrap--address">
+  <table class="if-address-table if-table--address">
+    <caption>Address</caption>
+    <thead>
+    <tr>
+      <th scope="col">Label</th>
+      <th scope="col">Kind</th>
+      <th scope="col">Method</th>
+      <th scope="col">Value</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Path</td>
+      <td>path</td>
+      <td>POST</td>
+      <td><code class="if-code">/v1/sensors/{sensorId}/readings</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Operation Metadata</h4>
+  <div class="if-table-wrap if-table-wrap--operation-metadata">
+  <table class="if-meta-table if-table--operation-metadata">
+    <caption>Operation Metadata</caption>
+    <thead>
+    <tr>
+      <th scope="col">Key</th>
+      <th scope="col">Value</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Operation ID</td>
+      <td><code class="if-code">readings.create</code></td>
+    </tr>
+    <tr>
+      <td>Interface Type</td>
+      <td><code class="if-code">api</code></td>
+    </tr>
+    <tr>
+      <td>Transport</td>
+      <td><code class="if-code">http</code></td>
+    </tr>
+    <tr>
+      <td>Pattern</td>
+      <td><code class="if-code">requestResponse</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Bindings</h4>
+  <div class="if-table-wrap if-table-wrap--bindings">
+  <table class="if-meta-table if-table--bindings">
+    <caption>Bindings</caption>
+    <thead>
+    <tr>
+      <th scope="col">Key</th>
+      <th scope="col">Value</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>delivery.mode</td>
+      <td><code class="if-code">atLeastOnce</code></td>
+    </tr>
+    <tr>
+      <td>retry.maxAttempts</td>
+      <td><code class="if-code">3</code></td>
+    </tr>
+    <tr>
+      <td>retry.backoff</td>
+      <td><code class="if-code">exponential</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Delivery</h4>
+  <div class="if-table-wrap if-table-wrap--delivery">
+  <table class="if-meta-table if-table--delivery">
+    <caption>Delivery</caption>
+    <thead>
+    <tr>
+      <th scope="col">Key</th>
+      <th scope="col">Value</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>delivery.mode</td>
+      <td><code class="if-code">atLeastOnce</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Retry</h4>
+  <div class="if-table-wrap if-table-wrap--retry">
+  <table class="if-meta-table if-table--retry">
+    <caption>Retry</caption>
+    <thead>
+    <tr>
+      <th scope="col">Key</th>
+      <th scope="col">Value</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>retry.maxAttempts</td>
+      <td><code class="if-code">3</code></td>
+    </tr>
+    <tr>
+      <td>retry.backoff</td>
+      <td><code class="if-code">exponential</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Path Parameters</h4>
+  <div class="if-table-wrap if-table-wrap--path-parameters">
+  <table class="if-field-table if-table--path-parameters">
+    <caption>Path Parameters</caption>
+    <thead>
+    <tr>
+      <th scope="col">Field</th>
+      <th scope="col">Type</th>
+      <th scope="col">Required</th>
+      <th scope="col">Description</th>
+      <th scope="col">Example</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">sensorId</span></td>
+      <td><code class="if-code">string</code></td>
+      <td><span class="if-badge if-badge--required">Required</span></td>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Request - application/json</h4>
+  <div class="if-table-wrap if-table-wrap--request-application-json">
+  <table class="if-field-table if-table--request-application-json">
+    <caption>Request - application/json</caption>
+    <thead>
+    <tr>
+      <th scope="col">Field</th>
+      <th scope="col">Type</th>
+      <th scope="col">Required</th>
+      <th scope="col">Description</th>
+      <th scope="col">Example</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">value</span></td>
+      <td><code class="if-code">number</code><div class="if-inline-list"><span class="if-inline-meta">Unit: percent</span></div></td>
+      <td><span class="if-badge if-badge--required">Required</span></td>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">takenAt</span></td>
+      <td><code class="if-code">string</code></td>
+      <td><span class="if-badge if-badge--optional">Optional</span></td>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">tags</span></td>
+      <td><code class="if-code">array&lt;object&gt;</code></td>
+      <td><span class="if-badge if-badge--optional">Optional</span></td>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:1">tags[].name</span></td>
+      <td><code class="if-code">string</code></td>
+      <td><span class="if-badge if-badge--optional">Optional</span></td>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Response - application/json</h4>
+  <div class="if-table-wrap if-table-wrap--response-application-json">
+  <table class="if-field-table if-table--response-application-json">
+    <caption>Response - application/json</caption>
+    <thead>
+    <tr>
+      <th scope="col">Field</th>
+      <th scope="col">Type</th>
+      <th scope="col">Required</th>
+      <th scope="col">Description</th>
+      <th scope="col">Example</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">id</span></td>
+      <td><code class="if-code">string</code></td>
+      <td><span class="if-badge if-badge--optional">Optional</span></td>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">value</span></td>
+      <td><code class="if-code">number</code></td>
+      <td><span class="if-badge if-badge--optional">Optional</span></td>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Responses</h4>
+  <div class="if-table-wrap if-table-wrap--responses">
+  <table class="if-response-table if-table--responses">
+    <caption>Responses</caption>
+    <thead>
+    <tr>
+      <th scope="col">Status</th>
+      <th scope="col">Schema</th>
+      <th scope="col">Content Type</th>
+      <th scope="col">Description</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-status if-status--default">response</span></td>
+      <td><code class="if-code">Reading</code></td>
+      <td>application/json</td>
+      <td>Stored reading</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</article>
+</section>

@@ -1,0 +1,159 @@
+---
+source: crates/dsl/puzzle-dsl-tessaline/tests/snapshots.rs
+expression: "html(spec, \"source: spec.yml\")"
+---
+<section class="if-spec">
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--operation-overview">
+  <table class="if-overview-table if-table--operation-overview">
+    <thead>
+    <tr>
+      <th scope="col">Operation</th>
+      <th scope="col">Transport</th>
+      <th scope="col">Pattern</th>
+      <th scope="col">Address</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><div class="if-stack"><a class="if-link" href="#if-op-waterings-start">散水を開始する</a></div><div class="if-subtle"><code class="if-code">waterings.start</code></div></td>
+      <td><span class="if-chip if-chip--http">http</span></td>
+      <td>requestResponse</td>
+      <td>Path<br /><code class="if-code">/v1/zones/{zoneId}/waterings</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<article class="if-operation" id="if-op-waterings-start">
+  <header class="if-operation__header">
+    <div class="if-kicker"><span class="if-chip if-chip--http">http</span><span class="if-chip if-chip--interface">api</span><span class="if-chip if-chip--pattern">requestResponse</span></div>
+    <h3 class="if-operation__title">散水を開始する</h3>
+    <div class="if-subtle"><code class="if-code">waterings.start</code></div>
+    <p class="if-operation__summary">指定した区画に散水を開始します。</p>
+    
+  </header>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--address">
+  <table class="if-address-table if-table--address">
+    <thead>
+    <tr>
+      <th scope="col">Label</th>
+      <th scope="col">Kind</th>
+      <th scope="col">Method</th>
+      <th scope="col">Value</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Path</td>
+      <td>path</td>
+      <td>POST</td>
+      <td><code class="if-code">/v1/zones/{zoneId}/waterings</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--operation-metadata">
+  <table class="if-meta-table if-table--operation-metadata">
+    <thead>
+    <tr>
+      <th scope="col">Key</th>
+      <th scope="col">Value</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Operation ID</td>
+      <td><code class="if-code">waterings.start</code></td>
+    </tr>
+    <tr>
+      <td>Interface Type</td>
+      <td><code class="if-code">api</code></td>
+    </tr>
+    <tr>
+      <td>Transport</td>
+      <td><code class="if-code">http</code></td>
+    </tr>
+    <tr>
+      <td>Pattern</td>
+      <td><code class="if-code">requestResponse</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--path-parameters">
+  <table class="if-field-table if-table--path-parameters">
+    <thead>
+    <tr>
+      <th scope="col">Field</th>
+      <th scope="col">Type</th>
+      <th scope="col">Required</th>
+      <th scope="col">Description</th>
+      <th scope="col">Example</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">zoneId</span></td>
+      <td><code class="if-code">string</code></td>
+      <td><span class="if-badge if-badge--required">Required</span></td>
+      <td>区画の識別子。英数字とハイフンのみ使えます。</td>
+      <td>—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--request">
+  <table class="if-field-table if-table--request">
+    <thead>
+    <tr>
+      <th scope="col">Field</th>
+      <th scope="col">Type</th>
+      <th scope="col">Required</th>
+      <th scope="col">Description</th>
+      <th scope="col">Example</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">minutes</span></td>
+      <td><code class="if-code">integer</code><div class="if-inline-list"><span class="if-inline-meta">Unit: 分</span></div></td>
+      <td><span class="if-badge if-badge--required">Required</span></td>
+      <td>散水する時間。最大で六十分まで指定できます。</td>
+      <td>—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--errors">
+  <table class="if-error-table if-table--errors">
+    <thead>
+    <tr>
+      <th scope="col">Code</th>
+      <th scope="col">Status</th>
+      <th scope="col">Retryable</th>
+      <th scope="col">Description</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code class="if-code">ZONE_UNKNOWN</code></td>
+      <td><span class="if-status if-status--4xx">404</span></td>
+      <td><span class="if-badge if-badge--retryable-unspecified">—</span></td>
+      <td>区画が見つかりません。</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</article>
+</section>

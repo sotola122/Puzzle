@@ -1,0 +1,22 @@
+[package]
+name = "puzzle-dsl-mermaid"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+puzzle-diag.workspace = true
+puzzle-dsl-core = { path = "../puzzle-dsl-core" }
+puzzle-dsl-elk = { path = "../puzzle-dsl-elk" }
+indexmap = "2.14.2"
+regex = "1.13.2"
+serde_json = "1.0.154"
+
+[dev-dependencies]
+insta = "1.43"
+
+[lints]
+workspace = true

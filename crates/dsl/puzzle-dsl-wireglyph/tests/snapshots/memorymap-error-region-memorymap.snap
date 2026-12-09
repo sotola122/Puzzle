@@ -1,0 +1,6 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+failed
+[WG_E_MEMORY_REGION] error line 4: invalid region line: 0x100 to 0x1ff RAM

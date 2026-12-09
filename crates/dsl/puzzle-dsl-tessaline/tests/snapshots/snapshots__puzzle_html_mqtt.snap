@@ -1,0 +1,231 @@
+---
+source: crates/dsl/puzzle-dsl-tessaline/tests/snapshots.rs
+expression: "html(spec, \"source: spec.yml\")"
+---
+<section class="if-spec">
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--operation-overview">
+  <table class="if-overview-table if-table--operation-overview">
+    <thead>
+    <tr>
+      <th scope="col">Operation</th>
+      <th scope="col">Transport</th>
+      <th scope="col">Pattern</th>
+      <th scope="col">Address</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><div class="if-stack"><a class="if-link" href="#if-op-telemetry-publish">Publish telemetry</a></div><div class="if-subtle"><code class="if-code">telemetry.publish</code></div></td>
+      <td><span class="if-chip if-chip--mqtt">mqtt</span></td>
+      <td>publishSubscribe</td>
+      <td>Topic<br /><code class="if-code">garden/{gardenId}/telemetry</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<article class="if-operation" id="if-op-telemetry-publish">
+  <header class="if-operation__header">
+    <div class="if-kicker"><span class="if-chip if-chip--mqtt">mqtt</span><span class="if-chip if-chip--interface">event</span><span class="if-chip if-chip--pattern">publishSubscribe</span></div>
+    <h3 class="if-operation__title">Publish telemetry</h3>
+    <div class="if-subtle"><code class="if-code">telemetry.publish</code></div>
+    
+    
+  </header>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--address">
+  <table class="if-address-table if-table--address">
+    <thead>
+    <tr>
+      <th scope="col">Label</th>
+      <th scope="col">Kind</th>
+      <th scope="col">Method</th>
+      <th scope="col">Value</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Topic</td>
+      <td>topic</td>
+      <td>PUBLISH</td>
+      <td><code class="if-code">garden/{gardenId}/telemetry</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--operation-metadata">
+  <table class="if-meta-table if-table--operation-metadata">
+    <thead>
+    <tr>
+      <th scope="col">Key</th>
+      <th scope="col">Value</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Operation ID</td>
+      <td><code class="if-code">telemetry.publish</code></td>
+    </tr>
+    <tr>
+      <td>Interface Type</td>
+      <td><code class="if-code">event</code></td>
+    </tr>
+    <tr>
+      <td>Transport</td>
+      <td><code class="if-code">mqtt</code></td>
+    </tr>
+    <tr>
+      <td>Pattern</td>
+      <td><code class="if-code">publishSubscribe</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--bindings">
+  <table class="if-meta-table if-table--bindings">
+    <thead>
+    <tr>
+      <th scope="col">Key</th>
+      <th scope="col">Value</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>mqtt.direction</td>
+      <td><code class="if-code">publish</code></td>
+    </tr>
+    <tr>
+      <td>mqtt.qos</td>
+      <td><code class="if-code">1</code></td>
+    </tr>
+    <tr>
+      <td>mqtt.retain</td>
+      <td><code class="if-code">false</code></td>
+    </tr>
+    <tr>
+      <td>mqtt.delivery.ttl</td>
+      <td><code class="if-code">60s</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--delivery">
+  <table class="if-meta-table if-table--delivery">
+    <thead>
+    <tr>
+      <th scope="col">Key</th>
+      <th scope="col">Value</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>mqtt.delivery.ttl</td>
+      <td><code class="if-code">60s</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--topic-parameters">
+  <table class="if-field-table if-table--topic-parameters">
+    <thead>
+    <tr>
+      <th scope="col">Field</th>
+      <th scope="col">Type</th>
+      <th scope="col">Required</th>
+      <th scope="col">Description</th>
+      <th scope="col">Example</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">gardenId</span></td>
+      <td><code class="if-code">string</code></td>
+      <td><span class="if-badge if-badge--required">Required</span></td>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--reading-outbound-application-json">
+  <table class="if-field-table if-table--reading-outbound-application-json">
+    <thead>
+    <tr>
+      <th scope="col">Field</th>
+      <th scope="col">Type</th>
+      <th scope="col">Required</th>
+      <th scope="col">Description</th>
+      <th scope="col">Example</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">soil</span></td>
+      <td><code class="if-code">number</code><div class="if-inline-list"><span class="if-inline-meta">Unit: percent</span></div></td>
+      <td><span class="if-badge if-badge--optional">Optional</span></td>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--heartbeat-status">
+  <table class="if-field-table if-table--heartbeat-status">
+    <thead>
+    <tr>
+      <th scope="col">Field</th>
+      <th scope="col">Type</th>
+      <th scope="col">Required</th>
+      <th scope="col">Description</th>
+      <th scope="col">Example</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">$</span></td>
+      <td><code class="if-code">string&lt;ok | degraded&gt;</code><div class="if-inline-list"><span class="if-inline-meta">Enum: ok | degraded</span></div></td>
+      <td><span class="if-badge if-badge--optional">Optional</span></td>
+      <td>— · Enum: ok | degraded</td>
+      <td>—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--errors">
+  <table class="if-error-table if-table--errors">
+    <thead>
+    <tr>
+      <th scope="col">Code</th>
+      <th scope="col">Status</th>
+      <th scope="col">Retryable</th>
+      <th scope="col">Description</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code class="if-code">42</code></td>
+      <td>—</td>
+      <td><span class="if-badge if-badge--retryable-unspecified">—</span></td>
+      <td>Quota exceeded.</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</article>
+</section>

@@ -1,0 +1,24 @@
+title: Irrigation valve report
+meta: Same panel without connector lines
+cols: 10
+wrap: none
+ruler: byte
+diagramRenderer: svg-parity
+
+B1: Zone = 2 @data role=zone
+B2: Valve State = 0x09 @accent role=valve
+  bitsView: detail
+  detailPlacement: below
+  detailRange: B1-6
+  bitsColumns: 4
+  connector: none
+  bits:
+    b0: Open = 1 @accent role=flag
+    b1: Closing = 0 @muted role=flag
+    b2: Stuck = 0 @warn role=flag
+    b3: ManualLever = 1 @note role=flag
+    b7-b4: Spare = 0 @muted role=rsvd
+B3-4: Open Seconds = 0x0384 @data role=open
+B5-6: Litres Used = 0x00C8 @note role=litres
+B7: Pressure = 0x2F @data role=press
+B8-10: Reserved @muted role=rsvd

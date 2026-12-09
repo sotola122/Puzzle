@@ -1,0 +1,9 @@
+// Per-signal period and phase.
+{
+  signal: [
+    { name: "ref", wave: "p......." },
+    { name: "x2", wave: "p...", period: 2 },
+    { name: "shift", wave: "0.1.0.1.", phase: 0.5 },
+    { name: "late", wave: "01010101", phase: 0.25 },
+  ],
+}

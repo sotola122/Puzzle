@@ -1,0 +1,24 @@
+[files]
+extend-exclude = [
+    # Snapshots and goldens hold rendered output; SVG text is split mid-word into <tspan> runs
+    # ("Comman" + "d"), so they are full of fragments that are not words.
+    "*.snap",
+    # wavedrom-rs is vendored verbatim from upstream; its comments are not ours to edit.
+    "crates/dsl/puzzle-dsl-wavedrom/vendor/**",
+    # prh test data misspells words on purpose: the rule under test must flag them.
+    "crates/puzzle-lint/tests/data/**",
+]
+
+[default.extend-words]
+# Bit name of the USART enable bit in the STM32 register-map sample.
+UE = "UE"
+
+[default]
+extend-ignore-re = [
+    # Error text copied from prh so that diagnostics match it.
+    "src is requried",
+    # WaveDrom wave characters: p, P, n, N.
+    '"pPnN"',
+    # A deliberately unknown apidoc table id in a diagnostics test.
+    '\[adress\]',
+]

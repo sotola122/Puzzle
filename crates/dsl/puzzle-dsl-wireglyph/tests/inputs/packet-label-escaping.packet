@@ -1,0 +1,20 @@
+title: Label <b>escaping</b> & "quoting" check
+meta: Markup in labels, values and bit names must reach the SVG as text, never as elements
+cols: 8
+wrap: none
+ruler: byte
+diagramRenderer: svg-parity
+
+B1: <script>alert(1)</script> @data role=a
+B2: "><svg onload=alert(2)> = </text><rect width=9/> @accent role=b
+B3-4: &amp; &#60; ' " @note role=c
+  bitsView: detail
+  detailPlacement: below
+  detailRange: B1-4
+  bitsColumns: 2
+  connector: dotted
+  bits:
+    b0: <i>one</i> = 1 @data role=d
+    b1: ]]> --> = 0 @muted role=e
+    b7-b2: </g></svg> @note role=f
+B5-8: javascript:void(0) @warn role=g

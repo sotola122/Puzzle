@@ -1,0 +1,96 @@
+Puzzle
+Copyright (c) 2026 Iori Takiguchi
+
+Puzzle is licensed under the Apache License, Version 2.0 (LICENSE-APACHE).
+
+This product includes or will include the third-party software listed below.
+Ports are rewrites in Rust of the named TypeScript libraries; vendored code is
+copied into this repository. The notices are retained as required by their
+licenses. The list is complete for the planned design; sections are added when
+the code lands.
+
+--------------------------------------------------------------------------------
+MIT licence
+Applies to: beautiful-mermaid, Wireglyph and Tessaline (the three ports above),
+the primer octicons entry below, and the textlint rules and word lists in
+crates/puzzle-lint/src/data/ (last entry). Each entry names its copyright
+holders; the permission notice is the same for all of them.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+beautiful-mermaid (ported to crates/dsl/puzzle-dsl-mermaid)
+License: MIT (permission notice above)
+Copyright (c) 2026 Craft Docs
+Source: https://github.com/sotola122/beautiful-mermaid
+
+--------------------------------------------------------------------------------
+Wireglyph (ported to crates/dsl/puzzle-dsl-wireglyph)
+License: MIT (permission notice above)
+Copyright (c) 2026 sotola122 Iori Takiguchi
+Source: not publicly available
+
+--------------------------------------------------------------------------------
+Tessaline (ported to crates/dsl/puzzle-dsl-tessaline)
+License: MIT (permission notice above)
+Copyright (c) 2026 sotola122 Iori Takiguchi
+Source: https://github.com/sotola122/Tessaline
+
+--------------------------------------------------------------------------------
+wavedrom-rs (vendored into crates/dsl/puzzle-dsl-wavedrom/vendor/wavedrom)
+License: MIT OR Apache-2.0; Puzzle uses it under the Apache License, Version 2.0
+Copyright 2023 Gijs Burghoorn
+Licence texts: crates/dsl/puzzle-dsl-wavedrom/vendor/wavedrom/LICENSE-APACHE and LICENSE-MIT
+Source: https://github.com/coastalwhite/wavedrom-rs
+Commit: 8975d8e07b810edca143b9833b9aa9eeef5b6fd0
+
+--------------------------------------------------------------------------------
+elk-layout and its org-eclipse-elk-* crates (used by crates/dsl/puzzle-dsl-elk)
+License: EPL-2.0 (chosen from "EPL-2.0 OR GPL-3.0-or-later")
+Source code: https://crates.io/crates/elk-layout
+Any modification of elk-layout made for Puzzle is kept in crates/dsl/puzzle-dsl-elk
+under EPL-2.0. The full text of the EPL-2.0 accompanies binary distributions.
+
+--------------------------------------------------------------------------------
+Inter 4.1 (bundled in themes/blueprint/fonts)
+License: SIL Open Font License 1.1 (themes/blueprint/fonts/OFL-Inter.txt)
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+--------------------------------------------------------------------------------
+Intel One Mono 1.5.0 (bundled in themes/blueprint/fonts)
+License: SIL Open Font License 1.1 (themes/blueprint/fonts/OFL-IntelOneMono.txt)
+Copyright 2023-2026 The Intel One Mono Project Authors (https://github.com/intel/intel-one-mono), with Reserved Font Name 'Intel'
+
+--------------------------------------------------------------------------------
+Primer Octicons (alert icons in themes/blueprint/icons)
+License: MIT (themes/blueprint/icons/LICENSE-Octicons.txt, and the permission notice above)
+Copyright (c) 2026 GitHub Inc.
+Source: https://github.com/primer/octicons
+Used: info-16, light-bulb-16, report-16, alert-16 and stop-16, with `fill="currentColor"`
+added to the root element.
+
+--------------------------------------------------------------------------------
+textlint rules (ported to crates/puzzle-lint)
+License: MIT (permission notice above)
+Rule behaviour, messages and the word lists in crates/puzzle-lint/src/data/ come from:
+- textlint-rule-preset-ja-technical-writing and its rules, Copyright (c) 2016 azu
+- textlint-rule-ja-no-weak-phrase, textlint-rule-ja-no-abusage,
+  textlint-rule-ja-no-redundant-expression, Copyright (c) 2016 azu
+- textlint-rule-preset-ja-spacing, Copyright (c) 2024 azu
+- textlint-rule-prh, Copyright (c) 2015 azu
+Source: https://github.com/textlint-ja and https://github.com/textlint-rule

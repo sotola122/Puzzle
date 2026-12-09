@@ -1,0 +1,100 @@
+---
+source: crates/dsl/puzzle-dsl-mermaid/tests/snapshots.rs
+expression: svg
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 598.0465 694" width="598.0465" height="694">
+<style>
+  text { font-family: 'Inter','Noto Sans CJK JP',sans-serif; }
+</style>
+<defs>
+  <marker id="seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#2b5797" />
+  </marker>
+  <marker id="seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="#2b5797" stroke-width="1" />
+  </marker>
+</defs>
+<g class="block" data-type="alt" data-label="device online">
+  <rect x="30" y="188" width="538.0465" height="348" rx="0" ry="0" fill="none" stroke="#ccced1" stroke-width="1" />
+  <rect x="30" y="188" width="107.41000000000001" height="18" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="36" y="197" font-size="11" font-weight="600" fill="#5f6570" dy="3.8499999999999996">alt [device online]</text>
+  <line x1="30" y1="416" x2="568.0465" y2="416" stroke="#a4a9b1" stroke-width="0.75" stroke-dasharray="6 4" />
+  <text x="38" y="430" font-size="11" text-anchor="start" font-weight="400" fill="#5f6570" dy="3.8499999999999996">[device offline]</text>
+  <line x1="30" y1="480" x2="568.0465" y2="480" stroke="#a4a9b1" stroke-width="0.75" stroke-dasharray="6 4" />
+  <text x="38" y="494" font-size="11" text-anchor="start" font-weight="400" fill="#5f6570" dy="3.8499999999999996">[timeout 8s]</text>
+</g>
+<g class="block" data-type="loop" data-label="every 5s">
+  <rect x="30" y="544" width="395.8775" height="100" rx="0" ry="0" fill="none" stroke="#ccced1" stroke-width="1" />
+  <rect x="30" y="544" width="95.53000000000002" height="18" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="36" y="553" font-size="11" font-weight="600" fill="#5f6570" dy="3.8499999999999996">loop [every 5s]</text>
+</g>
+<g class="block" data-type="opt" data-label="telemetry continues">
+  <rect x="30" y="544" width="395.8775" height="100" rx="0" ry="0" fill="none" stroke="#ccced1" stroke-width="1" />
+  <rect x="30" y="544" width="143.05" height="18" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="36" y="553" font-size="11" font-weight="600" fill="#5f6570" dy="3.8499999999999996">opt [telemetry continues]</text>
+</g>
+<line class="lifeline" data-actor="Cloud" x1="95.8775" y1="70" x2="95.8775" y2="664" stroke="#a4a9b1" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="GW" x1="235.8775" y1="70" x2="235.8775" y2="664" stroke="#a4a9b1" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Dev" x1="375.8775" y1="70" x2="375.8775" y2="664" stroke="#a4a9b1" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Act" x1="515.8775" y1="70" x2="515.8775" y2="664" stroke="#a4a9b1" stroke-width="0.75" stroke-dasharray="6 4" />
+<g class="message" data-from="Cloud" data-to="GW" data-label="PUBLISH cmd/v1/{gw}/reboot (QoS1, corr=c-99)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="95.8775" y1="90" x2="235.8775" y2="90" stroke="#a4a9b1" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="165.8775" y="80" font-size="11" text-anchor="middle" font-weight="400" fill="#5f6570" dy="3.8499999999999996">PUBLISH cmd/v1/{gw}/reboot (QoS1, corr=c-99)</text>
+</g>
+<g class="message" data-from="GW" data-to="GW" data-label="ACL + rate-limit" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="235.8775,130 265.8775,130 265.8775,150 235.8775,150" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="273.8775" y="140" font-size="11" text-anchor="start" font-weight="400" fill="#5f6570" dy="3.8499999999999996">ACL + rate-limit</text>
+</g>
+<g class="message" data-from="GW" data-to="Dev" data-label="MQTT cmd/v1/{id}/reboot" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="235.8775" y1="228" x2="375.8775" y2="228" stroke="#a4a9b1" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="305.8775" y="218" font-size="11" text-anchor="middle" font-weight="400" fill="#5f6570" dy="3.8499999999999996">MQTT cmd/v1/{id}/reboot</text>
+</g>
+<g class="message" data-from="Dev" data-to="Act" data-label="assert reset pin" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="375.8775" y1="268" x2="515.8775" y2="268" stroke="#a4a9b1" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="445.87750000000005" y="258" font-size="11" text-anchor="middle" font-weight="400" fill="#5f6570" dy="3.8499999999999996">assert reset pin</text>
+</g>
+<g class="message" data-from="Act" data-to="Dev" data-label="ACK" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="515.8775" y1="308" x2="375.8775" y2="308" stroke="#a4a9b1" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <text x="445.87750000000005" y="298" font-size="11" text-anchor="middle" font-weight="400" fill="#5f6570" dy="3.8499999999999996">ACK</text>
+</g>
+<g class="message" data-from="Dev" data-to="GW" data-label="PUBLISH ack/v1/{id} {ok, corr}" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="375.8775" y1="348" x2="235.8775" y2="348" stroke="#a4a9b1" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="305.8775" y="338" font-size="11" text-anchor="middle" font-weight="400" fill="#5f6570" dy="3.8499999999999996">PUBLISH ack/v1/{id} {ok, corr}</text>
+</g>
+<g class="message" data-from="GW" data-to="Cloud" data-label="PUBLISH ack/v1/{gw} {ok, corr}" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="235.8775" y1="388" x2="95.8775" y2="388" stroke="#a4a9b1" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="165.8775" y="378" font-size="11" text-anchor="middle" font-weight="400" fill="#5f6570" dy="3.8499999999999996">PUBLISH ack/v1/{gw} {ok, corr}</text>
+</g>
+<g class="message" data-from="GW" data-to="Cloud" data-label="PUBLISH ack {error:offline, corr}" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="235.8775" y1="452" x2="95.8775" y2="452" stroke="#a4a9b1" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="165.8775" y="442" font-size="11" text-anchor="middle" font-weight="400" fill="#5f6570" dy="3.8499999999999996">PUBLISH ack {error:offline, corr}</text>
+</g>
+<g class="message" data-from="GW" data-to="Cloud" data-label="PUBLISH ack {error:timeout, corr}" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="235.8775" y1="516" x2="95.8775" y2="516" stroke="#a4a9b1" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="165.8775" y="506" font-size="11" text-anchor="middle" font-weight="400" fill="#5f6570" dy="3.8499999999999996">PUBLISH ack {error:timeout, corr}</text>
+</g>
+<g class="message" data-from="Dev" data-to="GW" data-label="PUBLISH tel/v1/{id}/env" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="375.8775" y1="584" x2="235.8775" y2="584" stroke="#a4a9b1" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="305.8775" y="574" font-size="11" text-anchor="middle" font-weight="400" fill="#5f6570" dy="3.8499999999999996">PUBLISH tel/v1/{id}/env</text>
+</g>
+<g class="message" data-from="GW" data-to="Cloud" data-label="fan-out" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="235.8775" y1="624" x2="95.8775" y2="624" stroke="#a4a9b1" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="165.8775" y="614" font-size="11" text-anchor="middle" font-weight="400" fill="#5f6570" dy="3.8499999999999996">fan-out</text>
+</g>
+<g class="actor" data-id="Cloud" data-label="Cloud broker" data-type="participant">
+  <rect x="40" y="30" width="111.755" height="40" rx="4" ry="4" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <text x="95.8775" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="#16181d" dy="4.55">Cloud broker</text>
+</g>
+<g class="actor" data-id="GW" data-label="Gateway" data-type="participant">
+  <rect x="193.70850000000002" y="30" width="84.338" height="40" rx="4" ry="4" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <text x="235.8775" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="#16181d" dy="4.55">Gateway</text>
+</g>
+<g class="actor" data-id="Dev" data-label="Device" data-type="participant">
+  <rect x="335.8775" y="30" width="80" height="40" rx="4" ry="4" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <text x="375.8775" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="#16181d" dy="4.55">Device</text>
+</g>
+<g class="actor" data-id="Act" data-label="Actuator" data-type="participant">
+  <rect x="473.7085000000001" y="30" width="84.338" height="40" rx="4" ry="4" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <text x="515.8775" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="#16181d" dy="4.55">Actuator</text>
+</g>
+</svg>

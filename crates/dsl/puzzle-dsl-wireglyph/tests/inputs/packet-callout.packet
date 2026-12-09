@@ -1,0 +1,10 @@
+title: Narrow cell callout
+meta: A label that cannot stay readable moves under the row
+cols: 32
+wrap: none
+ruler: none
+diagramRenderer: svg-parity
+
+B1: RXNEIE @accent role=flag
+B2-3: TXE @data role=flag
+B4-32: Payload carrying the remaining data @data role=payload

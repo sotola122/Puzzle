@@ -1,0 +1,128 @@
+---
+source: crates/dsl/puzzle-dsl-tessaline/tests/snapshots.rs
+expression: "serde_json::to_string_pretty(&normalized).unwrap()"
+---
+{
+  "info": {
+    "id": "garden-telemetry",
+    "title": "Garden Telemetry",
+    "version": "2.0.0"
+  },
+  "operations": [
+    {
+      "id": "telemetry.publish",
+      "title": "Publish telemetry",
+      "interfaceType": "event",
+      "transport": "mqtt",
+      "pattern": "publishSubscribe",
+      "tags": [],
+      "address": {
+        "kind": "topic",
+        "value": "garden/{gardenId}/telemetry",
+        "method": "PUBLISH",
+        "label": "Topic"
+      },
+      "metaRows": [
+        {
+          "key": "Operation ID",
+          "value": "telemetry.publish",
+          "code": true
+        },
+        {
+          "key": "Interface Type",
+          "value": "event",
+          "code": true
+        },
+        {
+          "key": "Transport",
+          "value": "mqtt",
+          "code": true
+        },
+        {
+          "key": "Pattern",
+          "value": "publishSubscribe",
+          "code": true
+        }
+      ],
+      "bindingRows": [
+        {
+          "key": "mqtt.direction",
+          "value": "publish",
+          "code": true
+        },
+        {
+          "key": "mqtt.qos",
+          "value": "1",
+          "code": true
+        },
+        {
+          "key": "mqtt.retain",
+          "value": "false",
+          "code": true
+        },
+        {
+          "key": "mqtt.delivery.ttl",
+          "value": "60s",
+          "code": true
+        }
+      ],
+      "deliveryRows": [
+        {
+          "key": "mqtt.delivery.ttl",
+          "value": "60s",
+          "code": true
+        }
+      ],
+      "retryRows": [],
+      "genericTables": [],
+      "parameterTables": [
+        {
+          "title": "Topic Parameters",
+          "rows": [
+            {
+              "path": "gardenId",
+              "type": "string",
+              "required": true,
+              "depth": 0
+            }
+          ]
+        }
+      ],
+      "messageTables": [
+        {
+          "title": "reading (outbound) - application/json",
+          "rows": [
+            {
+              "path": "soil",
+              "type": "number",
+              "required": false,
+              "unit": "percent",
+              "deprecated": true,
+              "depth": 0
+            }
+          ]
+        },
+        {
+          "title": "Heartbeat Status",
+          "rows": [
+            {
+              "path": "$",
+              "type": "string<ok | degraded>",
+              "required": false,
+              "enumValues": "ok | degraded",
+              "depth": 0
+            }
+          ]
+        }
+      ],
+      "responseRows": [],
+      "errorRows": [
+        {
+          "code": "42",
+          "description": "Quota exceeded."
+        }
+      ],
+      "examples": []
+    }
+  ]
+}

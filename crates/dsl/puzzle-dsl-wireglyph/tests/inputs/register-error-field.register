@@ -1,0 +1,5 @@
+registermap
+title: Broken
+width: 8
+[7:4] HIGH @data role=hi
+this is not a field

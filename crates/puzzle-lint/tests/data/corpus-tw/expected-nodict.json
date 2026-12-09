@@ -1,0 +1,360 @@
+{
+ "stage2.md": [
+  {
+   "rule": "ja-technical-writing/max-kanji-continuous-len",
+   "line": 5,
+   "column": 12,
+   "message": "漢字が7つ以上連続しています: 日本語入力方式変換処理装置"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 7,
+   "column": 11,
+   "message": "二番目 => 2番目\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 7,
+   "column": 51,
+   "message": "Disallow to use \"！\"."
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 7,
+   "column": 55,
+   "message": "Disallow to use \"？\"."
+  },
+  {
+   "rule": "ja-technical-writing/no-nfd",
+   "line": 9,
+   "column": 9,
+   "message": "Disallow to use NFD(well-known as UTF8-MAC 濁点): \"が\" => \"が\""
+  },
+  {
+   "rule": "ja-technical-writing/no-nfd",
+   "line": 9,
+   "column": 11,
+   "message": "Disallow to use NFD(well-known as UTF8-MAC 濁点): \"き゚\" => \"き゚\""
+  },
+  {
+   "rule": "ja-technical-writing/no-nfd",
+   "line": 9,
+   "column": 12,
+   "message": "Disallow to use NFD(well-known as UTF8-MAC 濁点): \"゚゛\" => \"゚゙\""
+  },
+  {
+   "rule": "ja-technical-writing/no-nfd",
+   "line": 9,
+   "column": 14,
+   "message": "Disallow to use NFD(well-known as UTF8-MAC 濁点): \"は゛\" => \"ば\""
+  },
+  {
+   "rule": "ja-technical-writing/no-nfd",
+   "line": 9,
+   "column": 15,
+   "message": "Disallow to use NFD(well-known as UTF8-MAC 濁点): \"゛゜\" => \"゙゚\""
+  },
+  {
+   "rule": "ja-technical-writing/no-hankaku-kana",
+   "line": 9,
+   "column": 25,
+   "message": "Disallow to use 半角カタカナ: \"ｶﾀｶﾅﾃﾞｽ\""
+  },
+  {
+   "rule": "ja-technical-writing/no-hankaku-kana",
+   "line": 9,
+   "column": 35,
+   "message": "Disallow to use 半角カタカナ: \"ﾊﾝｶｸ\""
+  },
+  {
+   "rule": "ja-technical-writing/no-zero-width-spaces",
+   "line": 9,
+   "column": 46,
+   "message": "Zero width space is disallowed."
+  },
+  {
+   "rule": "ja-technical-writing/no-zero-width-spaces",
+   "line": 9,
+   "column": 51,
+   "message": "Zero width space is disallowed."
+  },
+  {
+   "rule": "ja-technical-writing/no-invalid-control-character",
+   "line": 9,
+   "column": 57,
+   "message": "Found invalid control character(START OF HEADING \\u0001)"
+  },
+  {
+   "rule": "ja-technical-writing/no-invalid-control-character",
+   "line": 9,
+   "column": 60,
+   "message": "Found invalid control character(DELETE \\u007f)"
+  },
+  {
+   "rule": "ja-technical-writing/ja-unnatural-alphabet",
+   "line": 11,
+   "column": 17,
+   "message": "不自然なアルファベットがあります: k"
+  },
+  {
+   "rule": "ja-technical-writing/ja-unnatural-alphabet",
+   "line": 11,
+   "column": 61,
+   "message": "不自然なアルファベットがあります: h"
+  },
+  {
+   "rule": "ja-technical-writing/ja-unnatural-alphabet",
+   "line": 11,
+   "column": 67,
+   "message": "不自然なアルファベットがあります: ｘ"
+  },
+  {
+   "rule": "ja-technical-writing/max-kanji-continuous-len",
+   "line": 13,
+   "column": 8,
+   "message": "漢字が7つ以上連続しています: 国際連合安全保障理事会常任理事国"
+  },
+  {
+   "rule": "ja-technical-writing/max-kanji-continuous-len",
+   "line": 13,
+   "column": 33,
+   "message": "漢字が7つ以上連続しています: 法務省入国管理局出入国在留管理庁"
+  },
+  {
+   "rule": "ja-technical-writing/max-comma",
+   "line": 15,
+   "column": 67,
+   "message": "This sentence exceeds the maximum count of comma. Maximum is 3."
+  },
+  {
+   "rule": "ja-technical-writing/max-comma",
+   "line": 15,
+   "column": 70,
+   "message": "This sentence exceeds the maximum count of comma. Maximum is 3."
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 15,
+   "column": 71,
+   "message": "Disallow to use \"?\"."
+  },
+  {
+   "rule": "ja-technical-writing/no-unmatched-pair",
+   "line": 17,
+   "column": 12,
+   "message": "Cannot find a pairing character for 「.\n                    \nYou should close this sentence with 」.\nThis pair of marks is called かぎ括弧「」."
+  },
+  {
+   "rule": "ja-technical-writing/no-unmatched-pair",
+   "line": 17,
+   "column": 26,
+   "message": "Cannot find a pairing character for （.\n                    \nYou should close this sentence with ）.\nThis pair of marks is called 丸括弧（）."
+  },
+  {
+   "rule": "ja-technical-writing/no-unmatched-pair",
+   "line": 17,
+   "column": 38,
+   "message": "Cannot find a pairing character for [.\n                    \nYou should close this sentence with ].\nThis pair of marks is called angled bracket[]."
+  },
+  {
+   "rule": "ja-technical-writing/no-unmatched-pair",
+   "line": 19,
+   "column": 6,
+   "message": "Cannot find a pairing character for \".\n                    \nYou should close this sentence with \".\nThis pair of marks is called double quote."
+  },
+  {
+   "rule": "ja-technical-writing/no-unmatched-pair",
+   "line": 19,
+   "column": 35,
+   "message": "Cannot find a pairing character for 【.\n                    \nYou should close this sentence with 】.\nThis pair of marks is called 隅付き括弧【】."
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 23,
+   "column": 70,
+   "message": "Disallow to use \"！\"."
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 23,
+   "column": 81,
+   "message": "Disallow to use \"？\"."
+  },
+  {
+   "rule": "ja-technical-writing/sentence-length",
+   "line": 25,
+   "column": 1,
+   "message": "Line 25 sentence length(117) exceeds the maximum sentence length of 100.\nOver 17 characters."
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 25,
+   "column": 58,
+   "message": "一つ => 1つ\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 30,
+   "column": 7,
+   "message": "Disallow to use \"！\"."
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 34,
+   "column": 21,
+   "message": "Disallow to use \"！\"."
+  },
+  {
+   "rule": "ja-technical-writing/no-hankaku-kana",
+   "line": 36,
+   "column": 9,
+   "message": "Disallow to use 半角カタカナ: \"ｶﾅ\""
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 36,
+   "column": 14,
+   "message": "Disallow to use \"！\"."
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 36,
+   "column": 15,
+   "message": "Disallow to use \"？\"."
+  }
+ ],
+ "stage3.md": [
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 1,
+   "message": "一回 => 1回\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 9,
+   "message": "二つ => 2つ\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 14,
+   "message": "第三章 => 第3章\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 18,
+   "message": "三万 => 3万\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 22,
+   "message": "十一か月 => 11か月\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 32,
+   "message": "世界1 => 世界一\n慣用的表現、熟語、概数、固有名詞、副詞など、漢数字を使用することが一般的な語句では漢数字を使います。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 36,
+   "message": "1時的 => 一時的\n慣用的表現、熟語、概数、固有名詞、副詞など、漢数字を使用することが一般的な語句では漢数字を使います。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 40,
+   "message": "第3者 => 第三者\n慣用的表現、熟語、概数、固有名詞、副詞など、漢数字を使用することが一般的な語句では漢数字を使います。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 43,
+   "message": "の1種 => の一種\n慣用的表現、熟語、概数、固有名詞、副詞など、漢数字を使用することが一般的な語句では漢数字を使います。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 49,
+   "message": "数10倍 => 数十倍\n慣用的表現、熟語、概数、固有名詞、副詞など、漢数字を使用することが一般的な語句では漢数字を使います。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 54,
+   "message": "数100年 => 数百年\n慣用的表現、熟語、概数、固有名詞、副詞など、漢数字を使用することが一般的な語句では漢数字を使います。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 60,
+   "message": "2次関数 => 二次関数\n慣用的表現、熟語、概数、固有名詞、副詞など、漢数字を使用することが一般的な語句では漢数字を使います。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 65,
+   "message": "5大陸 => 五大陸\n慣用的表現、熟語、概数、固有名詞、副詞など、漢数字を使用することが一般的な語句では漢数字を使います。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 69,
+   "message": "十二番目 => 12番目\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 74,
+   "message": "三進法 => 3進法\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/arabic-kanji-numbers",
+   "line": 31,
+   "column": 78,
+   "message": "五次元 => 5次元\n数量を表現し、数を数えられるものは算用数字を使用します。任意の数に置き換えても通用する語句がこれに該当します。"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-mixed-period",
+   "line": 33,
+   "column": 12,
+   "message": "文末が\"。\"で終わっていません。\n理由: 句点は文の境界を明確にし、読み手の理解を助けます\n修正: 適切な文末表現で文を完結させ、句点を追加してください\n例: 「〜です。」「〜ます。」「〜でした。」など"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-mixed-period",
+   "line": 35,
+   "column": 18,
+   "message": "文末が\"。\"で終わっていません。\n理由: 日本語文章では\"。\"を使用します\n修正: \".\"を\"。\"に置き換えてください"
+  },
+  {
+   "rule": "ja-technical-writing/no-exclamation-question-mark",
+   "line": 39,
+   "column": 16,
+   "message": "Disallow to use \"！\"."
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-mixed-period",
+   "line": 43,
+   "column": 15,
+   "message": "文末が\"。\"で終わっていません。\n理由: 句点は文の境界を明確にし、読み手の理解を助けます\n修正: 適切な文末表現で文を完結させ、句点を追加してください\n例: 「〜です。」「〜ます。」「〜でした。」など"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-mixed-period",
+   "line": 45,
+   "column": 12,
+   "message": "文末が\"。\"で終わっていません。\n理由: 句点は文の境界を明確にし、読み手の理解を助けます\n修正: 適切な文末表現で文を完結させ、句点を追加してください\n例: 「〜です。」「〜ます。」「〜でした。」など"
+  },
+  {
+   "rule": "ja-technical-writing/ja-no-mixed-period",
+   "line": 47,
+   "column": 31,
+   "message": "文末が\"。\"で終わっていません。\n理由: 句点は文の境界を明確にし、読み手の理解を助けます\n修正: 適切な文末表現で文を完結させ、句点を追加してください\n例: 「〜です。」「〜ます。」「〜でした。」など"
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+name: formal-lean
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # The Aeneas release whose `charon` and `aeneas` translate the Rust code. It must
+  # match `release` in verification/lean/extract.sh and the Aeneas commit in
+  # verification/lean/lakefile.toml.
+  AENEAS_RELEASE: nightly-2026.12.06-7d2dc39
+  AENEAS_SHA256: c9f6cd72aa7c83dee711df34cea76002f34b03729bc60b7f74166725226c6225
+  ELAN_COMMIT: 36ddaff586712bd1b667caf5ee2a55137eb5a89a # v4.5.0
+
+jobs:
+  lean:
+    name: lean (proofs and differential tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: verification/lean
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Reject sorry and admit
+        run: |
+          if grep -rnwE 'sorry|admit' --include='*.lean' --exclude-dir=.lake .; then
+            echo "::error::a proof uses sorry or admit"
+            exit 1
+          fi
+      - name: Install elan
+        run: |
+          curl -sSfL "https://raw.githubusercontent.com/leanprover/elan/$ELAN_COMMIT/elan-init.sh" -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          # Mathlib's own build comes from its cache (`lake exe cache get`), which
+          # keeps the compressed files in ~/.cache/mathlib.
+          path: |
+            ~/.cache/mathlib
+            verification/lean/.lake
+            !verification/lean/.lake/packages/mathlib/.lake
+          key: lean-${{ hashFiles('verification/lean/lean-toolchain', 'verification/lean/lake-manifest.json') }}-${{ hashFiles('verification/lean/**/*.lean') }}
+          restore-keys: lean-${{ hashFiles('verification/lean/lean-toolchain', 'verification/lean/lake-manifest.json') }}-
+      # Aeneas' lakefile precompiles its tactics only when CI is unset, and its
+      # release build was made that way: with CI set, lake would rebuild Aeneas.
+      - name: Fetch the Mathlib build
+        run: env -u CI lake exe cache get
+      - name: Build the proofs and the model
+        run: env -u CI lake build
+      - name: Install the Rust toolchain from rust-toolchain.toml
+        working-directory: .
+        run: rustup show
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: formal-lean
+      - name: Compare the Rust code with the Lean model
+        working-directory: .
+        env:
+          PUZZLE_LEAN_MODEL: ${{ github.workspace }}/verification/lean/.lake/build/bin/puzzle-model
+        run: |
+          cargo test -p puzzle-fmt --lib -- --ignored model_check
+          cargo test -p puzzle-doc --test lean_model -- --ignored
+
+  aeneas:
+    name: aeneas (the translation is current)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install Charon and Aeneas
+        run: |
+          curl -sSfL "https://github.com/AeneasVerif/aeneas/releases/download/$AENEAS_RELEASE/aeneas-linux-x86_64.tar.gz" -o "$RUNNER_TEMP/aeneas.tar.gz"
+          echo "$AENEAS_SHA256  $RUNNER_TEMP/aeneas.tar.gz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/aeneas"
+          tar xzf "$RUNNER_TEMP/aeneas.tar.gz" -C "$RUNNER_TEMP/aeneas"
+          echo "$RUNNER_TEMP/aeneas" >> "$GITHUB_PATH"
+      - name: Install the nightly toolchain Charon links against
+        run: |
+          channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' "$RUNNER_TEMP/aeneas/rust-toolchain")
+          rustup toolchain install "$channel" --profile minimal --component rustc-dev,llvm-tools,rust-src,miri
+      - name: Translate puzzle_fmt::numbering
+        run: verification/lean/extract.sh
+      # Aeneas writes the source line of each item into a comment; those lines
+      # move with unrelated edits and are not compared.
+      - name: Compare with the committed translation
+        run: |
+          git diff --exit-code -I "Source: '" -- verification/lean/Puzzle/Generated

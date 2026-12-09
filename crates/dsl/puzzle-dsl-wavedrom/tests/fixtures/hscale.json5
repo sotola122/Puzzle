@@ -1,0 +1,9 @@
+// Cycle width scaled by config.hscale, with a clock, markers and a gap.
+{
+  signal: [
+    { name: "clk", wave: "P....." },
+    { name: "d", wave: "x=.|=x", data: ["one", "two"] },
+  ],
+  head: { tick: 0 },
+  config: { hscale: 2 },
+}

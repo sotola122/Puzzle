@@ -1,0 +1,94 @@
+---
+source: crates/dsl/puzzle-dsl-mermaid/tests/snapshots.rs
+expression: svg
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1475.52392578125 380.375" width="1475.52392578125" height="380.375">
+<style>
+  text { font-family: 'Inter','Noto Sans CJK JP',sans-serif; }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#2b5797" stroke="#2b5797" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#2b5797" stroke="#2b5797" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="Central" data-label="Phone Gateway">
+  <rect x="959.1649819335937" y="70.76666666666665" width="438.3590087890625" height="123.125" rx="0" ry="0" fill="#ffffff" stroke="#ccced1" stroke-width="1" />
+  <rect x="959.1649819335937" y="70.76666666666665" width="438.3590087890625" height="28" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="971.1649819335937" y="84.76666666666665" font-size="12" font-weight="600" fill="#5f6570" dy="4.199999999999999">Phone Gateway</text>
+</g>
+<g class="subgraph" data-id="Air" data-label="2.4 GHz">
+  <rect x="70" y="40" width="328" height="263" rx="0" ry="0" fill="#ffffff" stroke="#ccced1" stroke-width="1" />
+  <rect x="70" y="40" width="328" height="28" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="82" y="54" font-size="12" font-weight="600" fill="#5f6570" dy="4.199999999999999">2.4 GHz</text>
+</g>
+<g class="subgraph" data-id="P1" data-label="Sensor A nRF52840">
+  <rect x="458" y="58.30833333333328" width="318.76898193359375" height="96.9" rx="0" ry="0" fill="#ffffff" stroke="#ccced1" stroke-width="1" />
+  <rect x="458" y="58.30833333333328" width="318.76898193359375" height="28" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="470" y="72.30833333333328" font-size="12" font-weight="600" fill="#5f6570" dy="4.199999999999999">Sensor A nRF52840</text>
+</g>
+<g class="subgraph" data-id="P2" data-label="Sensor B RP2040">
+  <rect x="495.6439982910156" y="183.20833333333331" width="309.8769836425781" height="96.9" rx="0" ry="0" fill="#ffffff" stroke="#ccced1" stroke-width="1" />
+  <rect x="495.6439982910156" y="183.20833333333331" width="309.8769836425781" height="28" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="507.6439982910156" y="197.20833333333331" font-size="12" font-weight="600" fill="#5f6570" dy="4.199999999999999">Sensor B RP2040</text>
+</g>
+<polyline class="edge" data-from="HCI" data-to="Adv" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1381.5239770507812,153.29166666666666 1427.52392578125,153.29166666666663 1427.52392578125,332.375 40,332.375 40,140 86,140" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="HCI" data-to="Conn" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1381.5239770507812,165.59166666666664 1415.52392578125,165.59166666666664 1415.52392578125,319.375 52,319.375 52,241.66666666666666 246,241.66666666666669" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Adv" data-to="SoftA" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="198,112 440,112 440,114.60833333333329 474,114.60833333333329" fill="none" stroke="#a4a9b1" stroke-width="1" />
+<polyline class="edge" data-from="Adv" data-to="SoftB" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="198,140 440,140 440,239.50833333333333 511.6439982910156,239.50833333333333" fill="none" stroke="#a4a9b1" stroke-width="1" />
+<polyline class="edge" data-from="Conn" data-to="SoftA" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="382,219 428,219 428,120.75833333333328 474,120.75833333333328" fill="none" stroke="#a4a9b1" stroke-width="1" />
+<polyline class="edge" data-from="Conn" data-to="SoftB" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="382,219 428,219 428,245.6583333333333 511.6439982910156,245.6583333333333" fill="none" stroke="#a4a9b1" stroke-width="1" />
+<polyline class="edge" data-from="AppA" data-to="StackC" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="notify 0x2A6E" points="772.921995300293,120.75833333333328 941.1649819335937,120.75833333333333 941.1649819335937,161.66666666666666 1093.5819817504882,161.66666666666669 1093.5819817504882,159.44166666666666 1129.5819741210937,159.44166666666666" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AppB" data-to="StackC" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="notify 0x2A19" points="777.3679953002929,245.6583333333333 941.1649819335937,245.65833333333333 941.1649819335937,174.66666666666666 1093.5819817504882,174.66666666666666 1093.5819817504882,168.66666666666666 1129.5819741210937,168.66666666666666" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AppL" data-to="StackC" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1081.5819819335936,133.21666666666664 1093.5819817504882,133.21666666666664 1093.5819817504882,150.21666666666664 1129.5819741210937,150.21666666666664" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="StackC" data-to="HCI" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1233.0349741210937,159.44166666666666 1281.0349770507812,159.44166666666666" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Adv" data-to="Conn" data-style="dotted" data-arrow-start="false" data-arrow-end="true" points="198,168 210,168 210,196.33333333333334 246,196.33333333333334" fill="none" stroke="#a4a9b1" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="SoftA" data-to="AppA" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="579.676,120.75833333333328 639.828995300293,120.75833333333328" fill="none" stroke="#a4a9b1" stroke-width="1" />
+<polyline class="edge" data-from="SoftB" data-to="AppB" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="603.9819982910155,245.6583333333333 639.828995300293,245.6583333333333" fill="none" stroke="#a4a9b1" stroke-width="1" />
+<g class="edge-label" data-from="AppA" data-to="StackC" data-label="notify 0x2A6E">
+  <rect x="826.7689819335938" y="104.75833333333333" width="82.396" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="867.9669819335937" y="119.90833333333333" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">notify 0x2A6E</text>
+</g>
+<g class="edge-label" data-from="AppB" data-to="StackC" data-label="notify 0x2A19">
+  <rect x="855.5209819335937" y="229.65833333333336" width="77.644" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="894.3429819335937" y="244.80833333333337" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">notify 0x2A19</text>
+</g>
+<g class="node" data-id="AppL" data-label="App Flutter" data-shape="rectangle">
+  <rect x="975.1649819335937" y="114.76666666666665" width="106.417" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="1028.3734819335937" y="133.21666666666664" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">App Flutter</text>
+</g>
+<g class="node" data-id="StackC" data-label="Host stack" data-shape="rectangle">
+  <rect x="1129.5819741210937" y="140.99166666666665" width="103.453" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="1181.3084741210937" y="159.44166666666666" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">Host stack</text>
+</g>
+<g class="node" data-id="HCI" data-label="HCI UART" data-shape="rectangle">
+  <rect x="1281.0349770507812" y="140.99166666666665" width="100.489" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="1331.2794770507812" y="159.44166666666666" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">HCI UART</text>
+</g>
+<g class="node" data-id="Adv" data-label="ADV_IND" data-shape="circle">
+  <circle cx="142" cy="140" r="56" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="142" y="140" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">ADV_IND</text>
+</g>
+<g class="node" data-id="Conn" data-label="CONNECTED" data-shape="circle">
+  <circle cx="314" cy="219" r="68" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="314" y="219" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">CONNECTED</text>
+</g>
+<g class="node" data-id="SoftA" data-label="SoftDevice" data-shape="rectangle">
+  <rect x="474" y="102.30833333333328" width="105.676" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="526.838" y="120.75833333333328" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">SoftDevice</text>
+</g>
+<g class="node" data-id="AppA" data-label="env-sensor FW" data-shape="rectangle">
+  <rect x="639.828995300293" y="102.30833333333328" width="133.09300000000002" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="706.375495300293" y="120.75833333333328" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">env-sensor FW</text>
+</g>
+<g class="node" data-id="SoftB" data-label="BTstack" data-shape="rectangle">
+  <rect x="511.6439982910156" y="227.20833333333331" width="92.338" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="557.8129982910156" y="245.6583333333333" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">BTstack</text>
+</g>
+<g class="node" data-id="AppB" data-label="power-meter FW" data-shape="rectangle">
+  <rect x="639.828995300293" y="227.20833333333331" width="137.539" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="708.5984953002929" y="245.6583333333333" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">power-meter FW</text>
+</g>
+</svg>

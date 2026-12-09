@@ -1,0 +1,6 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+failed
+[PKT_E303] error line 6: Byte range B1-4 (field) overlaps with B4-7 (field) at line 7

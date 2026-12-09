@@ -1,0 +1,115 @@
+---
+source: crates/puzzle-doc/tests/pipeline.rs
+expression: body.text
+---
+<nav id="toc" role="doc-toc">
+<p class="toc-title">目次</p>
+<ul><li><a href="#overview">1 概要</a></li><li><a href="#protocol">2 通信方式</a><ul><li><a href="#terms">2.1 用語</a></li><li><a href="#22-通知フレーム">2.2 通知フレーム</a></li></ul></li><li><a href="#3-付録">3 付録</a><ul><li><a href="#31-変更の手順">3.1 変更の手順</a></li></ul></li><li><a href="#4-関連資料">4 関連資料</a></li></ul>
+</nav>
+<h2 id="overview"><span class="sec-num">1</span> 概要</h2>
+<p>本書は、気象観測ノードとゲートウェイの間で用いる通信の仕様を定める。対象は、観測値の通知フレームと、<strong>ファームウェア更新</strong>の手順である。 English words mixed with 日本語 also appear. 脚注の例<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>もある。</p>
+<div class="markdown-alert markdown-alert-note">
+<p class="markdown-alert-title"><span class="markdown-alert-icon" data-alert-icon="note"></span>Note: 読み方</p>
+<p>各章の冒頭に要点を示す。</p>
+<p>詳細は後続の節を参照する。</p>
+</div>
+<h2 id="protocol"><span class="sec-num">2</span> 通信方式</h2>
+<h3 id="terms"><span class="sec-num">2.1</span> 用語</h3>
+<div class="table-wrapper table-allow-break">
+<table class="table-allow-break">
+<thead>
+<tr>
+<th>用語</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ノード</td>
+<td>観測値を送信する装置</td>
+</tr>
+<tr>
+<td>ゲートウェイ</td>
+<td>観測値を集約する装置</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper table-keep-together table-compact">
+<table class="table-keep-together table-compact">
+<thead>
+<tr>
+<th>項目</th>
+<th>値</th>
+<th>単位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>周期</td>
+<td>10</td>
+<td>秒</td>
+</tr>
+<tr>
+<td>最大長</td>
+<td>64</td>
+<td>バイト</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="22-通知フレーム"><span class="sec-num">2.2</span> 通知フレーム</h3>
+<figure>
+<img src="/target/assets/generated/frame.svg" alt="通知フレームの構造" />
+<figcaption><span class="fig-num">図 2-1</span> 通知フレームの構造</figcaption>
+</figure>
+<figure>
+<img src="/gen/diagram-1.svg" width="320" alt="通知の流れ" />
+<figcaption><span class="fig-num">図 2-2</span> 通知の流れ</figcaption>
+</figure>
+<pre><code class="language-bash">./notify --period 10 --verbose</code></pre>
+<p><span style="text-decoration: overline">RESET</span> は、論理が反転した信号を表す。温度は 25<sup>℃</sup> 付近で校正する。</p>
+<div class="table-wrapper table-allow-break">
+<table class="table-allow-break">
+<thead>
+<tr>
+<th>区分</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td rowspan="2"><strong>制御</strong></td>
+<td>開始</td>
+</tr>
+<tr>
+<td>停止</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="page-break"></div>
+<h2 id="3-付録"><span class="sec-num">3</span> 付録</h2>
+<h3 id="31-変更の手順"><span class="sec-num">3.1</span> 変更の手順</h3>
+<ol type="1">
+<li>仕様を更新する。</li>
+<li>版数を上げる。</li>
+</ol>
+<div class="table-wrapper table-allow-break">
+<table class="table-allow-break">
+<tbody>
+<tr>
+<td>HTML の表</td>
+</tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-text">include の例: [include](./not-expanded.md)</code></pre>
+<h2 id="4-関連資料"><span class="sec-num">4</span> 関連資料</h2>
+<p>詳しくは<a href="#terms">用語</a>と<span>存在しない節</span>を参照する。キー入力は &lt;kbd&gt;Ctrl&lt;/kbd&gt; で示す。</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>脚注の本文。<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>

@@ -1,0 +1,16 @@
+// Labelled and nested groups, unlabelled group, and a blank spacer lane.
+{
+  signal: [
+    { name: "clk", wave: "p...." },
+    ["bus",
+      { name: "req", wave: "01.0." },
+      { name: "ack", wave: "0.10." },
+      ["inner",
+        { name: "d0", wave: "x=.x.", data: ["v"] },
+        { name: "d1", wave: "x.=x.", data: ["w"] },
+      ],
+    ],
+    {},
+    [{ name: "solo", wave: "1.0.1" }],
+  ],
+}

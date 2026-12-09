@@ -1,0 +1,89 @@
+---
+source: crates/dsl/puzzle-dsl-tessaline/tests/snapshots.rs
+expression: ble
+---
+<section class="if-spec">
+<article class="if-operation" id="if-op-probe-environment">
+  <header class="if-operation__header">
+    <div class="if-kicker"><span class="if-chip if-chip--ble-gatt">ble-gatt</span><span class="if-chip if-chip--interface">device</span><span class="if-chip if-chip--pattern">attributeAccess</span></div>
+    <h3 class="if-operation__title">Environment service</h3>
+    <div class="if-subtle"><code class="if-code">probe.environment</code></div>
+    <p class="if-operation__summary">Soil readings of the probe.</p>
+    
+  </header>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--gatt-characteristics">
+  <table class="if-generic-table if-table--gatt-characteristics">
+    <thead>
+    <tr>
+      <th scope="col">Characteristic</th>
+      <th scope="col">UUID</th>
+      <th scope="col">Properties</th>
+      <th scope="col">Permissions</th>
+      <th scope="col">Value Schema</th>
+      <th scope="col">Descriptors</th>
+      <th scope="col">Description</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Soil moisture</td>
+      <td><code class="if-code">2A6F</code></td>
+      <td><code class="if-code">read, notify</code></td>
+      <td><code class="if-code">read:encrypted+authenticated</code></td>
+      <td><code class="if-code">integer / format=uint8</code></td>
+      <td><code class="if-code">Client Characteristic Configuration</code></td>
+      <td></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--characteristic-value">
+  <table class="if-field-table if-table--characteristic-value">
+    <thead>
+    <tr>
+      <th scope="col">Field</th>
+      <th scope="col">Type</th>
+      <th scope="col">Required</th>
+      <th scope="col">Description</th>
+      <th scope="col">Example</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">$</span></td>
+      <td><code class="if-code">integer</code><div class="if-inline-list"><span class="if-inline-meta">Unit: percent</span></div></td>
+      <td><span class="if-badge if-badge--optional">Optional</span></td>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--gatt-service">
+  <table class="if-generic-table if-table--gatt-service">
+    <thead>
+    <tr>
+      <th scope="col">Service</th>
+      <th scope="col">UUID</th>
+      <th scope="col">Type</th>
+      <th scope="col">Description</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Environmental Sensing</td>
+      <td><code class="if-code">181A</code></td>
+      <td><code class="if-code">primary</code></td>
+      <td></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</article>
+</section>

@@ -1,0 +1,13 @@
+title: Garden soil probe reading with unusually descriptive field names
+meta: Long labels, values and notes must wrap inside their cells or move to a callout under the row without losing any characters
+cols: 15
+wrap: none
+ruler: byte
+diagramRenderer: svg-parity
+
+B1-3: Probe Address Within The Greenhouse Row @data role=addr
+B4-5: Volumetric Water Content Percentage Times One Hundred = 0x0FA0 @accent role=vwc
+B6-9: Soil Electrical Conductivity In Microsiemens Per Centimetre @note role=ec
+B10: Temp @data role=temp
+B11-13: Free-form maintenance note written by the gardener when the probe was last replaced @muted role=note
+B14-15: CRC @fixed role=crc

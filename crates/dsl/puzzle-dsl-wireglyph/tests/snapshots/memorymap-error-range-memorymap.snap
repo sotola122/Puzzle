@@ -1,0 +1,6 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+failed
+[WG_E_MEMORY_RANGE] error line 2: invalid address range 0x1000-0x0fff

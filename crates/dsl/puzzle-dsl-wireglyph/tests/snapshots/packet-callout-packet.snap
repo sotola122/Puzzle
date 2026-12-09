@@ -1,0 +1,60 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+alt: Narrow cell callout
+pages: 1
+[PKT_W202] warning line 10: Field label "Payload carrying the remaining data" exceeds recommended 30 character limit (35 chars)
+--- page 1 (604.724409448819 x 111.91748031496064 px)
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 222.086" role="img" aria-label="Narrow cell callout page 1" class="packet-diagram-svg" width="160mm" height="29.6115mm">
+<style><![CDATA[.packet-diagram-svg text{font-family:'Intel One Mono','Noto Sans Mono CJK JP',monospace;}]]></style>
+<defs>
+<marker id="pkt-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#a4a9b1"/>
+</marker>
+</defs>
+<rect x="20" y="12" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="12" x2="20" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="56.25" y1="12" x2="56.25" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="12" x2="92.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="128.75" y1="12" x2="128.75" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="12" x2="165" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="201.25" y1="12" x2="201.25" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="12" x2="237.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="273.75" y1="12" x2="273.75" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="12" x2="310" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="346.25" y1="12" x2="346.25" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="12" x2="382.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="418.75" y1="12" x2="418.75" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="12" x2="455" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="491.25" y1="12" x2="491.25" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="12" x2="527.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="563.75" y1="12" x2="563.75" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="12" x2="600" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="636.25" y1="12" x2="636.25" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="12" x2="672.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="708.75" y1="12" x2="708.75" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="12" x2="745" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="781.25" y1="12" x2="781.25" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="12" x2="817.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="853.75" y1="12" x2="853.75" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="12" x2="890" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="926.25" y1="12" x2="926.25" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="12" x2="962.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="998.75" y1="12" x2="998.75" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="12" x2="1035" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1071.25" y1="12" x2="1071.25" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="12" x2="1107.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1143.75" y1="12" x2="1143.75" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="12" x2="1180" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<rect x="20" y="36" width="36.25" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="38.125" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<rect x="56.25" y="36" width="72.5" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="92.5" y="72.1354" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">TXE</text>
+<text x="92.5" y="110.58595" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">2B</text>
+<rect x="128.75" y="36" width="1051.25" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="654.375" y="72.1354" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Payload carrying the remaining data</text>
+<text x="654.375" y="110.58595" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">29B</text>
+<polyline points="38.13,127.63 38.13,133.63 60.60,133.63 60.60,155.63" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="60.5977306" y="176.794325" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">RXNEIE</text>
+</svg>

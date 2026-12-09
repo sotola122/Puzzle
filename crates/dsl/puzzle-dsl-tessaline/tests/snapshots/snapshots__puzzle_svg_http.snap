@@ -1,0 +1,139 @@
+---
+source: crates/dsl/puzzle-dsl-tessaline/tests/snapshots.rs
+expression: "svg(spec, &format!(\"source: spec.yml\\noperation: {operation}\\nrenderer: svg\"))"
+---
+604.724409448819x1271.4
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 604.724409448819 1271.40" width="604.724409448819" height="1271.40" role="img" aria-label="Garden Hub REST API" class="tessaline-svg">
+<rect width="604.724409448819" height="1271.40" fill="#ffffff"/>
+<rect x="24" y="24" width="556.724409448819" height="32.2" fill="#2b5797"/>
+<text x="34" y="44" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Operation</text>
+<text x="210.05043686455684" y="44" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Transport</text>
+<text x="292.69043686455683" y="44" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Pattern</text>
+<text x="403.4853017248647" y="44" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Address</text>
+<rect x="24" y="56.2" width="556.724409448819" height="48.400000000000006" fill="#ffffff" stroke="#a0b3d0" stroke-width="1"/>
+<text x="34" y="76.2" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">List sensors (sensors.</text>
+<text x="34" y="92.4" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">list)</text>
+<text x="210.05043686455684" y="76.2" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">http</text>
+<text x="292.69043686455683" y="76.2" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">requestRespon</text>
+<text x="292.69043686455683" y="92.4" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">se</text>
+<text x="403.4853017248647" y="76.2" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">/v1/gardens/{gardenId}/s</text>
+<text x="403.4853017248647" y="92.4" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">ensors</text>
+<text x="24" y="142.60000000000002" font-size="16" font-weight="700" fill="#2b5797" font-family="'Inter','Noto Sans CJK JP',sans-serif">List sensors</text>
+<text x="24" y="165.60000000000002" font-size="12" font-weight="400" fill="#5f6570" font-family="'Inter','Noto Sans CJK JP',sans-serif">http · api · requestResponse</text>
+<rect x="24" y="174.60000000000002" width="556.724409448819" height="32.2" fill="#2b5797"/>
+<text x="34" y="194.60000000000002" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Label</text>
+<text x="98" y="194.60000000000002" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Kind</text>
+<text x="162" y="194.60000000000002" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Method</text>
+<text x="226" y="194.60000000000002" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Value</text>
+<rect x="24" y="206.8" width="556.724409448819" height="32.2" fill="#ffffff" stroke="#a0b3d0" stroke-width="1"/>
+<text x="34" y="226.8" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Path</text>
+<text x="98" y="226.8" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">path</text>
+<text x="162" y="226.8" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">GET</text>
+<text x="226" y="226.8" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">/v1/gardens/{gardenId}/sensors</text>
+<rect x="24" y="261" width="556.724409448819" height="32.2" fill="#2b5797"/>
+<text x="34" y="281" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Key</text>
+<text x="151.43999999999997" y="281" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Value</text>
+<rect x="24" y="293.2" width="556.724409448819" height="32.2" fill="#ffffff" stroke="#a0b3d0" stroke-width="1"/>
+<text x="34" y="313.2" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Operation ID</text>
+<text x="151.43999999999997" y="313.2" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">sensors.list</text>
+<rect x="24" y="325.4" width="556.724409448819" height="32.2" fill="#f9fafc" stroke="#a0b3d0" stroke-width="1"/>
+<text x="34" y="345.4" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Interface Type</text>
+<text x="151.43999999999997" y="345.4" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">api</text>
+<rect x="24" y="357.59999999999997" width="556.724409448819" height="32.2" fill="#ffffff" stroke="#a0b3d0" stroke-width="1"/>
+<text x="34" y="377.59999999999997" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Transport</text>
+<text x="151.43999999999997" y="377.59999999999997" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">http</text>
+<rect x="24" y="389.79999999999995" width="556.724409448819" height="32.2" fill="#f9fafc" stroke="#a0b3d0" stroke-width="1"/>
+<text x="34" y="409.79999999999995" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Pattern</text>
+<text x="151.43999999999997" y="409.79999999999995" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">requestResponse</text>
+<rect x="24" y="421.99999999999994" width="556.724409448819" height="32.2" fill="#ffffff" stroke="#a0b3d0" stroke-width="1"/>
+<text x="34" y="441.99999999999994" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Auth</text>
+<text x="151.43999999999997" y="441.99999999999994" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">bearer</text>
+<rect x="24" y="454.19999999999993" width="556.724409448819" height="32.2" fill="#f9fafc" stroke="#a0b3d0" stroke-width="1"/>
+<text x="34" y="474.19999999999993" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Tags</text>
+<text x="151.43999999999997" y="474.19999999999993" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">sensor, read</text>
+<rect x="24" y="508.3999999999999" width="556.724409448819" height="32.2" fill="#2b5797"/>
+<text x="34" y="528.3999999999999" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Field</text>
+<text x="109.68" y="528.3999999999999" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Type</text>
+<text x="173.68" y="528.3999999999999" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Required</text>
+<text x="249.36" y="528.3999999999999" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Description</text>
+<text x="387.67999999999995" y="528.3999999999999" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Example</text>
+<rect x="24" y="540.5999999999999" width="556.724409448819" height="48.400000000000006" fill="#ffffff" stroke="#a0b3d0" stroke-width="1"/>
+<text x="34" y="560.5999999999999" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">gardenId</text>
+<text x="109.68" y="560.5999999999999" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">string</text>
+<text x="173.68" y="560.5999999999999" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Required</text>
+<text x="249.36" y="560.5999999999999" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Garden identifie</text>
+<text x="249.36" y="576.8" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">r</text>
+<text x="387.67999999999995" y="560.5999999999999" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">—</text>
+<rect x="24" y="610.9999999999999" width="556.724409448819" height="32.2" fill="#2b5797"/>
+<text x="34" y="630.9999999999999" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Field</text>
+<text x="97.21889847917673" y="630.9999999999999" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Type</text>
+<text x="349.764409448819" y="630.9999999999999" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Required</text>
+<text x="425.444409448819" y="630.9999999999999" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Description</text>
+<text x="522.0044094488189" y="630.9999999999999" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Example</text>
+<rect x="24" y="643.1999999999999" width="556.724409448819" height="32.2" fill="#ffffff" stroke="#a0b3d0" stroke-width="1"/>
+<text x="34" y="663.1999999999999" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">limit</text>
+<text x="97.21889847917673" y="663.1999999999999" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">integer</text>
+<text x="349.764409448819" y="663.1999999999999" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Optional</text>
+<text x="425.444409448819" y="663.1999999999999" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Page size</text>
+<text x="522.0044094488189" y="663.1999999999999" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">25</text>
+<rect x="24" y="675.4" width="556.724409448819" height="48.400000000000006" fill="#f9fafc" stroke="#a0b3d0" stroke-width="1"/>
+<text x="34" y="695.4" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">kind</text>
+<text x="97.21889847917673" y="695.4" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">string&lt;moisture | temperature | l</text>
+<text x="97.21889847917673" y="711.6" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">ight&gt;</text>
+<text x="349.764409448819" y="695.4" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Optional</text>
+<text x="425.444409448819" y="695.4" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">—</text>
+<text x="522.0044094488189" y="695.4" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">—</text>
+<rect x="24" y="745.8" width="556.724409448819" height="32.2" fill="#2b5797"/>
+<text x="34" y="765.8" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Status</text>
+<text x="98" y="765.8" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Schema</text>
+<text x="187.6" y="765.8" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Content Type</text>
+<text x="318.9599999999999" y="765.8" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Description</text>
+<rect x="24" y="778" width="556.724409448819" height="32.2" fill="#ffffff" stroke="#a0b3d0" stroke-width="1"/>
+<text x="34" y="798" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">200</text>
+<text x="98" y="798" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">SensorPage</text>
+<text x="187.6" y="798" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">application/json</text>
+<text x="318.9599999999999" y="798" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Sensor page</text>
+<rect x="24" y="810.2" width="556.724409448819" height="32.2" fill="#f9fafc" stroke="#a0b3d0" stroke-width="1"/>
+<text x="34" y="830.2" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">404</text>
+<text x="98" y="830.2" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">—</text>
+<text x="187.6" y="830.2" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">—</text>
+<text x="318.9599999999999" y="830.2" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Garden not found</text>
+<rect x="24" y="864.4000000000001" width="556.724409448819" height="32.2" fill="#2b5797"/>
+<text x="34" y="884.4000000000001" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Code</text>
+<text x="151.43999999999997" y="884.4000000000001" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Status</text>
+<text x="215.43999999999997" y="884.4000000000001" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Retryable</text>
+<text x="325.91999999999996" y="884.4000000000001" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Description</text>
+<rect x="24" y="896.6000000000001" width="556.724409448819" height="32.2" fill="#ffffff" stroke="#a0b3d0" stroke-width="1"/>
+<text x="34" y="916.6000000000001" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">GARDEN_UNKNOWN</text>
+<text x="151.43999999999997" y="916.6000000000001" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">404</text>
+<text x="215.43999999999997" y="916.6000000000001" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Non-retryable</text>
+<text x="325.91999999999996" y="916.6000000000001" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">The garden does not exist.</text>
+<rect x="24" y="928.8000000000002" width="556.724409448819" height="32.2" fill="#f9fafc" stroke="#a0b3d0" stroke-width="1"/>
+<text x="34" y="948.8000000000002" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">HUB_BUSY</text>
+<text x="151.43999999999997" y="948.8000000000002" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">503</text>
+<text x="215.43999999999997" y="948.8000000000002" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Retryable</text>
+<text x="325.91999999999996" y="948.8000000000002" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">The hub is rebooting.</text>
+<rect x="24" y="983.0000000000002" width="556.724409448819" height="32.2" fill="#2b5797"/>
+<text x="34" y="1003.0000000000002" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Title</text>
+<text x="104.81096319767309" y="1003.0000000000002" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Role</text>
+<text x="173.47955020232234" y="1003.0000000000002" font-size="12" font-weight="700" fill="#ffffff" font-family="'Inter','Noto Sans CJK JP',sans-serif">Value</text>
+<rect x="24" y="1015.2000000000003" width="556.724409448819" height="48.400000000000006" fill="#ffffff" stroke="#a0b3d0" stroke-width="1"/>
+<text x="34" y="1035.2000000000003" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Request</text>
+<text x="104.81096319767309" y="1035.2000000000003" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">reques</text>
+<text x="104.81096319767309" y="1051.4000000000003" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">t</text>
+<text x="173.47955020232234" y="1035.2000000000003" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">GET /v1/gardens/g-1/sensors?limit=2</text>
+<rect x="24" y="1063.6000000000004" width="556.724409448819" height="161.8" fill="#f9fafc" stroke="#a0b3d0" stroke-width="1"/>
+<text x="34" y="1083.6000000000004" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">Respons</text>
+<text x="34" y="1099.8000000000004" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">e</text>
+<text x="104.81096319767309" y="1083.6000000000004" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">respon</text>
+<text x="104.81096319767309" y="1099.8000000000004" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">se</text>
+<text x="173.47955020232234" y="1083.6000000000004" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">{</text>
+<text x="173.47955020232234" y="1099.8000000000004" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">  &quot;items&quot;: [</text>
+<text x="173.47955020232234" y="1116.0000000000005" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">    {</text>
+<text x="173.47955020232234" y="1132.2000000000005" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">      &quot;id&quot;: &quot;s-1&quot;,</text>
+<text x="173.47955020232234" y="1148.4000000000005" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">      &quot;kind&quot;: &quot;moisture&quot;</text>
+<text x="173.47955020232234" y="1164.6000000000006" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">    }</text>
+<text x="173.47955020232234" y="1180.8000000000006" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">  ],</text>
+<text x="173.47955020232234" y="1197.0000000000007" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">  &quot;next&quot;: null</text>
+<text x="173.47955020232234" y="1213.2000000000007" font-size="12" font-weight="400" fill="#16181d" font-family="'Inter','Noto Sans CJK JP',sans-serif">}</text>
+</svg>

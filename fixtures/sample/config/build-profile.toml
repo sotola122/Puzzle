@@ -1,0 +1,18 @@
+version = "2"
+
+[document]
+company = "Example Corp."
+department = "開発本部"
+copyright-year = 2026
+confidential = "Strictly Confidential"
+watermark = "Draft"
+stamps = ["承認", "確認", "作成"]
+
+[cover]
+theme = "mosaic"
+
+[theme]
+id = "@puzzle/blueprint"
+
+[lint]
+presets = ["ja-spacing"]

@@ -1,0 +1,481 @@
+{
+ "valid": [
+  {
+   "text": "JavaScript library",
+   "options": {
+    "rulePaths": [
+     "@FIX@/fixtures/rule.yaml"
+    ]
+   }
+  },
+  {
+   "text": "[jquery](jquery)\n> ＪＱＵＥＲＹ\n\n*ディフォルト*",
+   "options": {
+    "rulePaths": [
+     "@FIX@/fixtures/rule.yaml"
+    ]
+   }
+  },
+  {
+   "text": "# ディフォルト設定",
+   "options": {
+    "rulePaths": [
+     "@FIX@/fixtures/rule.yaml"
+    ],
+    "checkHeader": false
+   }
+  },
+  {
+   "text": "ディフォルト設定",
+   "options": {
+    "rulePaths": [
+     "@FIX@/fixtures/rule.yaml"
+    ],
+    "checkParagraph": false
+   }
+  },
+  {
+   "text": "```js\n\" + \"\n\" + \"\n\" + \"// JavaScript\n\" + \"var a = 1;\n```",
+   "options": {
+    "checkCodeComment": [
+     "js"
+    ],
+    "rulePaths": [
+     "@FIX@/fixtures/rule.yaml"
+    ]
+   }
+  },
+  {
+   "text": "```js// jquery is wrong, but this check is not by default\n```",
+   "options": {
+    "checkCodeComment": [],
+    "rulePaths": [
+     "@FIX@/fixtures/rule.yaml"
+    ]
+   }
+  },
+  {
+   "text": "```js```",
+   "options": {
+    "checkCodeComment": [
+     "js"
+    ],
+    "rulePaths": [
+     "@FIX@/fixtures/rule.yaml"
+    ]
+   }
+  },
+  {
+   "text": "```js\n+++++++\n// jquery\n```js",
+   "options": {
+    "checkCodeComment": [
+     "js"
+    ],
+    "rulePaths": [
+     "@FIX@/fixtures/rule.yaml"
+    ]
+   }
+  }
+ ],
+ "invalid": [
+  {
+   "text": "cookie is a data.\ntexlint check your texts.\njquery is libray.\n",
+   "output": "Cookie is a data.\ntexlint check your texts.\njQuery is libray.\n",
+   "options": {
+    "rulePaths": [
+     "@FIX@/fixtures/rule.yaml"
+    ]
+   },
+   "errors": [
+    {
+     "message": "cookie => Cookie",
+     "line": 1,
+     "column": 1
+    },
+    {
+     "message": "jquery => jQuery",
+     "line": 3,
+     "column": 1
+    }
+   ]
+  },
+  {
+   "text": "行う、行なう、おこなう。行って、行わない、行ないます。",
+   "output": "おこなう、おこなう、おこなう。おこなって、おこなわない、おこないます。",
+   "options": {
+    "rulePaths": [
+     "@FIX@/fixtures/prefer-regexp.yml"
+    ]
+   },
+   "errors": [
+    {
+     "type": "lint",
+     "ruleId": "prh",
+     "message": "行 => おこな\n「行う」「行なう」は開く。",
+     "index": 0,
+     "line": 1,
+     "column": 1,
+     "severity": 2,
+     "fix": {
+      "range": [
+       0,
+       1
+      ],
+      "text": "おこな"
+     }
+    },
+    {
+     "type": "lint",
+     "ruleId": "prh",
+     "message": "行な => おこな\n「行う」「行なう」は開く。",
+     "index": 3,
+     "line": 1,
+     "column": 4,
+     "severity": 2,
+     "fix": {
+      "range": [
+       3,
+       5
+      ],
+      "text": "おこな"
+     }
+    },
+    {
+     "type": "lint",
+     "ruleId": "prh",
+     "message": "行 => おこな\n「行う」「行なう」は開く。",
+     "index": 12,
+     "line": 1,
+     "column": 13,
+     "severity": 2,
+     "fix": {
+      "range": [
+       12,
+       13
+      ],
+      "text": "おこな"
+     }
+    },
+    {
+     "type": "lint",
+     "ruleId": "prh",
+     "message": "行 => おこな\n「行う」「行なう」は開く。",
+     "index": 16,
+     "line": 1,
+     "column": 17,
+     "severity": 2,
+     "fix": {
+      "range": [
+       16,
+       17
+      ],
+      "text": "おこな"
+     }
+    },
+    {
+     "type": "lint",
+     "ruleId": "prh",
+     "message": "行な => おこな\n「行う」「行なう」は開く。",
+     "index": 21,
+     "line": 1,
+     "column": 22,
+     "severity": 2,
+     "fix": {
+      "range": [
+       21,
+       23
+      ],
+      "text": "おこな"
+     }
+    }
+   ]
+  },
+  {
+   "text": "[jquery](https://example.com)",
+   "output": "[jQuery](https://example.com)",
+   "options": {
+    "rulePaths": [
+     "@FIX@/fixtures/rule.yaml"
+    ],
+    "checkLink": true
+   },
+   "errors": [
+    {
+     "type": "lint",
+     "ruleId": "prh",
+     "message": "jquery => jQuery",
+     "index": 1,
+     "line": 1,
+     "column": 2,
+     "severity": 2,
+     "fix": {
+      "range": [
+       1,
+       7
+      ],
+      "text": "jQuery"
+     }
+    }
+   ]
+  },
+  {
+   "text": "> ＪＱＵＥＲＹ",
+   "output": "> jQuery",
+   "options": {
+    "rulePaths": [
+     "@FIX@/fixtures/rule.yaml"
+    ],
+    "checkBlockQuote": true
+   },
+   "errors": [
+    {
+     "type": "lint",
+     "ruleId": "prh",
+     "message": "ＪＱＵＥＲＹ => jQuery",
+     "index": 2,
+     "line": 1,
+     "column": 3,
+     "severity": 2,
+     "fix": {
+      "range": [
+       2,
+       8
+      ],
+      "text": "jQuery"
+     }
+    }
+   ]
+  },
+  {
+   "text": "*ディフォルト*",
+   "output": "*デフォルト*",
+   "options": {
+    "rulePaths": [
+     "@FIX@/fixtures/rule.yaml"
+    ],
+    "checkEmphasis": true
+   },
+   "errors": [
+    {
+     "type": "lint",
+     "ruleId": "prh",
+     "message": "ディフォルト => デフォルト\n表記をデフォルトに統一してください",
+     "index": 1,
+     "line": 1,
+     "column": 2,
+     "severity": 2,
+     "fix": {
+      "range": [
+       1,
+       7
+      ],
+      "text": "デフォルト"
+     }
+    }
+   ]
+  },
+  {
+   "text": "# ディフォルト設定",
+   "output": "# デフォルト設定",
+   "options": {
+    "rulePaths": [
+     "@FIX@/fixtures/rule.yaml"
+    ]
+   },
+   "errors": [
+    {
+     "type": "lint",
+     "ruleId": "prh",
+     "message": "ディフォルト => デフォルト\n表記をデフォルトに統一してください",
+     "index": 2,
+     "line": 1,
+     "column": 3,
+     "severity": 2,
+     "fix": {
+      "range": [
+       2,
+       8
+      ],
+      "text": "デフォルト"
+     }
+    }
+   ]
+  },
+  {
+   "text": "ディフォルト設定",
+   "output": "デフォルト設定",
+   "options": {
+    "rulePaths": [
+     "@FIX@/fixtures/rule.yaml"
+    ]
+   },
+   "errors": [
+    {
+     "type": "lint",
+     "ruleId": "prh",
+     "message": "ディフォルト => デフォルト\n表記をデフォルトに統一してください",
+     "index": 0,
+     "line": 1,
+     "column": 1,
+     "severity": 2,
+     "fix": {
+      "range": [
+       0,
+       6
+      ],
+      "text": "デフォルト"
+     }
+    }
+   ]
+  },
+  {
+   "text": "```js\n// $ is jquery\nconst $ = jquery;\n```",
+   "output": "```js\n// $ is jQuery\nconst $ = jquery;\n```",
+   "errors": [
+    {
+     "index": 14,
+     "message": "jquery => jQuery"
+    }
+   ],
+   "options": {
+    "checkCodeComment": [
+     "js"
+    ],
+    "rulePaths": [
+     "@FIX@/fixtures/rule.yaml"
+    ]
+   }
+  },
+  {
+   "text": "```js\n/**\n * $ is jquery\n **/\nconst $ = jquery;\n```",
+   "output": "```js\n/**\n * $ is jQuery\n **/\nconst $ = jquery;\n```",
+   "errors": [
+    {
+     "index": 18,
+     "message": "jquery => jQuery"
+    }
+   ],
+   "options": {
+    "checkCodeComment": [
+     "js"
+    ],
+    "rulePaths": [
+     "@FIX@/fixtures/rule.yaml"
+    ]
+   }
+  },
+  {
+   "text": "```javascript\n/**\n * $ is jquery\n **//**\n * cookie is Cookie\n **/\n```",
+   "output": "```javascript\n/**\n * $ is jQuery\n **//**\n * Cookie is Cookie\n **/\n```",
+   "errors": [
+    {
+     "index": 26,
+     "message": "jquery => jQuery"
+    },
+    {
+     "index": 44,
+     "message": "cookie => Cookie"
+    }
+   ],
+   "options": {
+    "checkCodeComment": [
+     "javascript"
+    ],
+    "rulePaths": [
+     "@FIX@/fixtures/rule.yaml"
+    ]
+   }
+  },
+  {
+   "text": "jqueryではクッキー。ディフォルトとハードウエアー。(そのとおり)\nサーバはサーバーサイドをjsする。",
+   "output": "jQueryではクッキー。デフォルトとハードウェア。（そのとおり）\nサーバーはサーバーサイドをjsする。",
+   "options": {
+    "rulePaths": [
+     "@FIX@/fixtures/example-prh.yml"
+    ]
+   },
+   "errors": [
+    {
+     "type": "lint",
+     "ruleId": "prh",
+     "message": "jquery => jQuery",
+     "index": 0,
+     "line": 1,
+     "column": 1,
+     "severity": 2,
+     "fix": {
+      "range": [
+       0,
+       6
+      ],
+      "text": "jQuery"
+     }
+    },
+    {
+     "type": "lint",
+     "ruleId": "prh",
+     "message": "ディフォルト => デフォルト",
+     "index": 13,
+     "line": 1,
+     "column": 14,
+     "severity": 2,
+     "fix": {
+      "range": [
+       13,
+       19
+      ],
+      "text": "デフォルト"
+     }
+    },
+    {
+     "type": "lint",
+     "ruleId": "prh",
+     "message": "ハードウエアー => ハードウェア",
+     "index": 20,
+     "line": 1,
+     "column": 21,
+     "severity": 2,
+     "fix": {
+      "range": [
+       20,
+       27
+      ],
+      "text": "ハードウェア"
+     }
+    },
+    {
+     "type": "lint",
+     "ruleId": "prh",
+     "message": "(そのとおり) => （そのとおり）",
+     "index": 28,
+     "line": 1,
+     "column": 29,
+     "severity": 2,
+     "fix": {
+      "range": [
+       28,
+       35
+      ],
+      "text": "（そのとおり）"
+     }
+    },
+    {
+     "type": "lint",
+     "ruleId": "prh",
+     "message": "サーバ => サーバー",
+     "index": 36,
+     "line": 2,
+     "column": 1,
+     "severity": 2,
+     "fix": {
+      "range": [
+       36,
+       39
+      ],
+      "text": "サーバー"
+     }
+    }
+   ]
+  }
+ ]
+}

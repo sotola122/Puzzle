@@ -1,0 +1,31 @@
+title: Bicycle computer ride sample
+meta: Gear and sensor flags drawn as a bit grid under a field ruler
+cols: 16
+wrap: none
+ruler: field
+diagramRenderer: svg-parity
+
+B1-2: Ride Time = 0x0E10 @accent role=time
+B3-4: Distance = 0x1A2B @data role=dist
+B5: Cadence = 88 @data role=cad
+B6: Heart Rate = 142 @data role=hr
+B7: Gear Flags = 0x93 @note role=gear
+  bitsView: grid
+  detailPlacement: below
+  detailRange: B1-8
+  bitsColumns: 4
+  connector: dotted
+  bits:
+    b0: FrontRing = 1 @accent role=gear
+    b1: RearShift = 1 @accent role=gear
+    b2: Lights = 0 @muted role=lights
+    b3: AutoPause = 0 @muted role=pause
+    b4: Climbing = 1 @data role=climb
+    b5: Descent = 0 @muted role=descent
+    b6: Wet = 0 @muted role=wet
+    b7: Crash = 1 @warn role=crash
+B8-9: Altitude = 0x01C2 @data role=alt
+B10-11: Power = 0x00F6 @data role=power
+B12: Temp = 21 @data role=temp
+B13-14: Battery Millivolts = 3870 @note role=batt
+B15-16: CRC = 0x7E21 @fixed role=crc

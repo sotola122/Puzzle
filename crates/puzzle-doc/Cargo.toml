@@ -1,0 +1,27 @@
+[package]
+name = "puzzle-doc"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+puzzle-diag.workspace = true
+regex = "1.13.2"
+serde = { version = "1.0.229", features = ["derive"] }
+serde-saphyr = "2.2.0"
+weavon-ast = "=0.2.0"
+weavon-commonmark = "=0.2.0"
+weavon-core = "=0.2.0"
+weavon-html = "=0.2.0"
+weavon-html-reader = "=0.2.0"
+weavon-typst = "=0.2.0"
+
+[dev-dependencies]
+insta = "1.49.0"
+tempfile = "3.27.0"
+
+[lints]
+workspace = true

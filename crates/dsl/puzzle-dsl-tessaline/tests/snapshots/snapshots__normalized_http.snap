@@ -1,0 +1,285 @@
+---
+source: crates/dsl/puzzle-dsl-tessaline/tests/snapshots.rs
+expression: "serde_json::to_string_pretty(&normalized).unwrap()"
+---
+{
+  "info": {
+    "description": "Reads soil sensors and records watering events.\nFictional example.\n",
+    "id": "garden-hub",
+    "title": "Garden Hub REST API",
+    "version": "1.2.0"
+  },
+  "operations": [
+    {
+      "id": "sensors.list",
+      "title": "List sensors",
+      "summary": "Returns the sensors of one garden.",
+      "interfaceType": "api",
+      "transport": "http",
+      "pattern": "requestResponse",
+      "tags": [
+        "sensor",
+        "read"
+      ],
+      "address": {
+        "kind": "path",
+        "value": "/v1/gardens/{gardenId}/sensors",
+        "method": "GET",
+        "label": "Path"
+      },
+      "metaRows": [
+        {
+          "key": "Operation ID",
+          "value": "sensors.list",
+          "code": true
+        },
+        {
+          "key": "Interface Type",
+          "value": "api",
+          "code": true
+        },
+        {
+          "key": "Transport",
+          "value": "http",
+          "code": true
+        },
+        {
+          "key": "Pattern",
+          "value": "requestResponse",
+          "code": true
+        },
+        {
+          "key": "Auth",
+          "value": "bearer",
+          "code": true
+        },
+        {
+          "key": "Tags",
+          "value": "sensor, read"
+        }
+      ],
+      "bindingRows": [],
+      "deliveryRows": [],
+      "retryRows": [],
+      "genericTables": [],
+      "parameterTables": [
+        {
+          "title": "Path Parameters",
+          "rows": [
+            {
+              "path": "gardenId",
+              "type": "string",
+              "required": true,
+              "description": "Garden identifier",
+              "depth": 0
+            }
+          ]
+        },
+        {
+          "title": "Query Parameters",
+          "rows": [
+            {
+              "path": "limit",
+              "type": "integer",
+              "required": false,
+              "example": "25",
+              "description": "Page size",
+              "depth": 0
+            },
+            {
+              "path": "kind",
+              "type": "string<moisture | temperature | light>",
+              "required": false,
+              "enumValues": "moisture | temperature | light",
+              "depth": 0
+            }
+          ]
+        }
+      ],
+      "messageTables": [],
+      "responseRows": [
+        {
+          "status": "200",
+          "schema": "SensorPage",
+          "contentType": "application/json",
+          "description": "Sensor page"
+        },
+        {
+          "status": "404",
+          "description": "Garden not found"
+        }
+      ],
+      "errorRows": [
+        {
+          "code": "GARDEN_UNKNOWN",
+          "status": "404",
+          "retryable": false,
+          "description": "The garden does not exist."
+        },
+        {
+          "code": "HUB_BUSY",
+          "status": "503",
+          "retryable": true,
+          "description": "The hub is rebooting."
+        }
+      ],
+      "examples": [
+        {
+          "title": "Request",
+          "role": "request",
+          "value": "GET /v1/gardens/g-1/sensors?limit=2"
+        },
+        {
+          "title": "Response",
+          "role": "response",
+          "value": "{\n  \"items\": [\n    {\n      \"id\": \"s-1\",\n      \"kind\": \"moisture\"\n    }\n  ],\n  \"next\": null\n}"
+        }
+      ]
+    },
+    {
+      "id": "readings.create",
+      "title": "Record a reading",
+      "interfaceType": "api",
+      "transport": "http",
+      "pattern": "requestResponse",
+      "tags": [],
+      "address": {
+        "kind": "path",
+        "value": "/v1/sensors/{sensorId}/readings",
+        "method": "POST",
+        "label": "Path"
+      },
+      "metaRows": [
+        {
+          "key": "Operation ID",
+          "value": "readings.create",
+          "code": true
+        },
+        {
+          "key": "Interface Type",
+          "value": "api",
+          "code": true
+        },
+        {
+          "key": "Transport",
+          "value": "http",
+          "code": true
+        },
+        {
+          "key": "Pattern",
+          "value": "requestResponse",
+          "code": true
+        }
+      ],
+      "bindingRows": [
+        {
+          "key": "delivery.mode",
+          "value": "atLeastOnce",
+          "code": true
+        },
+        {
+          "key": "retry.maxAttempts",
+          "value": "3",
+          "code": true
+        },
+        {
+          "key": "retry.backoff",
+          "value": "exponential",
+          "code": true
+        }
+      ],
+      "deliveryRows": [
+        {
+          "key": "delivery.mode",
+          "value": "atLeastOnce",
+          "code": true
+        }
+      ],
+      "retryRows": [
+        {
+          "key": "retry.maxAttempts",
+          "value": "3",
+          "code": true
+        },
+        {
+          "key": "retry.backoff",
+          "value": "exponential",
+          "code": true
+        }
+      ],
+      "genericTables": [],
+      "parameterTables": [
+        {
+          "title": "Path Parameters",
+          "rows": [
+            {
+              "path": "sensorId",
+              "type": "string",
+              "required": true,
+              "depth": 0
+            }
+          ]
+        }
+      ],
+      "messageTables": [
+        {
+          "title": "Request - application/json",
+          "rows": [
+            {
+              "path": "value",
+              "type": "number",
+              "required": true,
+              "unit": "percent",
+              "depth": 0
+            },
+            {
+              "path": "takenAt",
+              "type": "string",
+              "required": false,
+              "depth": 0
+            },
+            {
+              "path": "tags",
+              "type": "array<object>",
+              "required": false,
+              "depth": 0
+            },
+            {
+              "path": "tags[].name",
+              "type": "string",
+              "required": false,
+              "depth": 1
+            }
+          ]
+        },
+        {
+          "title": "Response - application/json",
+          "rows": [
+            {
+              "path": "id",
+              "type": "string",
+              "required": false,
+              "depth": 0
+            },
+            {
+              "path": "value",
+              "type": "number",
+              "required": false,
+              "depth": 0
+            }
+          ]
+        }
+      ],
+      "responseRows": [
+        {
+          "status": "response",
+          "schema": "Reading",
+          "contentType": "application/json",
+          "description": "Stored reading"
+        }
+      ],
+      "errorRows": [],
+      "examples": []
+    }
+  ]
+}

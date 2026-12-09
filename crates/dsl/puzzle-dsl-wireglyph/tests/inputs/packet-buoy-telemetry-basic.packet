@@ -1,0 +1,18 @@
+title: Weather buoy telemetry frame
+meta: 18-byte uplink frame sent by a moored buoy
+cols: 18
+wrap: none
+ruler: byte
+diagramRenderer: svg-parity
+
+B1: Sync = 0xB4 @fixed role=sync
+B2: Buoy ID = 27 @data role=id
+B3-4: Sequence = 0x0A31 @accent role=seq
+B5-6: Water Temp @data role=temp
+B7-8: Air Temp @data role=temp
+B9-10: Wave Height @note role=wave
+B11-12: Wave Period @note role=wave
+B13-14: Wind Speed @data role=wind
+B15: Wind Dir @data role=wind
+B16: Battery @warn role=batt
+B17-18: Checksum @fixed role=crc

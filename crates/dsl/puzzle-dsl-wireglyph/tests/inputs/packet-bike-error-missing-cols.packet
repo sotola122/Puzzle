@@ -1,0 +1,6 @@
+title: Bicycle frame without a width
+wrap: none
+ruler: byte
+
+B1-2: Ride Time @data role=time
+B3-4: Distance @data role=dist

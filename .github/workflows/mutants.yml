@@ -1,0 +1,93 @@
+name: mutants
+
+on:
+  schedule:
+    # Sundays 02:43 UTC.
+    - cron: "43 2 * * 0"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  mutants:
+    name: mutants (${{ matrix.crate }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        crate: [puzzle-fmt, puzzle-doc, puzzle-dsl-core, puzzle-config]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install the toolchain from rust-toolchain.toml
+        run: rustup show
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@b4a0145386adfac90a0e85917a881f5755a52721 # v2.90.15
+        with:
+          tool: cargo-mutants@27.1.0,cargo-nextest
+      # Report only. cargo-mutants exits 2 when mutants survive and 3 when some time out;
+      # neither fails the job. 0 is a clean run. Anything else (1: bad arguments, 4: the
+      # unmutated tests already fail) is a real error and does fail the job.
+      - name: Run cargo-mutants
+        env:
+          CRATE: ${{ matrix.crate }}
+        run: |
+          status=0
+          cargo mutants --package "$CRATE" --test-tool nextest --no-shuffle --output mutants-out || status=$?
+          echo "cargo-mutants exit code: $status"
+          case "$status" in
+            0|2|3) ;;
+            *) exit "$status" ;;
+          esac
+      - name: Summarize the outcome
+        if: ${{ !cancelled() }}
+        env:
+          CRATE: ${{ matrix.crate }}
+        run: |
+          out=mutants-out/mutants.out
+          {
+            echo "## Mutation testing: $CRATE"
+            echo
+            echo 'Report only: surviving mutants do not fail the run.'
+            echo
+            if [ -f "$out/outcomes.json" ]; then
+              jq -r '
+                . as $s
+                | "| outcome | mutants |", "| --- | ---: |",
+                  "| caught | \($s.caught // 0) |",
+                  "| missed (survived) | \($s.missed // 0) |",
+                  "| timeout | \($s.timeout // 0) |",
+                  "| unviable | \($s.unviable // 0) |",
+                  "| total | \($s.total_mutants // 0) |"' "$out/outcomes.json"
+              if [ -s "$out/missed.txt" ]; then
+                echo
+                echo '<details><summary>Surviving mutants</summary>'
+                echo
+                echo '```'
+                cat "$out/missed.txt"
+                echo '```'
+                echo
+                echo '</details>'
+              fi
+            else
+              echo 'No outcomes were written.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: mutants-${{ matrix.crate }}
+          path: mutants-out/mutants.out
+          if-no-files-found: warn
+          retention-days: 30

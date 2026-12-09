@@ -1,0 +1,21 @@
+id = "blueprint"
+name = "Blueprint"
+cover-themes = ["geometric", "facet", "mosaic", "hexagon", "isometric", "wireframe", "bauhaus"]
+default-cover = "mosaic"
+
+[page]
+body-width-mm = 160
+body-height-mm = 239
+
+[colors]
+ink = "#16181d"
+mute = "#5f6570"
+faint = "#a4a9b1"
+accent = "#2B5797"
+accent2 = "#3AA0C8"
+confidential = "#c8102e"
+
+[fonts]
+body = ["Inter", "Noto Sans CJK JP"]
+heading = ["Inter", "Noto Sans CJK JP"]
+mono = ["Intel One Mono", "Noto Sans Mono CJK JP"]

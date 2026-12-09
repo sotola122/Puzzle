@@ -1,0 +1,8 @@
+title: Buoy frame with a hole
+cols: 10
+wrap: none
+ruler: byte
+
+B1-2: Sync @fixed role=sync
+B3-4: Temperature @data role=temp
+B7-10: Checksum @fixed role=crc

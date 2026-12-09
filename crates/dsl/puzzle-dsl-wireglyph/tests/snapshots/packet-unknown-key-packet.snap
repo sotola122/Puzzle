@@ -1,0 +1,7 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+failed
+[PKT_E313] error line 7: Unknown field key: colour
+[PKT_E313] error line 10: Unknown field key: bitorder

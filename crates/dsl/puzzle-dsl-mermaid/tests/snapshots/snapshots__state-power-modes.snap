@@ -1,0 +1,124 @@
+---
+source: crates/dsl/puzzle-dsl-mermaid/tests/snapshots.rs
+expression: svg
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 792.315638888889 740.5000061035156" width="792.315638888889" height="740.5000061035156">
+<style>
+  text { font-family: 'Inter','Noto Sans CJK JP',sans-serif; }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#2b5797" stroke="#2b5797" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#2b5797" stroke="#2b5797" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="Run" data-label="Run">
+  <rect x="253.25713888888896" y="374.40000000000003" width="231.338" height="326.1000061035156" rx="0" ry="0" fill="#ffffff" stroke="#ccced1" stroke-width="1" />
+  <rect x="253.25713888888896" y="374.40000000000003" width="231.338" height="28" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="265.25713888888896" y="388.40000000000003" font-size="12" font-weight="600" fill="#5f6570" dy="4.199999999999999">Run</text>
+</g>
+<polyline class="edge" data-from="_start" data-to="Run" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="624.8685277777779,350.40000000000003 624.8685277777779,362.40000000000003 458.8909166666667,362.40000000000003 458.8909166666667,374.40000000000003" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Run" data-to="Sleep" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="WFI / no radio" points="330.3698055555556,374.40000000000003 330.3698055555556,338.40000000000003 273.0346666666667,338.40000000000003 273.0346666666667,294.1 299.966,294.1 299.966,246.10000000000002" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Sleep" data-to="Run" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="RTC / GPIO" points="325.3113333333334,246.10000000000002 325.3113333333334,282.1 352.24266666666676,282.1 352.24266666666676,362.40000000000003 356.0740277777778,362.40000000000003 356.0740277777778,374.40000000000003" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Run" data-to="DeepSleep" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="idle &gt; 30s" points="381.77825000000007,374.40000000000003 381.77825000000007,326.40000000000003 421.57066666666674,326.40000000000003 421.57066666666674,282.1 484.9573888888889,282.1 484.9573888888889,206.10000000000002" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="DeepSleep" data-to="Run" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="RTC wakeup" points="511.7468888888889,206.10000000000002 511.7468888888889,294.1 495.17666666666673,294.1 495.17666666666673,338.40000000000003 407.4824722222223,338.40000000000003 407.4824722222223,374.40000000000003" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Run" data-to="RadioRx" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="BLE advertising window" points="278.96136111111116,374.40000000000003 278.96136111111116,362.40000000000003 101.5,362.40000000000003 101.5,261.8 183.4255,261.8 183.4255,76.9" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="RadioRx" data-to="Run" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="window end" points="206.51,76.9 206.51,350.40000000000003 304.6655833333334,350.40000000000003 304.6655833333334,374.40000000000003" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="RadioRx" data-to="RadioTx" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="notify pending" points="229.5945,76.9 229.5945,88.90000152587895 639.4948888888889,88.90000152587895 639.4948888888889,169.2" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="RadioTx" data-to="Run" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="TX complete" points="639.4948888888889,206.10000000000002 639.4948888888889,230.10000000000002 599.5164166666667,230.10000000000002 599.5164166666667,350.40000000000003 433.1866944444445,350.40000000000003 433.1866944444445,374.40000000000003" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="DeepSleep" data-to="Off" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Vbat &lt; 2.8V" points="538.536388888889,206.10000000000002 538.536388888889,242.10000000000002 692.354638888889,242.10000000000002 692.354638888889,322.40000000000003" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Off" data-to="_end" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="692.354638888889,359.3 692.354638888889,412.85" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="_start2" data-to="AppLoop" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="358.82713888888895,440.85 358.82713888888895,494.40000000000003" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AppLoop" data-to="Sample" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="1 Hz tick" points="329.7919388888889,531.3000000000001 329.7919388888889,543.300001525879 295.576138888889,543.300001525879 295.576138888889,611.5999969482423 297.5664722222223,611.5999969482423 297.5664722222223,647.5999969482423" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Sample" data-to="AppLoop" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="325.87580555555564,647.5999969482423 325.87580555555564,611.5999969482423 327.86613888888894,611.5999969482423 327.86613888888894,555.300001525879 349.14873888888894,555.300001525879 349.14873888888894,531.3000000000001" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AppLoop" data-to="Publish" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="queue not empty" points="368.50553888888896,531.3000000000001 368.50553888888896,555.300001525879 399.393138888889,555.300001525879 399.393138888889,611.5999969482423 410.9884722222223,611.5999969482423 410.9884722222223,647.5999969482423" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Publish" data-to="AppLoop" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="439.7918055555556,647.5999969482423 439.7918055555556,611.5999969482423 451.38713888888896,611.5999969482423 451.38713888888896,543.300001525879 387.862338888889,543.300001525879 387.862338888889,531.3000000000001" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="Run" data-to="Sleep" data-label="WFI / no radio">
+  <rect x="232.0346666666667" y="301.1" width="81.20800000000001" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="272.6386666666667" y="316.25" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">WFI / no radio</text>
+</g>
+<g class="edge-label" data-from="Sleep" data-to="Run" data-label="RTC / GPIO">
+  <rect x="317.24266666666676" y="289.1" width="69.328" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="351.90666666666675" y="304.25" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">RTC / GPIO</text>
+</g>
+<g class="edge-label" data-from="Run" data-to="DeepSleep" data-label="idle &gt; 30s">
+  <rect x="390.57066666666674" y="289.1" width="61.605999999999995" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="421.37366666666674" y="304.25" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">idle &gt; 30s</text>
+</g>
+<g class="edge-label" data-from="DeepSleep" data-to="Run" data-label="RTC wakeup">
+  <rect x="456.17666666666673" y="301.1" width="77.644" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="494.99866666666674" y="316.25" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">RTC wakeup</text>
+</g>
+<g class="edge-label" data-from="Run" data-to="RadioRx" data-label="BLE advertising window">
+  <rect x="36" y="325.1" width="130.51000000000002" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="101.25500000000001" y="340.25" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">BLE advertising window</text>
+</g>
+<g class="edge-label" data-from="RadioRx" data-to="Run" data-label="window end">
+  <rect x="170.51" y="268.8" width="71.70400000000001" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="206.362" y="283.95" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">window end</text>
+</g>
+<g class="edge-label" data-from="RadioRx" data-to="RadioTx" data-label="notify pending">
+  <rect x="597.9948888888889" y="95.9" width="82.39600000000002" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="639.1928888888889" y="111.05000000000001" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">notify pending</text>
+</g>
+<g class="edge-label" data-from="RadioTx" data-to="Run" data-label="TX complete">
+  <rect x="561.5164166666668" y="249.1" width="75.26800000000001" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="599.1504166666668" y="264.25" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">TX complete</text>
+</g>
+<g class="edge-label" data-from="DeepSleep" data-to="Off" data-label="Vbat &lt; 2.8V">
+  <rect x="657.354638888889" y="249.1" width="69.92200000000001" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="692.315638888889" y="264.25" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">Vbat &lt; 2.8V</text>
+</g>
+<g class="edge-label" data-from="AppLoop" data-to="Sample" data-label="1 Hz tick">
+  <rect x="268.576138888889" y="574.2999938964845" width="53.29" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="295.22113888888896" y="589.4499938964844" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">1 Hz tick</text>
+</g>
+<g class="edge-label" data-from="AppLoop" data-to="Publish" data-label="queue not empty">
+  <rect x="352.8931388888889" y="574.2999938964845" width="92.49400000000001" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="399.14013888888894" y="589.4499938964844" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">queue not empty</text>
+</g>
+<g class="node" data-id="_start" data-label="" data-shape="state-start">
+  <circle cx="624.8685277777779" cy="336.40000000000003" r="12" fill="#16181d" stroke="none" />
+</g>
+<g class="node" data-id="Sleep" data-label="Sleep" data-shape="rounded">
+  <rect x="274.6206666666667" y="209.2" width="76.036" height="36.900000000000006" rx="6" ry="6" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="312.6386666666667" y="227.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">Sleep</text>
+</g>
+<g class="node" data-id="DeepSleep" data-label="DeepSleep" data-shape="rounded">
+  <rect x="458.1678888888889" y="169.2" width="107.158" height="36.900000000000006" rx="6" ry="6" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="511.7468888888889" y="187.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">DeepSleep</text>
+</g>
+<g class="node" data-id="RadioRx" data-label="RadioRx" data-shape="rounded">
+  <rect x="160.341" y="40" width="92.338" height="36.900000000000006" rx="6" ry="6" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="206.51" y="58.45" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">RadioRx</text>
+</g>
+<g class="node" data-id="RadioTx" data-label="RadioTx" data-shape="rounded">
+  <rect x="593.3258888888889" y="169.2" width="92.338" height="36.900000000000006" rx="6" ry="6" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="639.4948888888889" y="187.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">RadioTx</text>
+</g>
+<g class="node" data-id="Off" data-label="Off" data-shape="rounded">
+  <rect x="662.354638888889" y="322.40000000000003" width="60" height="36.900000000000006" rx="6" ry="6" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="692.354638888889" y="340.85" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">Off</text>
+</g>
+<g class="node" data-id="_end" data-label="" data-shape="state-end">
+  <circle cx="692.354638888889" cy="426.85" r="12" fill="none" stroke="#16181d" stroke-width="1.5" />
+  <circle cx="692.354638888889" cy="426.85" r="8" fill="#16181d" stroke="none" />
+</g>
+<g class="node" data-id="_start2" data-label="" data-shape="state-start">
+  <circle cx="358.82713888888895" cy="426.85" r="12" fill="#16181d" stroke="none" />
+</g>
+<g class="node" data-id="AppLoop" data-label="AppLoop" data-shape="rounded">
+  <rect x="310.43513888888896" y="494.40000000000003" width="96.78399999999999" height="36.900000000000006" rx="6" ry="6" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="358.82713888888895" y="512.85" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">AppLoop</text>
+</g>
+<g class="node" data-id="Sample" data-label="Sample" data-shape="rounded">
+  <rect x="269.25713888888896" y="647.5999969482423" width="84.928" height="36.900000000000006" rx="6" ry="6" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="311.72113888888896" y="666.0499969482423" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">Sample</text>
+</g>
+<g class="node" data-id="Publish" data-label="Publish" data-shape="rounded">
+  <rect x="382.18513888888896" y="647.5999969482423" width="86.41" height="36.900000000000006" rx="6" ry="6" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="425.39013888888894" y="666.0499969482423" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">Publish</text>
+</g>
+</svg>

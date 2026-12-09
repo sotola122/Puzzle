@@ -1,0 +1,7 @@
+title: Robot dump with an unsupported wrap
+cols: 96
+wrap: 64
+ruler: byte
+
+B1-48: Servo Table @data role=servo
+B49-96: Gait Table @note role=gait

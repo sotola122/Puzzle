@@ -1,0 +1,5 @@
+width: 6
+0b10_0110 Alternating
+0b11_1111 All on
+0b00_0000 All off
+0bxx_xxxx Any setting

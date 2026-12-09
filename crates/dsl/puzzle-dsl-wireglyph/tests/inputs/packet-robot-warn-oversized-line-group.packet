@@ -1,0 +1,11 @@
+title: Robot memory dump on one line
+meta: Seventy-two columns without a wrap value is flagged as oversized
+cols: 72
+wrap: none
+ruler: byte
+diagramRenderer: svg-parity
+
+B1-8: Header @fixed role=hdr
+B9-40: Servo Table @data role=servo
+B41-64: Gait Table @note role=gait
+B65-72: Footer @fixed role=ftr

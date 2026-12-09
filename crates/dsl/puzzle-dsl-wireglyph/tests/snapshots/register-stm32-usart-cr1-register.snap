@@ -1,0 +1,145 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+alt: STM32 USART CR1
+pages: 1
+--- page 1 (604.724409448819 x 159.08031496062995 px)
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 315.6752" role="img" aria-label="STM32 USART CR1 page 1" class="packet-diagram-svg" width="160mm" height="42.09mm">
+<style><![CDATA[.packet-diagram-svg text{font-family:'Intel One Mono','Noto Sans Mono CJK JP',monospace;}]]></style>
+<defs>
+<marker id="pkt-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#a4a9b1"/>
+</marker>
+</defs>
+<rect x="20" y="12" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="12" x2="20" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="74.375" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">31:29</text>
+<line x1="128.75" y1="12" x2="128.75" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="146.875" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">28</text>
+<line x1="165" y1="12" x2="165" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="382.5" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">27:16</text>
+<line x1="600" y1="12" x2="600" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="618.125" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">15</text>
+<line x1="636.25" y1="12" x2="636.25" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="654.375" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">14</text>
+<line x1="672.5" y1="12" x2="672.5" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="690.625" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">13</text>
+<line x1="708.75" y1="12" x2="708.75" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="726.875" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">12</text>
+<line x1="745" y1="12" x2="745" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="763.125" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">11</text>
+<line x1="781.25" y1="12" x2="781.25" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="799.375" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">10</text>
+<line x1="817.5" y1="12" x2="817.5" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="835.625" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">9</text>
+<line x1="853.75" y1="12" x2="853.75" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="871.875" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">8</text>
+<line x1="890" y1="12" x2="890" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="908.125" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">7</text>
+<line x1="926.25" y1="12" x2="926.25" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="944.375" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">6</text>
+<line x1="962.5" y1="12" x2="962.5" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="980.625" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">5</text>
+<line x1="998.75" y1="12" x2="998.75" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="1016.875" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4</text>
+<line x1="1035" y1="12" x2="1035" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="1053.125" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">3</text>
+<line x1="1071.25" y1="12" x2="1071.25" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="1089.375" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">2</text>
+<line x1="1107.5" y1="12" x2="1107.5" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="1125.625" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">1</text>
+<line x1="1143.75" y1="12" x2="1143.75" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="1161.875" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0</text>
+<rect x="20" y="36" width="108.75" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="74.375" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"><tspan x="74.375">Reserve</tspan><tspan x="74.375" dy="29.63333333333333">d31</tspan></text>
+<text x="74.375" y="135.25836666666666" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">3 bits</text>
+<rect x="128.75" y="36" width="36.25" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="146.875" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<text x="146.875" y="91.2396" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0</text>
+<rect x="165" y="36" width="435" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="382.5" y="72.1354" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Reserved27</text>
+<text x="382.5" y="110.58595" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">12 bits</text>
+<rect x="600" y="36" width="36.25" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="618.125" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<text x="618.125" y="91.2396" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0</text>
+<rect x="636.25" y="36" width="36.25" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="654.375" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<text x="654.375" y="91.2396" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0</text>
+<rect x="672.5" y="36" width="36.25" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="690.625" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<text x="690.625" y="91.2396" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0</text>
+<rect x="708.75" y="36" width="36.25" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="726.875" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<text x="726.875" y="91.2396" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0</text>
+<rect x="745" y="36" width="36.25" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="763.125" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<text x="763.125" y="91.2396" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0</text>
+<rect x="781.25" y="36" width="36.25" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="799.375" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<text x="799.375" y="91.2396" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0</text>
+<rect x="817.5" y="36" width="36.25" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="835.625" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<text x="835.625" y="91.2396" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0</text>
+<rect x="853.75" y="36" width="36.25" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="871.875" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<text x="871.875" y="91.2396" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0</text>
+<rect x="890" y="36" width="36.25" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="908.125" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<text x="908.125" y="91.2396" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">1</text>
+<rect x="926.25" y="36" width="36.25" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="944.375" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<text x="944.375" y="91.2396" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0</text>
+<rect x="962.5" y="36" width="36.25" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="980.625" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<text x="980.625" y="91.2396" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">1</text>
+<rect x="998.75" y="36" width="36.25" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1016.875" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<text x="1016.875" y="91.2396" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0</text>
+<rect x="1035" y="36" width="36.25" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1053.125" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<text x="1053.125" y="91.2396" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">1</text>
+<rect x="1071.25" y="36" width="36.25" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1089.375" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<text x="1089.375" y="91.2396" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">1</text>
+<rect x="1107.5" y="36" width="36.25" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1125.625" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<text x="1125.625" y="91.2396" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0</text>
+<rect x="1143.75" y="36" width="36.25" height="116.30004166666666" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1161.875" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"></text>
+<text x="1161.875" y="91.2396" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">1</text>
+<polyline points="146.88,152.30 146.88,158.30 146.88,158.30 146.88,180.30" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="146.875" y="201.46674166666665" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">M1</text>
+<polyline points="618.13,152.30 618.13,164.30 217.80,164.30 217.80,180.30" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="217.80233335" y="201.46674166666665" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">OVER8</text>
+<polyline points="654.38,152.30 654.38,170.30 300.08,170.30 300.08,180.30" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="300.0750179" y="201.46674166666665" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">CMIE</text>
+<polyline points="690.63,152.30 690.63,176.30 371.64,176.30 371.64,180.30" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="371.63735224999994" y="201.46674166666665" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">MME</text>
+<polyline points="726.88,152.30 726.88,158.30 431.85,158.30 431.85,180.30" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="431.85433539999997" y="201.46674166666665" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">M0</text>
+<polyline points="763.13,152.30 763.13,164.30 498.09,164.30 498.09,180.30" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="498.09324469999996" y="201.46674166666665" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">WAKE</text>
+<polyline points="799.38,152.30 799.38,170.30 569.89,170.30 569.89,180.30" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="569.88841275" y="201.46674166666665" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">PCE</text>
+<polyline points="835.63,152.30 835.63,176.30 624.12,176.30 624.12,180.30" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="624.1152198" y="201.46674166666665" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">PS</text>
+<polyline points="871.88,152.30 871.88,158.30 681.59,158.30 681.59,180.30" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="681.5911153" y="201.46674166666665" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">PEIE</text>
+<polyline points="908.13,152.30 908.13,164.30 756.14,164.30 756.14,180.30" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="756.1379543500001" y="201.46674166666665" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">TXEIE</text>
+<polyline points="944.38,152.30 944.38,170.30 830.67,170.30 830.67,180.30" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="830.67421005" y="201.46674166666665" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">TCIE</text>
+<polyline points="980.63,152.30 980.63,176.30 914.25,176.30 914.25,180.30" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="914.24864665" y="201.46674166666665" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">RXNEIE</text>
+<polyline points="1016.88,152.30 1016.88,158.30 1008.55,158.30 1008.55,180.30" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="1008.5546001499999" y="201.46674166666665" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">IDLEIE</text>
+<polyline points="1053.13,152.30 1053.13,164.30 1076.18,164.30 1076.18,180.30" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="1076.1799283" y="201.46674166666665" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">TE</text>
+<polyline points="1089.38,152.30 1089.38,170.30 1122.65,170.30 1122.65,180.30" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="1122.6491397999998" y="201.46674166666665" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">RE</text>
+<polyline points="1125.63,152.30 1125.63,176.30 1125.63,176.30 1125.63,214.76" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="1125.625" y="235.92511666666664" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">UESM</text>
+<polyline points="1161.88,152.30 1161.88,158.30 1161.88,158.30 1161.88,249.22" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" data-connector-kind="dotted"/>
+<text x="1161.875" y="270.38349166666666" font-size="21.1667" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">UE</text>
+</svg>

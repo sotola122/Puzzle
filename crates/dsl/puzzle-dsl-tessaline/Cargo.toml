@@ -1,0 +1,23 @@
+[package]
+name = "puzzle-dsl-tessaline"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+puzzle-diag.workspace = true
+puzzle-dsl-core = { path = "../puzzle-dsl-core" }
+indexmap = { version = "2.14.2", features = ["serde"] }
+regex = "1.13.2"
+serde = { version = "1.0.229", features = ["derive"] }
+serde-saphyr = "2.2.0"
+serde_json = "1.0.154"
+
+[dev-dependencies]
+insta = "1.49.0"
+
+[lints]
+workspace = true

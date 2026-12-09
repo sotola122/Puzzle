@@ -1,0 +1,67 @@
+---
+source: crates/dsl/puzzle-dsl-mermaid/tests/snapshots.rs
+expression: svg
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 226.963 711.3000061035157" width="226.963" height="711.3000061035157">
+<style>
+  text { font-family: 'Inter','Noto Sans CJK JP',sans-serif; }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#2b5797" stroke="#2b5797" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#2b5797" stroke="#2b5797" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="Working" data-label="Working">
+  <rect x="40" y="40" width="105.072" height="402.1000061035156" rx="0" ry="0" fill="#ffffff" stroke="#ccced1" stroke-width="1" />
+  <rect x="40" y="40" width="105.072" height="28" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="52" y="54" font-size="12" font-weight="600" fill="#5f6570" dy="4.199999999999999">Working</text>
+</g>
+<polyline class="edge" data-from="_start" data-to="Idle" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="172.963,534.4000061035156 172.963,546.4000061035156 130.22750000000002,546.4000061035156 130.22750000000002,558.4000061035156" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Idle" data-to="Working" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="start" points="98.8785,558.4000061035156 98.8785,546.4000061035156 70.519,546.4000061035156 70.519,478.1000061035156 75.024,478.1000061035156 75.024,442.1000061035156" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Working" data-to="Idle" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="done" points="110.048,442.1000061035156 110.048,478.1000061035156 114.553,478.1000061035156 114.553,558.4000061035156" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Idle" data-to="_end2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="114.553,595.3000061035157 114.553,643.3000061035157" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="_start2" data-to="Read" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="92.536,112 92.536,160" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Read" data-to="Write" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="data" points="92.536,196.9 92.536,313.1999969482422" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Write" data-to="_end" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="92.536,350.09999694824216 92.536,398.1000061035156" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="Idle" data-to="Working" data-label="start">
+  <rect x="50.519" y="485.1000061035156" width="39.034000000000006" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="70.036" y="500.2500061035156" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">start</text>
+</g>
+<g class="edge-label" data-from="Working" data-to="Idle" data-label="done">
+  <rect x="93.553" y="485.1000061035156" width="41.41" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="114.258" y="500.2500061035156" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">done</text>
+</g>
+<g class="edge-label" data-from="Read" data-to="Write" data-label="data">
+  <rect x="73.536" y="239.89999389648438" width="37.846000000000004" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="92.459" y="255.04999389648438" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">data</text>
+</g>
+<g class="node" data-id="_start" data-label="" data-shape="state-start">
+  <circle cx="172.963" cy="520.4000061035156" r="12" fill="#16181d" stroke="none" />
+</g>
+<g class="node" data-id="Idle" data-label="Idle" data-shape="rounded">
+  <rect x="83.20400000000001" y="558.4000061035156" width="62.69799999999999" height="36.900000000000006" rx="6" ry="6" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="114.553" y="576.8500061035156" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">Idle</text>
+</g>
+<g class="node" data-id="_end2" data-label="" data-shape="state-end">
+  <circle cx="114.553" cy="657.3000061035157" r="12" fill="none" stroke="#16181d" stroke-width="1.5" />
+  <circle cx="114.553" cy="657.3000061035157" r="8" fill="#16181d" stroke="none" />
+</g>
+<g class="node" data-id="_start2" data-label="" data-shape="state-start">
+  <circle cx="92.536" cy="98" r="12" fill="#16181d" stroke="none" />
+</g>
+<g class="node" data-id="Read" data-label="Read" data-shape="rounded">
+  <rect x="56" y="160" width="73.072" height="36.900000000000006" rx="6" ry="6" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="92.536" y="178.45" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">Read</text>
+</g>
+<g class="node" data-id="Write" data-label="Write" data-shape="rounded">
+  <rect x="56.37050000000001" y="313.1999969482422" width="72.33099999999999" height="36.900000000000006" rx="6" ry="6" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="92.536" y="331.6499969482422" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">Write</text>
+</g>
+<g class="node" data-id="_end" data-label="" data-shape="state-end">
+  <circle cx="92.536" cy="412.1000061035156" r="12" fill="none" stroke="#16181d" stroke-width="1.5" />
+  <circle cx="92.536" cy="412.1000061035156" r="8" fill="#16181d" stroke="none" />
+</g>
+</svg>

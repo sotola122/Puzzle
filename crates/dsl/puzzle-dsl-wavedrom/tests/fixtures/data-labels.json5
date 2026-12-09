@@ -1,0 +1,9 @@
+// Data labels from an array and from a space separated string; more cycles than labels.
+{
+  signal: [
+    { name: "addr", wave: "x=.=.x", data: ["0x10", "0x20"] },
+    { name: "wdata", wave: "x=.=.x", data: "write read" },
+    { name: "short", wave: "=====.", data: ["a", "b"] },
+    { name: "boxed", wave: "2.3.4.", data: ["idle", "run", "stop"] },
+  ],
+}

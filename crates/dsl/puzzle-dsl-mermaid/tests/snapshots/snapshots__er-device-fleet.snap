@@ -1,0 +1,241 @@
+---
+source: crates/dsl/puzzle-dsl-mermaid/tests/snapshots.rs
+expression: svg
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1732.384033203125 706" width="1732.384033203125" height="706">
+<style>
+  text { font-family: 'Inter','Noto Sans CJK JP',sans-serif; }
+  .mono { font-family: 'Intel One Mono','Noto Sans Mono CJK JP',monospace; }
+</style>
+<defs>
+</defs>
+<polyline class="er-relationship" data-entity1="TENANT" data-entity2="SITE" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="owns" points="180,273.5 394.5979919433594,273.5" fill="none" stroke="#a4a9b1" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="SITE" data-entity2="DEVICE" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="hosts" points="547.9979919433594,273.5 763.7839965820313,273.5" fill="none" stroke="#a4a9b1" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="DEVICE" data-entity2="CERT" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="has" points="910.5839965820312,243 1143.001953125,243" fill="none" stroke="#a4a9b1" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="DEVICE" data-entity2="TELEMETRY" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="emits" points="910.5839965820312,304 920.583984375,304 920.583984375,616 1143.001953125,616" fill="none" stroke="#a4a9b1" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="DEVICE" data-entity2="COMMAND" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="receives" points="910.5839965820312,273.5 930.583984375,273.5 930.583984375,435 1143.001953125,435" fill="none" stroke="#a4a9b1" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="COMMAND" data-entity2="ACK" data-cardinality1="one" data-cardinality2="zero-one" data-identifying="true" data-label="produces" points="1296.401953125,435 1532.384033203125,435" fill="none" stroke="#a4a9b1" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="FIRMWARE" data-entity2="RELEASE" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="tagged" points="698.1619873046875,101 919.8880004882813,101" fill="none" stroke="#a4a9b1" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="USER" data-entity2="AUDIT" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="writes" points="180,68 398.1619873046875,68" fill="none" stroke="#a4a9b1" stroke-width="1" />
+<g class="entity" data-id="TENANT" data-label="TENANT">
+  <rect x="40" y="223.5" width="140" height="100" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="40" y="223.5" width="140" height="34" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="110" y="240.5" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">TENANT</text>
+  <line x1="40" y1="257.5" x2="180" y2="257.5" stroke="#ccced1" stroke-width="0.75" />
+  <rect x="46" y="261.5" width="22.31" height="14" rx="2" ry="2" fill="#e8e8e8" />
+  <text x="57.155" y="268.5" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="#5f6570">PK</text>
+  <text x="76.31" y="268.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">uuid</tspan></text>
+  <text x="172" y="268.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">id</tspan></text>
+  <text x="48" y="290.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">string</tspan></text>
+  <text x="172" y="290.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">name</tspan></text>
+  <text x="48" y="312.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">string</tspan></text>
+  <text x="172" y="312.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">plan</tspan></text>
+</g>
+<g class="entity" data-id="SITE" data-label="SITE">
+  <rect x="394.5979919433594" y="223.5" width="153.39999999999998" height="100" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="394.5979919433594" y="223.5" width="153.39999999999998" height="34" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="471.29799194335936" y="240.5" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">SITE</text>
+  <line x1="394.5979919433594" y1="257.5" x2="547.9979919433594" y2="257.5" stroke="#ccced1" stroke-width="0.75" />
+  <rect x="400.5979919433594" y="261.5" width="22.31" height="14" rx="2" ry="2" fill="#e8e8e8" />
+  <text x="411.75299194335935" y="268.5" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="#5f6570">PK</text>
+  <text x="430.9079919433594" y="268.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">uuid</tspan></text>
+  <text x="539.9979919433594" y="268.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">id</tspan></text>
+  <rect x="400.5979919433594" y="283.5" width="22.31" height="14" rx="2" ry="2" fill="#e8e8e8" />
+  <text x="411.75299194335935" y="290.5" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="#5f6570">FK</text>
+  <text x="430.9079919433594" y="290.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">uuid</tspan></text>
+  <text x="539.9979919433594" y="290.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">tenant_id</tspan></text>
+  <text x="402.5979919433594" y="312.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">string</tspan></text>
+  <text x="539.9979919433594" y="312.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">timezone</tspan></text>
+</g>
+<g class="entity" data-id="DEVICE" data-label="DEVICE">
+  <rect x="763.7839965820313" y="212.5" width="146.8" height="122" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="763.7839965820313" y="212.5" width="146.8" height="34" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="837.1839965820312" y="229.5" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">DEVICE</text>
+  <line x1="763.7839965820313" y1="246.5" x2="910.5839965820312" y2="246.5" stroke="#ccced1" stroke-width="0.75" />
+  <rect x="769.7839965820313" y="250.5" width="22.31" height="14" rx="2" ry="2" fill="#e8e8e8" />
+  <text x="780.9389965820312" y="257.5" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="#5f6570">PK</text>
+  <text x="800.0939965820312" y="257.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">uuid</tspan></text>
+  <text x="902.5839965820312" y="257.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">id</tspan></text>
+  <rect x="769.7839965820313" y="272.5" width="22.31" height="14" rx="2" ry="2" fill="#e8e8e8" />
+  <text x="780.9389965820312" y="279.5" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="#5f6570">FK</text>
+  <text x="800.0939965820312" y="279.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">uuid</tspan></text>
+  <text x="902.5839965820312" y="279.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">site_id</tspan></text>
+  <rect x="769.7839965820313" y="294.5" width="22.31" height="14" rx="2" ry="2" fill="#e8e8e8" />
+  <text x="780.9389965820312" y="301.5" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="#5f6570">UK</text>
+  <text x="800.0939965820312" y="301.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">string</tspan></text>
+  <text x="902.5839965820312" y="301.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">serial</tspan></text>
+  <text x="771.7839965820313" y="323.5" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">string</tspan></text>
+  <text x="902.5839965820312" y="323.5" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">status</tspan></text>
+</g>
+<g class="entity" data-id="CERT" data-label="CERT">
+  <rect x="1143.001953125" y="182" width="153.39999999999998" height="122" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="1143.001953125" y="182" width="153.39999999999998" height="34" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="1219.701953125" y="199" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">CERT</text>
+  <line x1="1143.001953125" y1="216" x2="1296.401953125" y2="216" stroke="#ccced1" stroke-width="0.75" />
+  <rect x="1149.001953125" y="220" width="22.31" height="14" rx="2" ry="2" fill="#e8e8e8" />
+  <text x="1160.156953125" y="227" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="#5f6570">PK</text>
+  <text x="1179.311953125" y="227" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">uuid</tspan></text>
+  <text x="1288.401953125" y="227" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">id</tspan></text>
+  <rect x="1149.001953125" y="242" width="22.31" height="14" rx="2" ry="2" fill="#e8e8e8" />
+  <text x="1160.156953125" y="249" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="#5f6570">FK</text>
+  <text x="1179.311953125" y="249" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">uuid</tspan></text>
+  <text x="1288.401953125" y="249" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">device_id</tspan></text>
+  <text x="1151.001953125" y="271" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">blob</tspan></text>
+  <text x="1288.401953125" y="271" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">pem</tspan></text>
+  <text x="1151.001953125" y="293" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">datetime</tspan></text>
+  <text x="1288.401953125" y="293" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">not_after</tspan></text>
+</g>
+<g class="entity" data-id="TELEMETRY" data-label="TELEMETRY">
+  <rect x="1143.001953125" y="566" width="153.39999999999998" height="100" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="1143.001953125" y="566" width="153.39999999999998" height="34" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="1219.701953125" y="583" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">TELEMETRY</text>
+  <line x1="1143.001953125" y1="600" x2="1296.401953125" y2="600" stroke="#ccced1" stroke-width="0.75" />
+  <rect x="1149.001953125" y="604" width="22.31" height="14" rx="2" ry="2" fill="#e8e8e8" />
+  <text x="1160.156953125" y="611" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="#5f6570">PK</text>
+  <text x="1179.311953125" y="611" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">bigint</tspan></text>
+  <text x="1288.401953125" y="611" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">ts</tspan></text>
+  <rect x="1149.001953125" y="626" width="22.31" height="14" rx="2" ry="2" fill="#e8e8e8" />
+  <text x="1160.156953125" y="633" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="#5f6570">FK</text>
+  <text x="1179.311953125" y="633" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">uuid</tspan></text>
+  <text x="1288.401953125" y="633" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">device_id</tspan></text>
+  <text x="1151.001953125" y="655" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">json</tspan></text>
+  <text x="1288.401953125" y="655" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">payload</tspan></text>
+</g>
+<g class="entity" data-id="COMMAND" data-label="COMMAND">
+  <rect x="1143.001953125" y="374" width="153.39999999999998" height="122" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="1143.001953125" y="374" width="153.39999999999998" height="34" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="1219.701953125" y="391" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">COMMAND</text>
+  <line x1="1143.001953125" y1="408" x2="1296.401953125" y2="408" stroke="#ccced1" stroke-width="0.75" />
+  <rect x="1149.001953125" y="412" width="22.31" height="14" rx="2" ry="2" fill="#e8e8e8" />
+  <text x="1160.156953125" y="419" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="#5f6570">PK</text>
+  <text x="1179.311953125" y="419" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">uuid</tspan></text>
+  <text x="1288.401953125" y="419" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">id</tspan></text>
+  <rect x="1149.001953125" y="434" width="22.31" height="14" rx="2" ry="2" fill="#e8e8e8" />
+  <text x="1160.156953125" y="441" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="#5f6570">FK</text>
+  <text x="1179.311953125" y="441" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">uuid</tspan></text>
+  <text x="1288.401953125" y="441" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">device_id</tspan></text>
+  <text x="1151.001953125" y="463" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">string</tspan></text>
+  <text x="1288.401953125" y="463" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">corr</tspan></text>
+  <text x="1151.001953125" y="485" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">json</tspan></text>
+  <text x="1288.401953125" y="485" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">body</tspan></text>
+</g>
+<g class="entity" data-id="ACK" data-label="ACK">
+  <rect x="1532.384033203125" y="396" width="160" height="78" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="1532.384033203125" y="396" width="160" height="34" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="1612.384033203125" y="413" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">ACK</text>
+  <line x1="1532.384033203125" y1="430" x2="1692.384033203125" y2="430" stroke="#ccced1" stroke-width="0.75" />
+  <rect x="1538.384033203125" y="434" width="22.31" height="14" rx="2" ry="2" fill="#e8e8e8" />
+  <text x="1549.539033203125" y="441" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="#5f6570">PK</text>
+  <text x="1568.694033203125" y="441" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">uuid</tspan></text>
+  <text x="1684.384033203125" y="441" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">command_id</tspan></text>
+  <text x="1540.384033203125" y="463" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">string</tspan></text>
+  <text x="1684.384033203125" y="463" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">result</tspan></text>
+</g>
+<g class="entity" data-id="FIRMWARE" data-label="FIRMWARE">
+  <rect x="558.1619873046875" y="62" width="140" height="78" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="558.1619873046875" y="62" width="140" height="34" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="628.1619873046875" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">FIRMWARE</text>
+  <line x1="558.1619873046875" y1="96" x2="698.1619873046875" y2="96" stroke="#ccced1" stroke-width="0.75" />
+  <rect x="564.1619873046875" y="100" width="22.31" height="14" rx="2" ry="2" fill="#e8e8e8" />
+  <text x="575.3169873046875" y="107" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="#5f6570">PK</text>
+  <text x="594.4719873046874" y="107" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">uuid</tspan></text>
+  <text x="690.1619873046875" y="107" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">id</tspan></text>
+  <text x="566.1619873046875" y="129" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">string</tspan></text>
+  <text x="690.1619873046875" y="129" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">package</tspan></text>
+</g>
+<g class="entity" data-id="RELEASE" data-label="RELEASE">
+  <rect x="919.8880004882813" y="40" width="166.6" height="122" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="919.8880004882813" y="40" width="166.6" height="34" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="1003.1880004882812" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">RELEASE</text>
+  <line x1="919.8880004882813" y1="74" x2="1086.4880004882812" y2="74" stroke="#ccced1" stroke-width="0.75" />
+  <rect x="925.8880004882813" y="78" width="22.31" height="14" rx="2" ry="2" fill="#e8e8e8" />
+  <text x="937.0430004882812" y="85" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="#5f6570">PK</text>
+  <text x="956.1980004882812" y="85" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">uuid</tspan></text>
+  <text x="1078.4880004882812" y="85" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">id</tspan></text>
+  <rect x="925.8880004882813" y="100" width="22.31" height="14" rx="2" ry="2" fill="#e8e8e8" />
+  <text x="937.0430004882812" y="107" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="#5f6570">FK</text>
+  <text x="956.1980004882812" y="107" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">uuid</tspan></text>
+  <text x="1078.4880004882812" y="107" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">firmware_id</tspan></text>
+  <text x="927.8880004882813" y="129" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">string</tspan></text>
+  <text x="1078.4880004882812" y="129" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">semver</tspan></text>
+  <text x="927.8880004882813" y="151" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">string</tspan></text>
+  <text x="1078.4880004882812" y="151" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#5f6570">sha256</tspan></text>
+</g>
+<g class="entity" data-id="USER" data-label="USER">
+  <rect x="40" y="40" width="140" height="56" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="40" y="40" width="140" height="34" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="110" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">USER</text>
+  <line x1="40" y1="74" x2="180" y2="74" stroke="#ccced1" stroke-width="0.75" />
+  <text x="110" y="85" text-anchor="middle" dy="0.35em" font-size="11" fill="#c5c5c7" font-style="italic">(no attributes)</text>
+</g>
+<g class="entity" data-id="AUDIT" data-label="AUDIT">
+  <rect x="398.1619873046875" y="40" width="140" height="56" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="398.1619873046875" y="40" width="140" height="34" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="468.1619873046875" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">AUDIT</text>
+  <line x1="398.1619873046875" y1="74" x2="538.1619873046875" y2="74" stroke="#ccced1" stroke-width="0.75" />
+  <text x="468.1619873046875" y="85" text-anchor="middle" dy="0.35em" font-size="11" fill="#c5c5c7" font-style="italic">(no attributes)</text>
+</g>
+<line x1="184" y1="267.5" x2="184" y2="279.5" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="188" y1="267.5" x2="188" y2="279.5" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="390.5979919433594" y1="280.5" x2="378.5979919433594" y2="273.5" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="390.5979919433594" y1="273.5" x2="378.5979919433594" y2="273.5" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="390.5979919433594" y1="266.5" x2="378.5979919433594" y2="273.5" stroke="#a4a9b1" stroke-width="1.25" />
+<circle cx="374.5979919433594" cy="273.5" r="4" fill="#ffffff" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="551.9979919433594" y1="267.5" x2="551.9979919433594" y2="279.5" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="555.9979919433594" y1="267.5" x2="555.9979919433594" y2="279.5" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="759.7839965820313" y1="280.5" x2="747.7839965820313" y2="273.5" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="759.7839965820313" y1="273.5" x2="747.7839965820313" y2="273.5" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="759.7839965820313" y1="266.5" x2="747.7839965820313" y2="273.5" stroke="#a4a9b1" stroke-width="1.25" />
+<circle cx="743.7839965820313" cy="273.5" r="4" fill="#ffffff" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="914.5839965820312" y1="237" x2="914.5839965820312" y2="249" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="918.5839965820312" y1="237" x2="918.5839965820312" y2="249" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="1139.001953125" y1="250" x2="1127.001953125" y2="243" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="1139.001953125" y1="243" x2="1127.001953125" y2="243" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="1139.001953125" y1="236" x2="1127.001953125" y2="243" stroke="#a4a9b1" stroke-width="1.25" />
+<circle cx="1123.001953125" cy="243" r="4" fill="#ffffff" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="914.5839965820312" y1="298" x2="914.5839965820312" y2="310" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="918.5839965820312" y1="298" x2="918.5839965820312" y2="310" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="1139.001953125" y1="623" x2="1127.001953125" y2="616" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="1139.001953125" y1="616" x2="1127.001953125" y2="616" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="1139.001953125" y1="609" x2="1127.001953125" y2="616" stroke="#a4a9b1" stroke-width="1.25" />
+<circle cx="1123.001953125" cy="616" r="4" fill="#ffffff" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="914.5839965820312" y1="267.5" x2="914.5839965820312" y2="279.5" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="918.5839965820312" y1="267.5" x2="918.5839965820312" y2="279.5" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="1139.001953125" y1="442" x2="1127.001953125" y2="435" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="1139.001953125" y1="435" x2="1127.001953125" y2="435" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="1139.001953125" y1="428" x2="1127.001953125" y2="435" stroke="#a4a9b1" stroke-width="1.25" />
+<circle cx="1123.001953125" cy="435" r="4" fill="#ffffff" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="1300.401953125" y1="429" x2="1300.401953125" y2="441" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="1304.401953125" y1="429" x2="1304.401953125" y2="441" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="1528.384033203125" y1="441" x2="1528.384033203125" y2="429" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="1524.384033203125" y1="441" x2="1524.384033203125" y2="429" stroke="#a4a9b1" stroke-width="1.25" />
+<circle cx="1520.384033203125" cy="435" r="4" fill="#ffffff" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="702.1619873046875" y1="95" x2="702.1619873046875" y2="107" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="706.1619873046875" y1="95" x2="706.1619873046875" y2="107" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="915.8880004882813" y1="108" x2="903.8880004882813" y2="101" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="915.8880004882813" y1="101" x2="903.8880004882813" y2="101" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="915.8880004882813" y1="94" x2="903.8880004882813" y2="101" stroke="#a4a9b1" stroke-width="1.25" />
+<circle cx="899.8880004882813" cy="101" r="4" fill="#ffffff" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="184" y1="62" x2="184" y2="74" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="188" y1="62" x2="188" y2="74" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="394.1619873046875" y1="75" x2="382.1619873046875" y2="68" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="394.1619873046875" y1="68" x2="382.1619873046875" y2="68" stroke="#a4a9b1" stroke-width="1.25" />
+<line x1="394.1619873046875" y1="61" x2="382.1619873046875" y2="68" stroke="#a4a9b1" stroke-width="1.25" />
+<circle cx="378.1619873046875" cy="68" r="4" fill="#ffffff" stroke="#a4a9b1" stroke-width="1.25" />
+<rect x="269.9999959716797" y="263.35" width="34.598" height="20.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="0.5" />
+<text x="287.2989959716797" y="273.5" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">owns</text>
+<rect x="637.9979942626953" y="263.35" width="35.786" height="20.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="0.5" />
+<text x="655.8909942626954" y="273.5" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">hosts</text>
+<rect x="1013.0579748535157" y="232.85" width="27.47" height="20.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="0.5" />
+<text x="1026.7929748535157" y="243" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">has</text>
+<rect x="903.878984375" y="556.0589904785156" width="33.41" height="20.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="0.5" />
+<text x="920.583984375" y="566.2089904785156" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">emits</text>
+<rect x="919.8339748535157" y="424.85" width="52.418000000000006" height="20.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="0.5" />
+<text x="946.0429748535156" y="435" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">receives</text>
+<rect x="1386.4019931640626" y="424.85" width="55.982" height="20.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="0.5" />
+<text x="1414.3929931640625" y="435" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">produces</text>
+<rect x="788.1619938964843" y="90.85" width="41.726000000000006" height="20.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="0.5" />
+<text x="809.0249938964844" y="101" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">tagged</text>
+<rect x="269.99999365234373" y="57.85" width="38.162" height="20.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="0.5" />
+<text x="289.08099365234375" y="68" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">writes</text>
+</svg>

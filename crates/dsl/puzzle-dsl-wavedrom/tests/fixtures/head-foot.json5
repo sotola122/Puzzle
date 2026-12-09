@@ -1,0 +1,9 @@
+// Header and footer text, cycle numbers above and below.
+{
+  signal: [
+    { name: "clk", wave: "p......" },
+    { name: "en", wave: "0.1...0" },
+  ],
+  head: { text: "Timing of a transfer", tick: 0, every: 2 },
+  foot: { text: "End of the transfer", tock: 1 },
+}

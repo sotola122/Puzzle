@@ -1,0 +1,8 @@
+version: 1
+rules:
+  - expected: データ
+    pattern: /デ(ー)?タ(?!ー)/
+  - expected: 無視
+    pattern: ignored
+  - expected: ウェブ
+    pattern: ウエブ

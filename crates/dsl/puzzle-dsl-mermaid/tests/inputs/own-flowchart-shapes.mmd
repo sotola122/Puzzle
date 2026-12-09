@@ -1,0 +1,13 @@
+flowchart LR
+  A([Start]) --> B{Valid?}
+  B -- yes --> C[(Store)]
+  B -.-> D>Flag]
+  C ==> E[[Done]]
+  subgraph Inner
+    direction TB
+    X(Round) --> Y{{Hex}}
+  end
+  D --> X
+  classDef warn fill:#fde68a,stroke:#b45309
+  class D warn
+  linkStyle 0 stroke:#2b5797

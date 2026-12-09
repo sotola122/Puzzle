@@ -1,0 +1,8 @@
+title: Sensor I2C address
+width: 4
+switch: A3-A0
+columns: Address | Pattern | Remark
+0b1110 Calibration mode | Do not use in the field
+0b111x Reserved
+0bxxx0 Bus A
+0bxxx1 Bus B

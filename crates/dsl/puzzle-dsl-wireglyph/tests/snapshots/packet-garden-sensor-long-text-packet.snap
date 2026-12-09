@@ -1,0 +1,70 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+alt: Garden soil probe reading with unusually descriptive field names
+pages: 1
+[PKT_W202] warning line 8: Field label "Probe Address Within The Greenhouse Row" exceeds recommended 30 character limit (39 chars)
+[PKT_W202] warning line 9: Field label "Volumetric Water Content Percentage Times One Hundred" exceeds recommended 30 character limit (53 chars)
+[PKT_W202] warning line 10: Field label "Soil Electrical Conductivity In Microsiemens Per Centimetre" exceeds recommended 30 character limit (59 chars)
+[PKT_W202] warning line 12: Field label "Free-form maintenance note written by the gardener when the probe was last replaced" exceeds recommended 30 character limit (83 chars)
+--- page 1 (604.724409448819 x 172.19300787401576 px)
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 341.6954" role="img" aria-label="Garden soil probe reading with unusually descriptive field names page 1" class="packet-diagram-svg" width="160mm" height="45.5594mm">
+<style><![CDATA[.packet-diagram-svg text{font-family:'Intel One Mono','Noto Sans Mono CJK JP',monospace;}]]></style>
+<defs>
+<marker id="pkt-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#a4a9b1"/>
+</marker>
+</defs>
+<rect x="20" y="12" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="12" x2="20" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="97.33333333333333" y1="12" x2="97.33333333333333" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="174.66666666666666" y1="12" x2="174.66666666666666" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="252" y1="12" x2="252" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="329.3333333333333" y1="12" x2="329.3333333333333" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="406.66666666666663" y1="12" x2="406.66666666666663" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="484" y1="12" x2="484" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="561.3333333333333" y1="12" x2="561.3333333333333" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="638.6666666666666" y1="12" x2="638.6666666666666" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="716" y1="12" x2="716" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="793.3333333333333" y1="12" x2="793.3333333333333" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="870.6666666666666" y1="12" x2="870.6666666666666" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="948" y1="12" x2="948" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1025.3333333333333" y1="12" x2="1025.3333333333333" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1102.6666666666665" y1="12" x2="1102.6666666666665" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="12" x2="1180" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<text x="58.666666666666664" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B1</text>
+<text x="136" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B2</text>
+<text x="213.33333333333331" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B3</text>
+<text x="290.66666666666663" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B4</text>
+<text x="368" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B5</text>
+<text x="445.3333333333333" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B6</text>
+<text x="522.6666666666666" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B7</text>
+<text x="600" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B8</text>
+<text x="677.3333333333333" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B9</text>
+<text x="754.6666666666666" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B10</text>
+<text x="832" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B11</text>
+<text x="909.3333333333333" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B12</text>
+<text x="986.6666666666666" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B13</text>
+<text x="1064" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B14</text>
+<text x="1141.3333333333333" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B15</text>
+<rect x="20" y="36" width="232" height="273.695375" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="136" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"><tspan x="136">Probe Address </tspan><tspan x="136" dy="29.63333333333333">Within The </tspan><tspan x="136" dy="29.63333333333333">Greenhouse Row</tspan></text>
+<text x="136" y="164.8917" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">3B</text>
+<rect x="252" y="36" width="154.66666666666666" height="273.695375" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="329.3333333333333" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"><tspan x="329.3333333333333">Volumetric </tspan><tspan x="329.3333333333333" dy="29.63333333333333">Water </tspan><tspan x="329.3333333333333" dy="29.63333333333333">Content </tspan><tspan x="329.3333333333333" dy="29.63333333333333">Percentage </tspan><tspan x="329.3333333333333" dy="29.63333333333333">Times One </tspan><tspan x="329.3333333333333" dy="29.63333333333333">Hundred</tspan></text>
+<text x="329.3333333333333" y="253.7917" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">2B</text>
+<text x="329.3333333333333" y="292.322975" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x0FA0</text>
+<rect x="406.66666666666663" y="36" width="309.3333333333333" height="273.695375" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="561.3333333333333" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"><tspan x="561.3333333333333">Soil Electrical </tspan><tspan x="561.3333333333333" dy="29.63333333333333">Conductivity In </tspan><tspan x="561.3333333333333" dy="29.63333333333333">Microsiemens Per </tspan><tspan x="561.3333333333333" dy="29.63333333333333">Centimetre</tspan></text>
+<text x="561.3333333333333" y="194.5250333333333" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="716" y="36" width="77.33333333333333" height="273.695375" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="754.6666666666666" y="69.5646" font-size="22.5646" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Temp</text>
+<text x="754.6666666666666" y="107.37244999999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">1B</text>
+<rect x="793.3333333333333" y="36" width="232" height="273.695375" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="909.3333333333333" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"><tspan x="909.3333333333333">Free-form </tspan><tspan x="909.3333333333333" dy="29.63333333333333">maintenance note </tspan><tspan x="909.3333333333333" dy="29.63333333333333">written by the </tspan><tspan x="909.3333333333333" dy="29.63333333333333">gardener when the </tspan><tspan x="909.3333333333333" dy="29.63333333333333">probe was last </tspan><tspan x="909.3333333333333" dy="29.63333333333333">replaced</tspan></text>
+<text x="909.3333333333333" y="253.7917" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">3B</text>
+<rect x="1025.3333333333333" y="36" width="154.66666666666666" height="273.695375" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1102.6666666666665" y="72.1354" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">CRC</text>
+<text x="1102.6666666666665" y="110.58595" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">2B</text>
+</svg>

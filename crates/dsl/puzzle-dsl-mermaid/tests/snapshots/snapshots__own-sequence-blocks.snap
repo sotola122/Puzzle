@@ -1,0 +1,65 @@
+---
+source: crates/dsl/puzzle-dsl-mermaid/tests/snapshots.rs
+expression: svg
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 409.404 405" width="409.404" height="405">
+<style>
+  text { font-family: 'Inter','Noto Sans CJK JP',sans-serif; }
+</style>
+<defs>
+  <marker id="seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#2b5797" />
+  </marker>
+  <marker id="seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="#2b5797" stroke-width="1" />
+  </marker>
+</defs>
+<g class="block" data-type="alt" data-label="valid">
+  <rect x="30" y="133" width="240" height="124" rx="0" ry="0" fill="none" stroke="#ccced1" stroke-width="1" />
+  <rect x="30" y="133" width="63.19" height="18" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="36" y="142" font-size="11" font-weight="600" fill="#5f6570" dy="3.8499999999999996">alt [valid]</text>
+  <line x1="30" y1="209" x2="270" y2="209" stroke="#a4a9b1" stroke-width="0.75" stroke-dasharray="6 4" />
+  <text x="38" y="223" font-size="11" text-anchor="start" font-weight="400" fill="#5f6570" dy="3.8499999999999996">[expired]</text>
+</g>
+<g class="block" data-type="loop" data-label="every minute">
+  <rect x="170" y="265" width="100" height="60" rx="0" ry="0" fill="none" stroke="#ccced1" stroke-width="1" />
+  <rect x="170" y="265" width="115.33000000000001" height="18" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="176" y="274" font-size="11" font-weight="600" fill="#5f6570" dy="3.8499999999999996">loop [every minute]</text>
+</g>
+<line class="lifeline" data-actor="U" x1="80" y1="70" x2="80" y2="375" stroke="#a4a9b1" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="S" x1="220" y1="70" x2="220" y2="375" stroke="#a4a9b1" stroke-width="0.75" stroke-dasharray="6 4" />
+<rect class="activation" data-actor="S" x="215" y="90" width="10" height="83" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+<g class="message" data-from="U" data-to="S" data-label="Request" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="80" y1="90" x2="220" y2="90" stroke="#a4a9b1" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="150" y="80" font-size="11" text-anchor="middle" font-weight="400" fill="#5f6570" dy="3.8499999999999996">Request</text>
+</g>
+<g class="message" data-from="S" data-to="U" data-label="200 OK" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="220" y1="173" x2="80" y2="173" stroke="#a4a9b1" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <text x="150" y="163" font-size="11" text-anchor="middle" font-weight="400" fill="#5f6570" dy="3.8499999999999996">200 OK</text>
+</g>
+<g class="message" data-from="S" data-to="U" data-label="401" data-line-style="dashed" data-arrow-head="open" data-self="false">
+  <line x1="220" y1="237" x2="80" y2="237" stroke="#a4a9b1" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow-open)" />
+  <text x="150" y="227" font-size="11" text-anchor="middle" font-weight="400" fill="#5f6570" dy="3.8499999999999996">401</text>
+</g>
+<g class="message" data-from="S" data-to="S" data-label="refresh" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="220,305 250,305 250,325 220,325" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="258" y="315" font-size="11" text-anchor="start" font-weight="400" fill="#5f6570" dy="3.8499999999999996">refresh</text>
+</g>
+<g class="note" data-position="right" data-actors="S">
+  <polygon points="270,98 373.404,98 379.404,104 379.404,121 270,121" fill="#ffffff" stroke="#ccced1" stroke-width="0.75" />
+  <polygon points="373.404,98 379.404,104 373.404,104" fill="#e3e3e4" stroke="#ccced1" stroke-width="0.75" />
+  <text x="324.702" y="109.5" font-size="11" text-anchor="middle" font-weight="400" fill="#5f6570"><tspan x="324.702" dy="-3.3000000000000007">checks</tspan><tspan x="324.702" dy="14.3">the token</tspan></text>
+</g>
+<g class="actor" data-id="U" data-label="User" data-type="actor">
+  <g transform="translate(62,32) scale(1.5)">
+    <path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" fill="none" stroke="#a4a9b1" stroke-width="0.6666666666666666" />
+    <path d="M15 10C15 11.6569 13.6569 13 12 13C10.3431 13 9 11.6569 9 10C9 8.34315 10.3431 7 12 7C13.6569 7 15 8.34315 15 10Z" fill="none" stroke="#a4a9b1" stroke-width="0.6666666666666666" />
+    <path d="M5.62842 18.3563C7.08963 17.0398 9.39997 16 12 16C14.6 16 16.9104 17.0398 18.3716 18.3563" fill="none" stroke="#a4a9b1" stroke-width="0.6666666666666666" />
+  </g>
+  <text x="80" y="84" font-size="13" text-anchor="middle" font-weight="500" fill="#16181d" dy="4.55">User</text>
+</g>
+<g class="actor" data-id="S" data-label="Server" data-type="participant">
+  <rect x="180" y="30" width="80" height="40" rx="4" ry="4" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <text x="220" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="#16181d" dy="4.55">Server</text>
+</g>
+</svg>

@@ -1,0 +1,8 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+failed
+[PKT_E302] error line 1: cols must be a positive integer (> 0)
+[PKT_E308] error line 5: Byte range "B1-2" is outside 1..0
+[PKT_E308] error line 6: Byte range "B3-4" is outside 1..0

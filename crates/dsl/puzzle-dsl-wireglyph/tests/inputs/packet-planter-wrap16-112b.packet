@@ -1,0 +1,24 @@
+title: Planter controller configuration block
+meta: 112 bytes wrapped at 16 columns, seven line groups
+cols: 112
+wrap: 16
+ruler: field
+diagramRenderer: svg-parity
+
+B1-2: Magic = 0x5C3A @fixed role=magic
+B3: Format = 3 @data role=fmt
+B4: Zone Count = 6 @data role=zones
+B5-8: Created = 0x6711A0E4 @note role=time
+B9-12: Owner Token @data role=token
+B13-16: Firmware @note role=fw
+B17-48: Zone Names @data role=names
+B49-56: Moisture Targets @accent role=target
+B57-64: Valve Pins @data role=pins
+B65-80: Weekly Schedule @note role=sched
+B81-88: Rain Delay Table @data role=rain
+B89-92: Sunrise Offset @data role=sun
+B93-96: Sunset Offset @data role=sun
+B97-100: Pump Limits @warn role=pump
+B101-104: Calibration @note role=cal
+B105-108: Spare @muted role=rsvd
+B109-112: CRC32 @fixed role=crc

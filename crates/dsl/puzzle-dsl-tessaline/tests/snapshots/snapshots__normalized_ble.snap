@@ -1,0 +1,252 @@
+---
+source: crates/dsl/puzzle-dsl-tessaline/tests/snapshots.rs
+expression: "serde_json::to_string_pretty(&normalized).unwrap()"
+---
+{
+  "info": {
+    "id": "garden-probe",
+    "title": "Garden Probe GATT",
+    "version": "0.3.0"
+  },
+  "operations": [
+    {
+      "id": "probe.environment",
+      "title": "Environment service",
+      "summary": "Soil readings of the probe.",
+      "interfaceType": "device",
+      "transport": "ble-gatt",
+      "pattern": "attributeAccess",
+      "tags": [],
+      "address": {
+        "kind": "gattService",
+        "value": "181A",
+        "method": "GATT",
+        "label": "GATT Service UUID"
+      },
+      "metaRows": [
+        {
+          "key": "Operation ID",
+          "value": "probe.environment",
+          "code": true
+        },
+        {
+          "key": "Interface Type",
+          "value": "device",
+          "code": true
+        },
+        {
+          "key": "Transport",
+          "value": "ble-gatt",
+          "code": true
+        },
+        {
+          "key": "Pattern",
+          "value": "attributeAccess",
+          "code": true
+        }
+      ],
+      "bindingRows": [
+        {
+          "key": "ble-gatt.role",
+          "value": "gattServer",
+          "code": true
+        },
+        {
+          "key": "ble-gatt.service.name",
+          "value": "Environmental Sensing",
+          "code": false
+        },
+        {
+          "key": "ble-gatt.service.uuid",
+          "value": "181A",
+          "code": true
+        },
+        {
+          "key": "ble-gatt.service.type",
+          "value": "primary",
+          "code": true
+        }
+      ],
+      "deliveryRows": [],
+      "retryRows": [],
+      "genericTables": [
+        {
+          "title": "GATT Service",
+          "columns": [
+            {
+              "key": "name",
+              "label": "Service"
+            },
+            {
+              "key": "uuid",
+              "label": "UUID",
+              "code": true
+            },
+            {
+              "key": "type",
+              "label": "Type",
+              "code": true
+            },
+            {
+              "key": "description",
+              "label": "Description"
+            }
+          ],
+          "rows": [
+            {
+              "name": "Environmental Sensing",
+              "uuid": "181A",
+              "type": "primary",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "title": "GATT Characteristics",
+          "columns": [
+            {
+              "key": "name",
+              "label": "Characteristic"
+            },
+            {
+              "key": "uuid",
+              "label": "UUID",
+              "code": true
+            },
+            {
+              "key": "properties",
+              "label": "Properties",
+              "code": true
+            },
+            {
+              "key": "permissions",
+              "label": "Permissions",
+              "code": true
+            },
+            {
+              "key": "value",
+              "label": "Value Schema",
+              "code": true
+            },
+            {
+              "key": "descriptors",
+              "label": "Descriptors",
+              "code": true
+            },
+            {
+              "key": "description",
+              "label": "Description"
+            }
+          ],
+          "rows": [
+            {
+              "name": "Soil moisture",
+              "uuid": "2A6F",
+              "properties": "read, notify",
+              "permissions": "read:encrypted+authenticated",
+              "value": "integer / format=uint8",
+              "descriptors": "Client Characteristic Configuration",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "title": "GATT Descriptors",
+          "columns": [
+            {
+              "key": "characteristic",
+              "label": "Characteristic"
+            },
+            {
+              "key": "name",
+              "label": "Descriptor"
+            },
+            {
+              "key": "uuid",
+              "label": "UUID",
+              "code": true
+            },
+            {
+              "key": "permissions",
+              "label": "Permissions",
+              "code": true
+            },
+            {
+              "key": "value",
+              "label": "Value Schema",
+              "code": true
+            },
+            {
+              "key": "description",
+              "label": "Description"
+            }
+          ],
+          "rows": [
+            {
+              "characteristic": "Soil moisture",
+              "name": "Client Characteristic Configuration",
+              "uuid": "0x2902",
+              "permissions": "write:open",
+              "value": "integer",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "title": "GATT Procedures",
+          "columns": [
+            {
+              "key": "name",
+              "label": "Procedure",
+              "code": true
+            },
+            {
+              "key": "characteristic",
+              "label": "Characteristic"
+            },
+            {
+              "key": "description",
+              "label": "Description"
+            }
+          ],
+          "rows": [
+            {
+              "name": "calibrate",
+              "characteristic": "moisture",
+              "description": "Write 1 to start calibration."
+            }
+          ]
+        }
+      ],
+      "parameterTables": [],
+      "messageTables": [
+        {
+          "title": "Characteristic Value",
+          "rows": [
+            {
+              "path": "$",
+              "type": "integer",
+              "required": false,
+              "unit": "percent",
+              "depth": 0
+            }
+          ]
+        },
+        {
+          "title": "Descriptor Value",
+          "rows": [
+            {
+              "path": "$",
+              "type": "integer",
+              "required": false,
+              "depth": 0
+            }
+          ]
+        }
+      ],
+      "responseRows": [],
+      "errorRows": [],
+      "examples": []
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+---
+source: crates/dsl/puzzle-dsl-tessaline/tests/snapshots.rs
+expression: report(&rendered.warnings)
+---
+IF_W_VALIDATE Warning notify/indicate characteristics should define a CCCD descriptor (0x2902). [operations[0].bindings.ble-gatt.characteristics[0].descriptors]

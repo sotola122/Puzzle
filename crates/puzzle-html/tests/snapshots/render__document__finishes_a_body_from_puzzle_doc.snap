@@ -1,0 +1,63 @@
+---
+source: crates/puzzle-html/tests/render.rs
+expression: page
+---
+</style>
+</head>
+<body>
+<header class="doc-header">
+<h1 class="doc-title">通信仕様書</h1>
+<table class="doc-meta">
+<tbody>
+<tr><th scope="row">文書番号</th><td>DOC-001</td></tr>
+<tr><th scope="row">版数</th><td>1.0</td></tr>
+<tr><th scope="row">作成日</th><td>2026-12-06</td></tr>
+<tr><th scope="row">作成者</th><td>Sample Author</td></tr>
+</tbody>
+</table>
+</header>
+<main class="doc-body">
+<nav id="toc" role="doc-toc">
+<p class="toc-title">目次</p>
+<ul><li><a href="#概要">1 概要</a></li><li><a href="#詳細">2 詳細</a><ul><li><a href="#手順">2.1 手順</a></li></ul></li></ul>
+</nav>
+<h2 id="概要"><span class="sec-num">1</span> 概要</h2>
+<p>本文の一行目。<br />
+<strong>強調</strong>と<code>code</code>。</p>
+<figure>
+<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjIiLz4=" alt="構造の図" />
+<figcaption><span class="fig-num">図 1-1</span> 構造の図</figcaption>
+</figure>
+<div class="markdown-alert markdown-alert-note">
+<p class="markdown-alert-title"><svg class="markdown-alert-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="16" height="16" viewBox="0 0 16 16"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>Note: 注意</p>
+<p>本文</p>
+</div>
+<pre><code class="language-rust"><span style="color:#d73a49;">fn </span><span style="color:#6f42c1;">main</span><span style="color:#16181d;">() { println!(</span><span style="color:#032f62;">&quot;{}&quot;</span><span style="color:#16181d;">, </span><span style="color:#005cc5;">1 </span><span style="color:#d73a49;">&lt; </span><span style="color:#005cc5;">2</span><span style="color:#16181d;">); }</span></code></pre>
+<div class="table-wrapper table-allow-break">
+<table class="table-allow-break">
+<thead>
+<tr>
+<th>A</th>
+<th>B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="詳細"><span class="sec-num">2</span> 詳細</h2>
+<h3 id="手順"><span class="sec-num">2.1</span> 手順</h3>
+<p>文章<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>。</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>脚注。<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+</main>
+</body>
+</html>

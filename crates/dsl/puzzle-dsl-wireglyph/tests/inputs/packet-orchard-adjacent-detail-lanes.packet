@@ -1,0 +1,56 @@
+title: Orchard gate controller status
+meta: Neighbouring detail panels share a lane, an overlapping one drops to the next
+cols: 20
+wrap: none
+ruler: byte
+diagramRenderer: svg-parity
+
+B1: Gate A = 0x6B @accent role=gatea
+  bitsView: detail
+  detailPlacement: below
+  detailRange: B1-5
+  bitsColumns: 2
+  connector: dotted
+  bitOrder: lsb0
+  bits:
+    b0: Closed = 1 @data role=flag
+    b1: Locked = 1 @data role=flag
+    b3-b2: Motor = 2 @note role=motor
+    b7-b4: Faults = 6 @warn role=fault
+B2-5: Gate A Timing @data role=timea
+B6: Gate B = 0x14 @accent role=gateb
+  bitsView: detail
+  detailPlacement: below
+  detailRange: B6-10
+  bitsColumns: 2
+  connector: dotted
+  bitOrder: lsb0
+  bits:
+    b0: Closed = 0 @muted role=flag
+    b1: Locked = 0 @muted role=flag
+    b3-b2: Motor = 1 @note role=motor
+    b7-b4: Faults = 1 @warn role=fault
+B7-10: Gate B Timing @data role=timeb
+B11: Latch = 0xE0 @accent role=latch
+  bitsView: stack
+  detailPlacement: below
+  detailRange: B11-15
+  connector: dashed
+  bitOrder: msb0
+  bits:
+    bit[7-5]: Retries = 7 @warn role=retry
+    bit[4-1]: Delay = 0 @data role=delay
+    bit[0]: Armed = 0 @muted role=armed
+B12-15: Latch Timing @data role=timel
+B16: Siren = 0x03 @accent role=siren
+  bitsView: grid
+  detailPlacement: below
+  detailRange: B14-18
+  bitsColumns: 4
+  connector: dotted
+  bits:
+    b0: Short = 1 @data role=flag
+    b1: Long = 1 @data role=flag
+    b2: Strobe = 0 @muted role=flag
+    b3: Mute = 0 @muted role=flag
+B17-20: Siren Timing @data role=timer

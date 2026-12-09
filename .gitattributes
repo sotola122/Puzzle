@@ -1,0 +1,17 @@
+# Checkouts keep LF on every OS: golden files, snapshots and fixtures are
+# compared byte for byte.
+* text=auto eol=lf
+
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.dic binary

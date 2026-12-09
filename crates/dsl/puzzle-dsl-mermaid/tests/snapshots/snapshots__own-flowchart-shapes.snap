@@ -1,0 +1,72 @@
+---
+source: crates/dsl/puzzle-dsl-mermaid/tests/snapshots.rs
+expression: svg
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 716.468017578125 354.0000030517578" width="716.468017578125" height="354.0000030517578">
+<style>
+  text { font-family: 'Inter','Noto Sans CJK JP',sans-serif; }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#2b5797" stroke="#2b5797" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#2b5797" stroke="#2b5797" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-232b5797" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#2b5797" stroke="#2b5797" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start-232b5797" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#2b5797" stroke="#2b5797" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="Inner" data-label="Inner">
+  <rect x="437.7340087890625" y="132.2" width="117.662" height="181.8000030517578" rx="0" ry="0" fill="#ffffff" stroke="#ccced1" stroke-width="1" />
+  <rect x="437.7340087890625" y="132.2" width="117.662" height="28" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="449.7340087890625" y="146.2" font-size="12" font-weight="600" fill="#5f6570" dy="4.199999999999999">Inner</text>
+</g>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="110.108,93.82500000000002 158.10800170898438,93.825" fill="none" stroke="#2b5797" stroke-width="1" marker-end="url(#arrowhead-232b5797)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="yes" points="243.9413350423177,76.65833333333333 273.1080017089844,76.65833333333333 273.1080017089844,65.45 457.8060087890625,65.45" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="B" data-to="D" data-style="dotted" data-arrow-start="false" data-arrow-end="true" points="243.94133504231772,110.99166666666666 273.1080017089844,110.99166666666666 273.1080017089844,122.2 309.1080017089844,122.2" fill="none" stroke="#a4a9b1" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C" data-to="E" data-style="thick" data-arrow-start="false" data-arrow-end="true" points="532.3600087890625,65.45 603.39599609375,65.45" fill="none" stroke="#a4a9b1" stroke-width="2" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="D" data-to="X" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="389.73400170898435,122.2 496.5650087890625,122.2 498.0470087890625,132.2 498.0470087890625,176.2" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="X" data-to="Y" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="498.0470087890625,213.1 498.0470087890625,261.1000015258789" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="B" data-to="C" data-label="yes">
+  <rect x="331.68600170898435" y="49.45000000000001" width="35.47" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="349.42100170898436" y="64.60000000000001" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">yes</text>
+</g>
+<g class="node" data-id="A" data-label="Start" data-shape="stadium">
+  <rect x="40" y="75.375" width="70.108" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="75.054" y="93.825" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">Start</text>
+</g>
+<g class="node" data-id="B" data-label="Valid?" data-shape="diamond">
+  <polygon points="209.60800170898438,42.325 261.1080017089844,93.825 209.60800170898438,145.325 158.10800170898438,93.825" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="209.60800170898438" y="93.825" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">Valid?</text>
+</g>
+<g class="node" data-id="C" data-label="Store" data-shape="cylinder">
+  <rect x="457.8060087890625" y="47" width="74.554" height="36.900000000000006" fill="#f4f6f9" stroke="none" />
+  <line x1="457.8060087890625" y1="47" x2="457.8060087890625" y2="83.9" stroke="#ccced1" stroke-width="0.75" />
+  <line x1="532.3600087890625" y1="47" x2="532.3600087890625" y2="83.9" stroke="#ccced1" stroke-width="0.75" />
+  <ellipse cx="495.0830087890625" cy="83.9" rx="37.277" ry="7" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <ellipse cx="495.0830087890625" cy="47" rx="37.277" ry="7" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="495.0830087890625" y="65.45" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">Store</text>
+</g>
+<g class="node" data-id="D" data-label="Flag" data-shape="asymmetric">
+  <polygon points="321.1080017089844,103.75 389.73400170898435,103.75 389.73400170898435,140.65 321.1080017089844,140.65 309.1080017089844,122.2" fill="#fde68a" stroke="#b45309" stroke-width="0.75" />
+  <text x="349.42100170898436" y="122.2" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">Flag</text>
+</g>
+<g class="node" data-id="E" data-label="Done" data-shape="subroutine">
+  <rect x="603.39599609375" y="47" width="73.072" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <line x1="611.39599609375" y1="47" x2="611.39599609375" y2="83.9" stroke="#ccced1" stroke-width="0.75" />
+  <line x1="668.46799609375" y1="47" x2="668.46799609375" y2="83.9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="639.9319960937501" y="65.45" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">Done</text>
+</g>
+<g class="node" data-id="X" data-label="Round" data-shape="rounded">
+  <rect x="457.8060087890625" y="176.2" width="80.482" height="36.900000000000006" rx="6" ry="6" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="498.0470087890625" y="194.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">Round</text>
+</g>
+<g class="node" data-id="Y" data-label="Hex" data-shape="hexagon">
+  <polygon points="462.9590087890625,261.1000015258789 530.1710087890625,261.1000015258789 539.3960087890625,279.5500015258789 530.1710087890625,298.00000152587893 462.9590087890625,298.00000152587893 453.7340087890625,279.5500015258789" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="496.5650087890625" y="279.5500015258789" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">Hex</text>
+</g>
+</svg>

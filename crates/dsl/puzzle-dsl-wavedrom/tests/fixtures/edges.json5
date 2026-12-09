@@ -1,0 +1,18 @@
+// Nodes on waves and the edge shapes between them, with and without labels.
+{
+  signal: [
+    { name: "A", wave: "01......", node: ".a......" },
+    { name: "B", wave: "0.1.....", node: "..b....." },
+    { name: "C", wave: "0...1...", node: "....c..." },
+    { name: "D", wave: "0.....1.", node: "......d." },
+    { name: "E", wave: "0.......", node: ".......e" },
+  ],
+  edge: [
+    "a->b rise",
+    "b-~>c slow",
+    "c~>d",
+    "d-|>e wait",
+    "a<->c span",
+    "a+e",
+  ],
+}

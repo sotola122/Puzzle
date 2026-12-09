@@ -1,0 +1,177 @@
+use std::path::Path;
+
+use puzzle_diag::{Diagnostic, Diagnostics, codes};
+
+use crate::theme::Theme;
+use crate::tokens::{FontFamilies, Rgb};
+
+/// One row of the revision history.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct Revision {
+    pub version: String,
+    pub date: String,
+    pub note: String,
+}
+
+/// The variables the Typst template receives, after the document, overlay, profile and theme
+/// values have been layered (the layering is done by the caller). An empty string in an
+/// `Option<String>` field means the same as `None`: leave it out.
+#[derive(Clone, PartialEq, Debug)]
+pub struct TemplateInputs {
+    pub title: String,
+    pub doc_id: Option<String>,
+    pub version: Option<String>,
+    pub date: Option<String>,
+    pub author: Option<String>,
+    pub company: Option<String>,
+    pub department: Option<String>,
+    pub copyright_year: Option<i32>,
+    /// Path of the logo relative to the workspace root, `/`-separated.
+    pub logo: Option<String>,
+    pub confidential: Option<String>,
+    pub confidential_color: Rgb,
+    pub watermark: Option<String>,
+    pub cover_theme: String,
+    pub cover_ratio: (f64, f64),
+    pub cover_seed: i64,
+    pub stamps: Vec<String>,
+    pub accent: Rgb,
+    pub accent2: Rgb,
+    pub revisions: Vec<Revision>,
+    /// 0..=5; 0 leaves the table of contents out.
+    pub toc_depth: u8,
+    /// 0..=5; 0 leaves heading numbers out.
+    pub number_depth: u8,
+    pub fonts: FontFamilies,
+}
+
+const MAX_DEPTH: u8 = 5;
+
+impl TemplateInputs {
+    /// The theme's tokens as defaults. Document values (everything but `title`) are empty.
+    pub fn from_theme(theme: &Theme, title: impl Into<String>) -> TemplateInputs {
+        let tokens = theme.tokens();
+        TemplateInputs {
+            title: title.into(),
+            doc_id: None,
+            version: None,
+            date: None,
+            author: None,
+            company: None,
+            department: None,
+            copyright_year: None,
+            logo: None,
+            confidential: None,
+            confidential_color: tokens.colors.confidential,
+            watermark: None,
+            cover_theme: tokens.default_cover.clone(),
+            cover_ratio: (7.0, 3.0),
+            cover_seed: 0,
+            stamps: Vec::new(),
+            accent: tokens.colors.accent,
+            accent2: tokens.colors.accent2,
+            revisions: Vec::new(),
+            toc_depth: 3,
+            number_depth: 4,
+            fonts: tokens.fonts.clone(),
+        }
+    }
+
+    /// `cover_theme` exists in the theme, `cover_ratio` is finite, non-negative and sums to a
+    /// positive number, and both depths are at most 5.
+    pub fn check(&self, theme: &Theme) -> Result<(), Diagnostics> {
+        let mut found = Diagnostics::new();
+        if !theme.cover_themes().contains(&self.cover_theme) {
+            found.push(Diagnostic::new(
+                codes::E_COVER_UNKNOWN,
+                format!(
+                    "unknown cover theme {:?}; available: {}",
+                    self.cover_theme,
+                    theme.cover_themes().join(", ")
+                ),
+            ));
+        }
+        let (a, b) = self.cover_ratio;
+        if !(a.is_finite() && b.is_finite() && a >= 0.0 && b >= 0.0 && a + b > 0.0) {
+            found.push(Diagnostic::new(
+                codes::E_CONFIG_SCHEMA,
+                format!("cover ratio ({a}, {b}) must be two finite numbers, at least 0, with a positive sum"),
+            ));
+        }
+        for (name, depth) in [
+            ("toc depth", self.toc_depth),
+            ("number depth", self.number_depth),
+        ] {
+            if depth > MAX_DEPTH {
+                found.push(Diagnostic::new(
+                    codes::E_CONFIG_SCHEMA,
+                    format!("{name} {depth} must be at most {MAX_DEPTH}"),
+                ));
+            }
+        }
+        if found.is_empty() { Ok(()) } else { Err(found) }
+    }
+}
+
+/// Where Typst and HTML output may read files from. The body refers to them as absolute paths:
+/// `/target/...`, `/gen/...`, `/workspace/...`.
+#[derive(Clone, Copy, Debug)]
+pub struct Roots<'a> {
+    pub target: &'a Path,
+    pub generated: &'a Path,
+    pub workspace: &'a Path,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::resolve;
+
+    fn theme() -> Theme {
+        resolve("@puzzle/blueprint", Path::new(".")).unwrap()
+    }
+
+    #[test]
+    fn from_theme_takes_the_tokens() {
+        let theme = theme();
+        let inputs = TemplateInputs::from_theme(&theme, "Doc");
+        assert_eq!(inputs.title, "Doc");
+        assert_eq!(inputs.cover_theme, "mosaic");
+        assert_eq!(inputs.confidential_color, Rgb(0xc8, 0x10, 0x2e));
+        assert_eq!(inputs.fonts, theme.tokens().fonts);
+        assert!(inputs.check(&theme).is_ok());
+    }
+
+    #[test]
+    fn unknown_cover_theme_lists_the_names() {
+        let theme = theme();
+        let mut inputs = TemplateInputs::from_theme(&theme, "Doc");
+        inputs.cover_theme = "nope".into();
+        let err = inputs.check(&theme).unwrap_err();
+        let d = err.iter().next().unwrap();
+        assert_eq!(d.code, codes::E_COVER_UNKNOWN);
+        assert!(d.message.contains("nope") && d.message.contains("bauhaus"));
+    }
+
+    #[test]
+    fn ratio_and_depth_ranges() {
+        let theme = theme();
+        let base = TemplateInputs::from_theme(&theme, "Doc");
+        for ratio in [
+            (0.0, 0.0),
+            (-1.0, 2.0),
+            (f64::NAN, 1.0),
+            (1.0, f64::INFINITY),
+        ] {
+            let mut i = base.clone();
+            i.cover_ratio = ratio;
+            assert!(i.check(&theme).is_err(), "{ratio:?}");
+        }
+        let mut i = base.clone();
+        i.cover_ratio = (0.0, 1.0);
+        assert!(i.check(&theme).is_ok());
+        i.toc_depth = 6;
+        i.number_depth = 6;
+        assert_eq!(i.check(&theme).unwrap_err().len(), 2);
+    }
+}

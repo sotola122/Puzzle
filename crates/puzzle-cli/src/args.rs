@@ -1,0 +1,327 @@
+//! Command-line arguments.
+
+use std::path::PathBuf;
+
+use clap::{Args, Parser, Subcommand, ValueEnum};
+
+#[derive(Debug, Parser)]
+#[command(
+    name = "puzzle",
+    version,
+    about = "Builds Markdown workspaces into technical documents",
+    arg_required_else_help = true
+)]
+pub struct Cli {
+    /// Run as if started in this directory
+    #[arg(long, global = true, value_name = "DIR")]
+    pub cwd: Option<PathBuf>,
+
+    /// When to colour diagnostics
+    #[arg(long, global = true, value_enum, default_value_t = ColorArg::Auto, value_name = "WHEN")]
+    pub color: ColorArg,
+
+    /// Print progress for each target (repeat for more)
+    #[arg(short, long, global = true, action = clap::ArgAction::Count)]
+    pub verbose: u8,
+
+    /// Print errors only
+    #[arg(short, long, global = true)]
+    pub quiet: bool,
+
+    #[command(subcommand)]
+    pub command: Command,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum Command {
+    /// Create a workspace, or add a document to one
+    Init(InitArgs),
+    /// Convert a version 1 workspace to the current layout
+    Migrate(MigrateArgs),
+    /// Build documents
+    Build(BuildArgs),
+    /// Convert draw.io and `WaveDrom` sources to SVG, and nothing else
+    Assets(TargetsArgs),
+    /// Remove generated files
+    Clean(TargetsArgs),
+    /// Rebuild on change and serve a preview
+    Watch(WatchArgs),
+    /// Build the PDF and check it
+    Verify(TargetsArgs),
+    /// Format the Markdown sources
+    Format(FormatCmdArgs),
+    /// Remove paragraph numbers from the sources
+    Unnumber(UnnumberArgs),
+    /// Check the prose of the sources
+    Lint(LintArgs),
+    /// List, show and switch themes
+    Theme(ThemeArgs),
+    /// Print the JSON Schema of a configuration file
+    Schema(SchemaArgs),
+}
+
+#[derive(Debug, Args)]
+pub struct InitArgs {
+    /// Overwrite files that already exist
+    #[arg(long)]
+    pub force: bool,
+
+    /// Add the document NAME (id and root) instead of the default `docs`
+    #[arg(long, value_name = "NAME")]
+    pub root: Option<String>,
+}
+
+#[derive(Debug, Args)]
+pub struct MigrateArgs {
+    /// Show what would be written and write nothing
+    #[arg(long)]
+    pub dry_run: bool,
+}
+
+#[derive(Debug, Args)]
+pub struct BuildArgs {
+    /// Target to build; repeat for several. Default: every enabled target
+    #[arg(long = "target", value_name = "ID")]
+    pub targets: Vec<String>,
+
+    /// Output format
+    #[arg(long, value_enum, default_value_t = FormatArg::Pdf, value_name = "FORMAT")]
+    pub format: FormatArg,
+}
+
+#[derive(Debug, Args)]
+pub struct WatchArgs {
+    /// Target to watch. Optional when the workspace has one enabled target
+    #[arg(long = "target", value_name = "ID")]
+    pub target: Option<String>,
+
+    /// Port of the preview server (default: `[preview] port`)
+    #[arg(long, value_name = "N")]
+    pub port: Option<u16>,
+}
+
+#[derive(Debug, Args)]
+pub struct TargetsArgs {
+    /// Target to use; repeat for several. Default: every enabled target
+    #[arg(long = "target", value_name = "ID")]
+    pub targets: Vec<String>,
+}
+
+#[derive(Debug, Args)]
+pub struct FormatCmdArgs {
+    /// Target whose sources to format; repeat for several
+    #[arg(long = "target", value_name = "ID")]
+    pub targets: Vec<String>,
+
+    /// Write nothing; exit with 1 when a file would change
+    #[arg(long, conflicts_with = "dry_run")]
+    pub check: bool,
+
+    /// Write nothing; list the files that would change
+    #[arg(long)]
+    pub dry_run: bool,
+
+    /// What to do with the section numbers of headings
+    #[arg(long, value_enum, value_name = "MODE")]
+    pub section_numbers: Option<SectionNumbersArg>,
+}
+
+#[derive(Debug, Args)]
+pub struct UnnumberArgs {
+    /// Target whose sources to change; repeat for several
+    #[arg(long = "target", value_name = "ID")]
+    pub targets: Vec<String>,
+
+    /// Write nothing; exit with 1 when a file would change
+    #[arg(long, conflicts_with = "dry_run")]
+    pub check: bool,
+
+    /// Write nothing; list the files that would change
+    #[arg(long)]
+    pub dry_run: bool,
+}
+
+#[derive(Debug, Args)]
+pub struct LintArgs {
+    /// Target whose sources to check; repeat for several
+    #[arg(long = "target", value_name = "ID")]
+    pub targets: Vec<String>,
+
+    /// Repair the problems that can be repaired
+    #[arg(long)]
+    pub fix: bool,
+}
+
+#[derive(Debug, Args)]
+pub struct ThemeArgs {
+    #[command(subcommand)]
+    pub command: ThemeCommand,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum ThemeCommand {
+    /// List the bundled themes and their cover themes
+    List,
+    /// Show one theme
+    Show {
+        /// `@puzzle/<id>`, or just `<id>` for a bundled theme
+        id: String,
+    },
+    /// Switch the theme or the cover theme in config/build-profile.toml
+    Use {
+        /// `@puzzle/<id>`, or just `<id>` for a bundled theme
+        id: Option<String>,
+
+        /// Cover theme, from the theme in use after the switch
+        #[arg(long, value_name = "NAME")]
+        cover: Option<String>,
+    },
+}
+
+#[derive(Debug, Args)]
+pub struct SchemaArgs {
+    /// Which file to describe (default: profile)
+    #[arg(value_enum, default_value_t = SchemaArg::Profile)]
+    pub kind: SchemaArg,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum ColorArg {
+    Auto,
+    Always,
+    Never,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum FormatArg {
+    Pdf,
+    Html,
+    All,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum SectionNumbersArg {
+    Add,
+    Update,
+    Remove,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum SchemaArg {
+    Profile,
+    Targets,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse(args: &[&str]) -> Result<Cli, clap::Error> {
+        Cli::try_parse_from(std::iter::once("puzzle").chain(args.iter().copied()))
+    }
+
+    #[test]
+    fn build_defaults() {
+        let cli = parse(&["build"]).unwrap();
+        let Command::Build(build) = cli.command else {
+            panic!("not build");
+        };
+        assert_eq!(build.targets, [] as [std::string::String; 0]);
+        assert_eq!(build.format, FormatArg::Pdf);
+        assert_eq!(cli.color, ColorArg::Auto);
+        assert_eq!(cli.verbose, 0);
+        assert!(!cli.quiet);
+        assert!(cli.cwd.is_none());
+    }
+
+    #[test]
+    fn targets_repeat_and_globals_work_after_the_subcommand() {
+        let cli = parse(&[
+            "build", "--target", "a", "--target", "b", "--format", "pdf", "--cwd", "ws", "--color",
+            "never", "-vv", "-q",
+        ])
+        .unwrap();
+        let Command::Build(build) = cli.command else {
+            panic!("not build");
+        };
+        assert_eq!(build.targets, ["a", "b"]);
+        assert_eq!(cli.cwd.as_deref(), Some(std::path::Path::new("ws")));
+        assert_eq!(cli.color, ColorArg::Never);
+        assert_eq!(cli.verbose, 2);
+        assert!(cli.quiet);
+    }
+
+    #[test]
+    fn formats_are_pdf_html_and_all() {
+        for (text, format) in [
+            ("pdf", FormatArg::Pdf),
+            ("html", FormatArg::Html),
+            ("all", FormatArg::All),
+        ] {
+            let cli = parse(&["build", "--format", text]).unwrap();
+            let Command::Build(build) = cli.command else {
+                panic!("not build");
+            };
+            assert_eq!(build.format, format);
+        }
+        let err = parse(&["build", "--format", "docx"]).unwrap_err();
+        assert_eq!(err.kind(), clap::error::ErrorKind::InvalidValue);
+    }
+
+    #[test]
+    fn assets_and_clean_take_targets() {
+        for command in ["assets", "clean"] {
+            assert!(parse(&[command, "--target", "a", "--target", "b"]).is_ok());
+            assert!(parse(&[command]).is_ok());
+        }
+    }
+
+    #[test]
+    fn bad_arguments_are_errors() {
+        assert!(parse(&["build", "--nope"]).is_err());
+        assert!(parse(&["unknown"]).is_err());
+        assert!(parse(&["build", "--color", "rainbow"]).is_err());
+    }
+
+    #[test]
+    fn check_and_dry_run_exclude_each_other() {
+        for command in ["format", "unnumber"] {
+            let err = parse(&[command, "--check", "--dry-run"]).unwrap_err();
+            assert_eq!(err.kind(), clap::error::ErrorKind::ArgumentConflict);
+        }
+        assert!(parse(&["format", "--check"]).is_ok());
+    }
+
+    #[test]
+    fn watch_takes_one_target() {
+        assert!(parse(&["watch", "--target", "a", "--target", "b"]).is_err());
+        let cli = parse(&["watch", "--target", "a", "--port", "9000"]).unwrap();
+        let Command::Watch(watch) = cli.command else {
+            panic!("not watch");
+        };
+        assert_eq!(watch.target.as_deref(), Some("a"));
+        assert_eq!(watch.port, Some(9000));
+    }
+
+    #[test]
+    fn theme_and_schema_arguments() {
+        let cli = parse(&["theme", "use", "blueprint", "--cover", "mosaic"]).unwrap();
+        let Command::Theme(ThemeArgs {
+            command: ThemeCommand::Use { id, cover },
+        }) = cli.command
+        else {
+            panic!("not theme use");
+        };
+        assert_eq!(id.as_deref(), Some("blueprint"));
+        assert_eq!(cover.as_deref(), Some("mosaic"));
+
+        let cli = parse(&["schema"]).unwrap();
+        let Command::Schema(schema) = cli.command else {
+            panic!("not schema");
+        };
+        assert_eq!(schema.kind, SchemaArg::Profile);
+        assert!(parse(&["schema", "targets"]).is_ok());
+        assert!(parse(&["schema", "other"]).is_err());
+        assert!(parse(&["format", "--section-numbers", "sideways"]).is_err());
+    }
+}

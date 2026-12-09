@@ -1,0 +1,65 @@
+---
+source: crates/dsl/puzzle-dsl-tessaline/tests/snapshots.rs
+expression: filtered
+---
+<section class="if-spec">
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--operation-overview">
+  <table class="if-overview-table if-table--operation-overview">
+    <thead>
+    <tr>
+      <th scope="col">Operation</th>
+      <th scope="col">Transport</th>
+      <th scope="col">Pattern</th>
+      <th scope="col">Address</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><div class="if-stack"><a class="if-link" href="#if-op-sensors-list">List sensors</a></div><div class="if-subtle"><code class="if-code">sensors.list</code></div></td>
+      <td><span class="if-chip if-chip--http">http</span></td>
+      <td>requestResponse</td>
+      <td>Path<br /><code class="if-code">/v1/gardens/{gardenId}/sensors</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<article class="if-operation" id="if-op-sensors-list">
+  <header class="if-operation__header">
+    <div class="if-kicker"><span class="if-chip if-chip--http">http</span><span class="if-chip if-chip--interface">api</span><span class="if-chip if-chip--pattern">requestResponse</span><span class="if-chip if-chip--tag">sensor</span><span class="if-chip if-chip--tag">read</span></div>
+    <h3 class="if-operation__title">List sensors</h3>
+    <div class="if-subtle"><code class="if-code">sensors.list</code></div>
+    <p class="if-operation__summary">Returns the sensors of one garden.</p>
+    
+  </header>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--responses">
+  <table class="if-response-table if-table--responses">
+    <thead>
+    <tr>
+      <th scope="col">Status</th>
+      <th scope="col">Schema</th>
+      <th scope="col">Content Type</th>
+      <th scope="col">Description</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-status if-status--2xx">200</span></td>
+      <td><code class="if-code">SensorPage</code></td>
+      <td>application/json</td>
+      <td>Sensor page</td>
+    </tr>
+    <tr>
+      <td><span class="if-status if-status--4xx">404</span></td>
+      <td>—</td>
+      <td>—</td>
+      <td>Garden not found</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</article>
+</section>

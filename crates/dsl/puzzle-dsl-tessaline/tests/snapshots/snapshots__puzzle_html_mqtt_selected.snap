@@ -1,0 +1,85 @@
+---
+source: crates/dsl/puzzle-dsl-tessaline/tests/snapshots.rs
+expression: messages
+---
+<section class="if-spec">
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--operation-overview">
+  <table class="if-overview-table if-table--operation-overview">
+    <thead>
+    <tr>
+      <th scope="col">Operation</th>
+      <th scope="col">Transport</th>
+      <th scope="col">Pattern</th>
+      <th scope="col">Address</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><div class="if-stack"><a class="if-link" href="#if-op-telemetry-publish">Publish telemetry</a></div><div class="if-subtle"><code class="if-code">telemetry.publish</code></div></td>
+      <td><span class="if-chip if-chip--mqtt">mqtt</span></td>
+      <td>publishSubscribe</td>
+      <td>Topic<br /><code class="if-code">garden/{gardenId}/telemetry</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<article class="if-operation" id="if-op-telemetry-publish">
+  <header class="if-operation__header">
+    <div class="if-kicker"><span class="if-chip if-chip--mqtt">mqtt</span><span class="if-chip if-chip--interface">event</span><span class="if-chip if-chip--pattern">publishSubscribe</span></div>
+    <h3 class="if-operation__title">Publish telemetry</h3>
+    <div class="if-subtle"><code class="if-code">telemetry.publish</code></div>
+    
+    
+  </header>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--heartbeat-status">
+  <table class="if-field-table if-table--heartbeat-status">
+    <thead>
+    <tr>
+      <th scope="col">Field</th>
+      <th scope="col">Type</th>
+      <th scope="col">Required</th>
+      <th scope="col">Description</th>
+      <th scope="col">Example</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">$</span></td>
+      <td><code class="if-code">string&lt;ok | degraded&gt;</code><div class="if-inline-list"><span class="if-inline-meta">Enum: ok | degraded</span></div></td>
+      <td><span class="if-badge if-badge--optional">Optional</span></td>
+      <td>— · Enum: ok | degraded</td>
+      <td>—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--reading-outbound-application-json">
+  <table class="if-field-table if-table--reading-outbound-application-json">
+    <thead>
+    <tr>
+      <th scope="col">Field</th>
+      <th scope="col">Type</th>
+      <th scope="col">Required</th>
+      <th scope="col">Description</th>
+      <th scope="col">Example</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">soil</span></td>
+      <td><code class="if-code">number</code><div class="if-inline-list"><span class="if-inline-meta">Unit: percent</span></div></td>
+      <td><span class="if-badge if-badge--optional">Optional</span></td>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</article>
+</section>

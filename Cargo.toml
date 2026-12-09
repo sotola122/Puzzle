@@ -1,0 +1,100 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/puzzle-cli",
+    "crates/puzzle-build",
+    "crates/puzzle-preview",
+    "crates/puzzle-config",
+    "crates/puzzle-doc",
+    "crates/puzzle-pdf",
+    "crates/puzzle-html",
+    "crates/puzzle-theme",
+    "crates/puzzle-lint",
+    "crates/puzzle-fmt",
+    "crates/puzzle-verify",
+    "crates/puzzle-diag",
+    "crates/dsl/puzzle-dsl",
+    "crates/dsl/puzzle-dsl-core",
+    "crates/dsl/puzzle-dsl-elk",
+    "crates/dsl/puzzle-dsl-mermaid",
+    "crates/dsl/puzzle-dsl-wireglyph",
+    "crates/dsl/puzzle-dsl-tessaline",
+    "crates/dsl/puzzle-dsl-wavedrom",
+]
+
+[workspace.package]
+version = "0.1.5"
+edition = "2024"
+rust-version = "1.99"
+license = "Apache-2.0"
+repository = "https://github.com/sotola122/Puzzle"
+publish = false
+
+[workspace.dependencies]
+puzzle-build = { path = "crates/puzzle-build" }
+puzzle-config = { path = "crates/puzzle-config" }
+puzzle-diag = { path = "crates/puzzle-diag" }
+puzzle-doc = { path = "crates/puzzle-doc" }
+puzzle-dsl = { path = "crates/dsl/puzzle-dsl" }
+puzzle-pdf = { path = "crates/puzzle-pdf" }
+puzzle-theme = { path = "crates/puzzle-theme" }
+puzzle-fmt = { path = "crates/puzzle-fmt" }
+puzzle-lint = { path = "crates/puzzle-lint" }
+puzzle-preview = { path = "crates/puzzle-preview" }
+puzzle-verify = { path = "crates/puzzle-verify" }
+
+# The profile cargo-dist builds release archives with.
+[profile.dist]
+inherits = "release"
+lto = "thin"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+
+# Pedantic lints that are noise for this codebase. Everything else in the
+# group stays on and is fixed at the call site.
+# Doc-only lints: every public fn returning Diagnostics or Result would need
+# the same boilerplate section; the error type is the contract.
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+# Nearly every public pure function would be flagged; #[must_use] where a
+# discarded result is a real bug is added by hand (`return_self_not_must_use`
+# stays on).
+must_use_candidate = "allow"
+# Ported renderer code keeps the identifiers of the TypeScript originals
+# (x0/x1, dx/dy, w/h) so that the two can be diffed.
+similar_names = "allow"
+many_single_char_names = "allow"
+# The ported layout and routing functions follow the structure of their
+# TypeScript sources; splitting them would break the 1:1 correspondence the
+# golden tests rely on.
+too_many_lines = "allow"
+# Tests assert emptiness with `assert!(x.is_empty())`; the suggested
+# `assert_eq!(x, [] as [T; 0])` needs `PartialEq + Debug` on every element
+# type and reads worse.
+assert_is_empty = "allow"
+# The ported renderers compare doubles exactly, as the JavaScript originals
+# do (integer-valued coordinates and bit-for-bit copies of the same value).
+float_cmp = "allow"
+# Ported lookup tables keep one arm per entry so they can be diffed against
+# the TypeScript sources.
+match_same_arms = "allow"
+# Layout and geometry math moves between usize, i64 and f64 on values that
+# are bounded by page size (a few thousand px) or by input length.
+cast_precision_loss = "allow"
+cast_possible_truncation = "allow"
+cast_possible_wrap = "allow"
+cast_sign_loss = "allow"
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+todo = "warn"
+unimplemented = "warn"
+dbg_macro = "warn"
+print_stdout = "warn"
+print_stderr = "warn"

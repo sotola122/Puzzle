@@ -1,0 +1,13 @@
+sequenceDiagram
+  actor U as User
+  participant S as Server
+  U->>+S: Request
+  Note right of S: checks<br/>the token
+  alt valid
+    S-->>-U: 200 OK
+  else expired
+    S--)U: 401
+  end
+  loop every minute
+    S->>S: refresh
+  end

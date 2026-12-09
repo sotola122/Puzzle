@@ -1,0 +1,92 @@
+---
+source: crates/dsl/puzzle-dsl-tessaline/tests/snapshots.rs
+expression: "serde_json::to_string_pretty(&normalized).unwrap()"
+---
+{
+  "info": {
+    "id": "garden-ja",
+    "title": "庭ハブ API",
+    "version": "1"
+  },
+  "operations": [
+    {
+      "id": "waterings.start",
+      "title": "散水を開始する",
+      "summary": "指定した区画に散水を開始します。",
+      "interfaceType": "api",
+      "transport": "http",
+      "pattern": "requestResponse",
+      "tags": [],
+      "address": {
+        "kind": "path",
+        "value": "/v1/zones/{zoneId}/waterings",
+        "method": "POST",
+        "label": "Path"
+      },
+      "metaRows": [
+        {
+          "key": "Operation ID",
+          "value": "waterings.start",
+          "code": true
+        },
+        {
+          "key": "Interface Type",
+          "value": "api",
+          "code": true
+        },
+        {
+          "key": "Transport",
+          "value": "http",
+          "code": true
+        },
+        {
+          "key": "Pattern",
+          "value": "requestResponse",
+          "code": true
+        }
+      ],
+      "bindingRows": [],
+      "deliveryRows": [],
+      "retryRows": [],
+      "genericTables": [],
+      "parameterTables": [
+        {
+          "title": "Path Parameters",
+          "rows": [
+            {
+              "path": "zoneId",
+              "type": "string",
+              "required": true,
+              "description": "区画の識別子。英数字とハイフンのみ使えます。",
+              "depth": 0
+            }
+          ]
+        }
+      ],
+      "messageTables": [
+        {
+          "title": "Request",
+          "rows": [
+            {
+              "path": "minutes",
+              "type": "integer",
+              "required": true,
+              "description": "散水する時間。最大で六十分まで指定できます。",
+              "unit": "分",
+              "depth": 0
+            }
+          ]
+        }
+      ],
+      "responseRows": [],
+      "errorRows": [
+        {
+          "code": "ZONE_UNKNOWN",
+          "status": "404",
+          "description": "区画が見つかりません。"
+        }
+      ],
+      "examples": []
+    }
+  ]
+}

@@ -1,0 +1,801 @@
+/*
+ * Blueprint: stylesheet of the single-file HTML output.
+ *
+ * It follows typst/template.typ so that the HTML and the PDF read as one design: ink on
+ * white, one accent colour for numbers and links, hairline rules instead of tones, light
+ * tables, a tinted code box. Lengths keep the PDF's own units (mm, pt) and the type scale
+ * is the template's, expressed in em of the body text (10.5 pt there, 1 em here).
+ *
+ * puzzle-html puts a `:root` block in front of this file that defines
+ *   --ink --mute --faint --accent --accent2 --confidential
+ *   --font-body --font-heading --font-mono
+ * (the document's own accent colours replace the theme's). Everything below reads those;
+ * the properties defined here are derived or fixed by the template.
+ *
+ * Sections: 1 variables, 2 page, 3 header block, 4 contents, 5 headings, 6 text, 7 lists,
+ * 8 tables, 9 alerts, 10 code, 11 figures, 12 footnotes, 13 print.
+ */
+
+
+/* ---- 1. variables ---------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+
+  /* Hairlines, also used on the content pages of the PDF. */
+  --hair: #c9cdd3;
+  /* A neutral tint of the ink: stays a light grey whatever the accent is. */
+  --tint: #f6f6f6;
+  --tint: color-mix(in srgb, var(--ink) 4%, #ffffff);
+
+  /* The colour of each alert kind; `note` follows the document's accent. */
+  --alert-note: var(--accent);
+  --alert-tip: #1b7a55;
+  --alert-important: #5b4bb5;
+  --alert-warning: #a86a00;
+  --alert-caution: #c8102e;
+
+  /* The text block of the PDF is 160 mm wide at 10.5 pt: 43.2 em. */
+  --measure: 43.2em;
+}
+
+
+/* ---- 2. page --------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 15px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 12mm 6mm 24mm;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.85;
+  line-break: strict;
+  text-autospace: normal;
+  overflow-wrap: break-word;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+.doc-header,
+.doc-body {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+
+.doc-body > :first-child {
+  margin-top: 0;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent2) 28%, #ffffff);
+}
+
+/* A manual page break (`---`): invisible on screen, a break on paper. */
+.page-break {
+  height: 0;
+  margin: 0;
+  break-after: page;
+}
+
+
+/* ---- 3. header block ------------------------------------------------------------- */
+
+/* The cover of the PDF, flattened: confidential mark, title, a short rule, the facts. */
+.doc-header {
+  margin-bottom: 14mm;
+  padding-bottom: 10mm;
+  border-bottom: 0.4pt solid var(--hair);
+  line-height: 1.5;
+}
+
+.doc-confidential {
+  margin: 0 0 14mm;
+  color: var(--confidential);
+  font-size: 0.857em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.doc-title {
+  margin: 0;
+  padding-bottom: 6mm;
+  position: relative;
+  font-family: var(--font-heading);
+  font-size: 2.6em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* The accent2 bar under the title. */
+.doc-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 10.6mm;
+  border-top: 2.25pt solid var(--accent2);
+}
+
+/* Facts: label and value on one line each, under a rule. */
+.doc-meta {
+  width: 100%;
+  margin: 12mm 0 0;
+  border-collapse: separate;
+  border-spacing: 0 2.4mm;
+  border-bottom: 0;
+  border-top: 0.75pt solid var(--ink);
+  font-size: 1.07em;
+}
+
+.doc-meta tbody th,
+.doc-meta tbody td {
+  padding: 0;
+  border: 0;
+  text-align: left;
+  vertical-align: baseline;
+  font-weight: 400;
+}
+
+.doc-meta tbody th {
+  width: 1%;
+  padding-right: 7mm;
+  white-space: nowrap;
+  color: var(--ink);
+  font-size: 0.84em;
+  letter-spacing: 0.1em;
+}
+
+.doc-meta tbody td {
+  letter-spacing: 0.04em;
+}
+
+.doc-revisions-title {
+  margin: 12mm 0 3mm;
+  font-family: var(--font-heading);
+  font-size: 1.1em;
+  font-weight: 700;
+}
+
+/* The revision history is a table of the light kind, with fixed narrow columns. */
+.doc-revisions {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1pt solid var(--ink);
+  border-bottom: 1pt solid var(--ink);
+  font-size: 0.857em;
+  line-height: 1.5;
+}
+
+.doc-revisions th,
+.doc-revisions td {
+  padding: 5.5pt 6pt;
+  text-align: left;
+  vertical-align: top;
+}
+
+.doc-revisions thead th {
+  border-bottom: 0.6pt solid var(--ink);
+  font-weight: 700;
+}
+
+.doc-revisions tbody td {
+  border-top: 0.4pt solid var(--hair);
+}
+
+.doc-revisions tbody tr:first-child td {
+  border-top: 0;
+}
+
+.doc-revisions th:first-child,
+.doc-revisions td:first-child {
+  width: 20mm;
+  padding-left: 2pt;
+}
+
+.doc-revisions th:nth-child(2),
+.doc-revisions td:nth-child(2) {
+  width: 30mm;
+}
+
+.doc-revisions td:nth-child(-n + 2) {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+}
+
+
+/* ---- 4. contents ----------------------------------------------------------------- */
+
+/* The heading "目次" is a chapter title; the list is the outline of the PDF without page
+   numbers: chapters bold under a rule, deeper entries lighter and further in. */
+#toc {
+  margin: 0 0 12mm;
+  line-height: 1.5;
+}
+
+.toc-title {
+  margin: 0 0 6mm;
+  padding-bottom: 4mm;
+  border-bottom: 1.2pt solid var(--ink);
+  font-family: var(--font-heading);
+  font-size: 2.1em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+#toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#toc a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#toc a:hover,
+#toc a:focus-visible {
+  color: var(--accent);
+}
+
+/* Chapters */
+#toc > ul > li {
+  margin-top: 6mm;
+}
+
+#toc > ul > li > a {
+  display: block;
+  padding-bottom: 2mm;
+  border-bottom: 0.5pt solid var(--ink);
+  font-size: 1.1em;
+  font-weight: 700;
+}
+
+/* Sections, then each deeper level 10 mm further in. */
+#toc ul ul {
+  padding-left: 10mm;
+}
+
+#toc ul ul li {
+  margin-top: 2.8mm;
+  font-size: 0.95em;
+}
+
+#toc ul ul ul li {
+  color: var(--mute);
+  font-size: 0.86em;
+}
+
+
+/* ---- 5. headings ----------------------------------------------------------------- */
+
+/* A chapter is an h2, a section an h3 and so on: the document title is the h1 of the
+   header. The number sits on the heading's own line, in the accent colour. */
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.35;
+  break-after: avoid;
+  scroll-margin-top: 6mm;
+}
+
+.sec-num {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+h2 {
+  margin: 16mm 0 8mm;
+  padding-bottom: 4mm;
+  border-bottom: 1.2pt solid var(--ink);
+  font-size: 2.1em;
+}
+
+h2 .sec-num {
+  margin-right: 5mm;
+}
+
+h3 {
+  margin: 10mm 0 4mm;
+  padding-bottom: 2.5mm;
+  border-bottom: 0.4pt solid var(--hair);
+  font-size: 1.33em;
+}
+
+h3 .sec-num {
+  margin-right: 4mm;
+}
+
+h4 {
+  margin: 8mm 0 3mm;
+  font-size: 1.1em;
+}
+
+h4 .sec-num {
+  margin-right: 3mm;
+}
+
+h5 {
+  margin: 6mm 0 3mm;
+  font-size: 1em;
+}
+
+h6 {
+  margin: 5mm 0 2mm;
+  font-size: 0.95em;
+}
+
+h5 .sec-num,
+h6 .sec-num {
+  margin-right: 2.5mm;
+}
+
+
+/* ---- 6. text and links ----------------------------------------------------------- */
+
+p {
+  margin: 0 0 1.3em;
+  text-align: justify;
+}
+
+strong,
+b {
+  font-weight: 700;
+}
+
+mark {
+  padding: 0 0.15em;
+  background: color-mix(in srgb, var(--accent2) 22%, #ffffff);
+  color: inherit;
+}
+
+sub,
+sup {
+  line-height: 0;
+}
+
+/* External links carry the accent colour. Links to the document itself stay in the
+   text colour, as in the PDF. */
+a {
+  color: var(--accent);
+  text-decoration: none;
+  text-underline-offset: 0.18em;
+}
+
+a:hover,
+a:focus-visible {
+  text-decoration: underline;
+}
+
+a[href^="#"] {
+  color: inherit;
+}
+
+blockquote {
+  margin: 6mm 0;
+  padding: 0 0 0 4mm;
+  border-left: 1.5pt solid var(--hair);
+  color: var(--mute);
+}
+
+blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+hr {
+  height: 0;
+  margin: 8mm 0;
+  border: 0;
+  border-top: 0.4pt solid var(--hair);
+}
+
+
+/* ---- 7. lists -------------------------------------------------------------------- */
+
+ul,
+ol {
+  margin: 0 0 1.3em;
+  padding-left: 1.6em;
+}
+
+li {
+  margin: 0.15em 0;
+}
+
+li > p {
+  margin-bottom: 0.4em;
+}
+
+li > ul,
+li > ol {
+  margin-bottom: 0;
+}
+
+ul > li::marker {
+  color: var(--mute);
+}
+
+ol > li::marker {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+
+/* ---- 8. tables ------------------------------------------------------------------- */
+
+/* Light rules: a heavy rule above and below, a medium one under the header, hairlines
+   between the rows. Header cells are bold; text is 9 pt against the 10.5 pt body. */
+.table-wrapper {
+  margin: 6mm 0;
+  overflow-x: auto;
+}
+
+.table-wrapper > table {
+  margin: 0;
+}
+
+table {
+  width: 100%;
+  margin: 6mm 0;
+  border-collapse: collapse;
+  border-top: 1pt solid var(--ink);
+  border-bottom: 1pt solid var(--ink);
+  font-size: 0.857em;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 5.5pt 6pt;
+  text-align: left;
+  vertical-align: top;
+  /* A long token (`MODE=0x10/0x20`, an identifier, a hash) may break inside a narrow cell. */
+  overflow-wrap: anywhere;
+}
+
+th {
+  font-weight: 700;
+}
+
+th:first-child,
+td:first-child {
+  padding-left: 2pt;
+}
+
+thead th {
+  border-bottom: 0.6pt solid var(--ink);
+}
+
+tbody td,
+tbody th {
+  border-top: 0.4pt solid var(--hair);
+}
+
+tbody tr:first-child > td,
+tbody tr:first-child > th {
+  border-top: 0;
+}
+
+table p {
+  margin: 0;
+  text-align: inherit;
+}
+
+table p + p {
+  margin-top: 0.4em;
+}
+
+/* Inline code in a cell is a little larger than in running text, as in the PDF. */
+td code,
+th code {
+  font-size: 0.95em;
+}
+
+/* `<!-- pdf-table: ... -->` directives and the automatic classes, on wrapper and table. */
+.table-allow-break {
+  break-inside: auto;
+}
+
+.table-allow-break tr {
+  break-inside: avoid;
+}
+
+thead {
+  display: table-header-group;
+}
+
+.table-keep-together {
+  break-inside: avoid;
+}
+
+table.table-compact {
+  font-size: 0.762em;
+}
+
+table.table-compact th,
+table.table-compact td {
+  padding: 3.5pt 4pt;
+}
+
+table.table-compact th:first-child,
+table.table-compact td:first-child {
+  padding-left: 2pt;
+}
+
+/* Many columns: less space around the text. */
+table.table-wide th,
+table.table-wide td {
+  padding-inline: 4pt;
+}
+
+table.table-wide th:first-child,
+table.table-wide td:first-child {
+  padding-left: 2pt;
+}
+
+/* Long cells: top-aligned (already) and never justified. */
+table.table-long {
+  line-height: 1.6;
+}
+
+/* Landscape: the PDF turns the page, so the table may use 87 mm more than the text
+   column (the difference between the long and the short side of A4). On a narrow screen
+   it is as wide as the window and scrolls. */
+.table-wrapper.table-landscape {
+  position: relative;
+  left: 50%;
+  width: min(calc(var(--measure) + 87mm), calc(100vw - 12mm));
+  transform: translateX(-50%);
+}
+
+
+/* ---- 9. alerts ------------------------------------------------------------------- */
+
+/* A left bar and a title line in the colour of the kind; no box, no tone. */
+.markdown-alert {
+  --alert: var(--alert-note);
+  margin: 6mm 0;
+  padding: 1mm 0 1mm 4mm;
+  border-left: 1.5pt solid var(--alert);
+  break-inside: avoid;
+}
+
+.markdown-alert-note {
+  --alert: var(--alert-note);
+}
+
+.markdown-alert-tip {
+  --alert: var(--alert-tip);
+}
+
+.markdown-alert-important {
+  --alert: var(--alert-important);
+}
+
+.markdown-alert-warning {
+  --alert: var(--alert-warning);
+}
+
+.markdown-alert-caution {
+  --alert: var(--alert-caution);
+}
+
+.markdown-alert > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 1.5mm;
+  margin: 0 0 2mm;
+  color: var(--alert);
+  font-size: 0.857em;
+  font-weight: 700;
+  line-height: 1.4;
+  break-after: avoid;
+}
+
+/* The icon is the theme's SVG, drawn with `currentColor`. */
+.markdown-alert-icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  fill: currentColor;
+}
+
+
+/* ---- 10. code -------------------------------------------------------------------- */
+
+code,
+pre {
+  font-family: var(--font-mono);
+}
+
+/* Inline code: a tinted run with rounded corners, 0.89 of the text around it. */
+code {
+  padding: 0.05em 0.25em;
+  border-radius: 1pt;
+  background: var(--tint);
+  font-size: 0.89em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  overflow-wrap: anywhere;
+}
+
+/* A block: tinted, with a hairline border. The colours of the tokens are inline styles
+   from the theme's highlight.tmTheme. */
+pre {
+  margin: 6mm 0;
+  padding: 2.5mm 3mm;
+  overflow-x: auto;
+  border: 0.6pt solid var(--hair);
+  border-radius: 1.5mm;
+  background: var(--tint);
+  font-size: 0.81em;
+  line-height: 1.55;
+  tab-size: 4;
+  text-align: left;
+}
+
+pre code {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-size: inherit;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+
+/* ---- 11. figures ----------------------------------------------------------------- */
+
+/* The caption sits below, centred, with the number "図 1-1" in the accent colour. */
+figure {
+  margin: 8mm 0;
+  text-align: center;
+}
+
+figure img,
+figure svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+figure img + img {
+  margin-top: 3mm;
+}
+
+figcaption {
+  margin-top: 3mm;
+  font-size: 0.857em;
+  line-height: 1.5;
+}
+
+.fig-num {
+  margin-right: 3mm;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+img {
+  max-width: 100%;
+}
+
+
+/* ---- 12. footnotes --------------------------------------------------------------- */
+
+/* The reference is the link itself (`<a class="footnote-ref"><sup>1</sup></a>`). */
+a.footnote-ref {
+  color: var(--accent);
+  font-size: 0.8em;
+  font-weight: 500;
+}
+
+a.footnote-ref sup {
+  line-height: 0;
+}
+
+/* A short hairline separates the notes from the text. */
+.footnotes {
+  margin-top: 12mm;
+  color: var(--mute);
+  font-size: 0.81em;
+  line-height: 1.6;
+}
+
+.footnotes hr {
+  width: 24mm;
+  margin: 0 0 3mm;
+}
+
+.footnotes ol {
+  margin: 0;
+  padding-left: 1.6em;
+}
+
+.footnotes li {
+  margin: 0 0 2mm;
+}
+
+.footnotes p {
+  display: inline;
+  margin: 0;
+}
+
+a.footnote-back {
+  margin-left: 0.5em;
+  color: var(--accent);
+}
+
+
+/* ---- 13. print ------------------------------------------------------------------- */
+
+/* Printing the HTML gives an A4 document with the PDF's margins; a chapter starts a page. */
+@page {
+  size: A4;
+  margin: 32mm 25mm 26mm;
+}
+
+@page landscape {
+  size: A4 landscape;
+}
+
+@media print {
+  html {
+    font-size: 10.5pt;
+  }
+
+  body {
+    padding: 0;
+    line-height: 1.8;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .doc-header,
+  .doc-body {
+    max-width: none;
+  }
+
+  h2 {
+    margin-top: 0;
+    break-before: page;
+  }
+
+  .table-wrapper.table-landscape {
+    left: 0;
+    width: auto;
+    transform: none;
+    page: landscape;
+  }
+
+  figure,
+  pre,
+  .markdown-alert {
+    break-inside: avoid;
+  }
+}

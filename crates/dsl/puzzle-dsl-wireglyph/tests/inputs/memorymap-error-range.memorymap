@@ -1,0 +1,2 @@
+memorymap
+[0x1000-0x0fff] BACKWARDS @data role=x

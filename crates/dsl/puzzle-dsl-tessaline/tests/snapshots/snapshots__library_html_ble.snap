@@ -1,0 +1,287 @@
+---
+source: crates/dsl/puzzle-dsl-tessaline/tests/snapshots.rs
+expression: result.html
+---
+<section class="if-spec">
+<header class="if-spec__header if-section">
+  <h2 class="if-spec__title">Garden Probe GATT</h2>
+  <div class="if-spec__meta"><code class="if-code">garden-probe</code> <span class="if-badge if-badge--version">0.3.0</span></div>
+</header>
+<section class="if-section">
+  <h4 class="if-section__title">Operation Overview</h4>
+  <div class="if-table-wrap if-table-wrap--operation-overview">
+  <table class="if-overview-table if-table--operation-overview">
+    <caption>Operation Overview</caption>
+    <thead>
+    <tr>
+      <th scope="col">Operation</th>
+      <th scope="col">Transport</th>
+      <th scope="col">Pattern</th>
+      <th scope="col">Address</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><div class="if-stack"><a class="if-link" href="#if-op-probe-environment">Environment service</a></div><div class="if-subtle"><code class="if-code">probe.environment</code></div></td>
+      <td><span class="if-chip if-chip--ble-gatt">ble-gatt</span></td>
+      <td>attributeAccess</td>
+      <td>GATT Service UUID<br /><code class="if-code">181A</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<article class="if-operation" id="if-op-probe-environment">
+  <header class="if-operation__header">
+    <div class="if-kicker"><span class="if-chip if-chip--ble-gatt">ble-gatt</span><span class="if-chip if-chip--interface">device</span><span class="if-chip if-chip--pattern">attributeAccess</span></div>
+    <h3 class="if-operation__title">Environment service</h3>
+    <div class="if-subtle"><code class="if-code">probe.environment</code></div>
+    <p class="if-operation__summary">Soil readings of the probe.</p>
+    
+  </header>
+<section class="if-section">
+  <h4 class="if-section__title">Address</h4>
+  <div class="if-table-wrap if-table-wrap--address">
+  <table class="if-address-table if-table--address">
+    <caption>Address</caption>
+    <thead>
+    <tr>
+      <th scope="col">Label</th>
+      <th scope="col">Kind</th>
+      <th scope="col">Method</th>
+      <th scope="col">Value</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>GATT Service UUID</td>
+      <td>gattService</td>
+      <td>GATT</td>
+      <td><code class="if-code">181A</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Operation Metadata</h4>
+  <div class="if-table-wrap if-table-wrap--operation-metadata">
+  <table class="if-meta-table if-table--operation-metadata">
+    <caption>Operation Metadata</caption>
+    <thead>
+    <tr>
+      <th scope="col">Key</th>
+      <th scope="col">Value</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Operation ID</td>
+      <td><code class="if-code">probe.environment</code></td>
+    </tr>
+    <tr>
+      <td>Interface Type</td>
+      <td><code class="if-code">device</code></td>
+    </tr>
+    <tr>
+      <td>Transport</td>
+      <td><code class="if-code">ble-gatt</code></td>
+    </tr>
+    <tr>
+      <td>Pattern</td>
+      <td><code class="if-code">attributeAccess</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Bindings</h4>
+  <div class="if-table-wrap if-table-wrap--bindings">
+  <table class="if-meta-table if-table--bindings">
+    <caption>Bindings</caption>
+    <thead>
+    <tr>
+      <th scope="col">Key</th>
+      <th scope="col">Value</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>ble-gatt.role</td>
+      <td><code class="if-code">gattServer</code></td>
+    </tr>
+    <tr>
+      <td>ble-gatt.service.name</td>
+      <td>Environmental Sensing</td>
+    </tr>
+    <tr>
+      <td>ble-gatt.service.uuid</td>
+      <td><code class="if-code">181A</code></td>
+    </tr>
+    <tr>
+      <td>ble-gatt.service.type</td>
+      <td><code class="if-code">primary</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">GATT Service</h4>
+  <div class="if-table-wrap if-table-wrap--gatt-service">
+  <table class="if-generic-table if-table--gatt-service">
+    <caption>GATT Service</caption>
+    <thead>
+    <tr>
+      <th scope="col">Service</th>
+      <th scope="col">UUID</th>
+      <th scope="col">Type</th>
+      <th scope="col">Description</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Environmental Sensing</td>
+      <td><code class="if-code">181A</code></td>
+      <td><code class="if-code">primary</code></td>
+      <td></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">GATT Characteristics</h4>
+  <div class="if-table-wrap if-table-wrap--gatt-characteristics">
+  <table class="if-generic-table if-table--gatt-characteristics">
+    <caption>GATT Characteristics</caption>
+    <thead>
+    <tr>
+      <th scope="col">Characteristic</th>
+      <th scope="col">UUID</th>
+      <th scope="col">Properties</th>
+      <th scope="col">Permissions</th>
+      <th scope="col">Value Schema</th>
+      <th scope="col">Descriptors</th>
+      <th scope="col">Description</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Soil moisture</td>
+      <td><code class="if-code">2A6F</code></td>
+      <td><code class="if-code">read, notify</code></td>
+      <td><code class="if-code">read:encrypted+authenticated</code></td>
+      <td><code class="if-code">integer / format=uint8</code></td>
+      <td><code class="if-code">Client Characteristic Configuration</code></td>
+      <td></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">GATT Descriptors</h4>
+  <div class="if-table-wrap if-table-wrap--gatt-descriptors">
+  <table class="if-generic-table if-table--gatt-descriptors">
+    <caption>GATT Descriptors</caption>
+    <thead>
+    <tr>
+      <th scope="col">Characteristic</th>
+      <th scope="col">Descriptor</th>
+      <th scope="col">UUID</th>
+      <th scope="col">Permissions</th>
+      <th scope="col">Value Schema</th>
+      <th scope="col">Description</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Soil moisture</td>
+      <td>Client Characteristic Configuration</td>
+      <td><code class="if-code">0x2902</code></td>
+      <td><code class="if-code">write:open</code></td>
+      <td><code class="if-code">integer</code></td>
+      <td></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">GATT Procedures</h4>
+  <div class="if-table-wrap if-table-wrap--gatt-procedures">
+  <table class="if-generic-table if-table--gatt-procedures">
+    <caption>GATT Procedures</caption>
+    <thead>
+    <tr>
+      <th scope="col">Procedure</th>
+      <th scope="col">Characteristic</th>
+      <th scope="col">Description</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code class="if-code">calibrate</code></td>
+      <td>moisture</td>
+      <td>Write 1 to start calibration.</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Characteristic Value</h4>
+  <div class="if-table-wrap if-table-wrap--characteristic-value">
+  <table class="if-field-table if-table--characteristic-value">
+    <caption>Characteristic Value</caption>
+    <thead>
+    <tr>
+      <th scope="col">Field</th>
+      <th scope="col">Type</th>
+      <th scope="col">Required</th>
+      <th scope="col">Description</th>
+      <th scope="col">Example</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">$</span></td>
+      <td><code class="if-code">integer</code><div class="if-inline-list"><span class="if-inline-meta">Unit: percent</span></div></td>
+      <td><span class="if-badge if-badge--optional">Optional</span></td>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <h4 class="if-section__title">Descriptor Value</h4>
+  <div class="if-table-wrap if-table-wrap--descriptor-value">
+  <table class="if-field-table if-table--descriptor-value">
+    <caption>Descriptor Value</caption>
+    <thead>
+    <tr>
+      <th scope="col">Field</th>
+      <th scope="col">Type</th>
+      <th scope="col">Required</th>
+      <th scope="col">Description</th>
+      <th scope="col">Example</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">$</span></td>
+      <td><code class="if-code">integer</code></td>
+      <td><span class="if-badge if-badge--optional">Optional</span></td>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</article>
+</section>

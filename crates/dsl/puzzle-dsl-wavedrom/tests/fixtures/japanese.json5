@@ -1,0 +1,14 @@
+// Japanese signal names, data labels, header, footer and edge text.
+{
+  signal: [
+    { name: "クロック", wave: "p......" },
+    { name: "出力1", wave: "0.....1" },
+    { name: "状態", wave: "x=.=.=x", data: ["待機", "測定", "完了"], node: ".a.b..." },
+    ["割り込み",
+      { name: "要求", wave: "0..1..0" },
+    ],
+  ],
+  edge: ["a->b 遷移"],
+  head: { text: "応答波形の例（単位: ms）" },
+  foot: { text: "待機 → 測定 → 完了" },
+}

@@ -1,0 +1,112 @@
+title: Bicycle computer ride log export
+meta: 288 bytes in 18 line groups, split over several pages with the detail panels kept next to their rows
+cols: 288
+wrap: 16
+ruler: byte
+diagramRenderer: svg-parity
+
+B1-4: Log Magic = 0x52494445 @fixed role=magic
+B5-6: Log Version = 0x0102 @data role=ver
+B7-10: Start Time = 0x66F0B3C8 @note role=start
+B11-12: Sample Count = 20 @data role=count
+B13-16: Rider Weight Grams @data role=weight
+B17: Wheel Size = 0x1B @accent role=wheel
+  bitsView: stack
+  detailPlacement: below
+  detailRange: B17-24
+  connector: dotted
+  bitOrder: msb0
+  bits:
+    bit[7-4]: Rim = 7 @data role=rim
+    bit[3-2]: Tyre = 1 @note role=tyre
+    bit[1-0]: Units = 3 @accent role=units
+B18-32: Bike Name @data role=name
+
+B33-36: Sample 1 Time @data role=t1
+B37-40: Sample 1 Distance @note role=d1
+B41-44: Sample 1 Energy @data role=e1
+B45-48: Sample 1 Flags @accent role=f1
+B49-52: Sample 2 Time @data role=t2
+B53-56: Sample 2 Distance @note role=d2
+B57-60: Sample 2 Energy @data role=e2
+B61-64: Sample 2 Flags @accent role=f2
+B65-68: Sample 3 Time @data role=t3
+B69-72: Sample 3 Distance @note role=d3
+B73-76: Sample 3 Energy @data role=e3
+B77-80: Sample 3 Flags @accent role=f3
+B81-84: Sample 4 Time @data role=t4
+B85-88: Sample 4 Distance @note role=d4
+B89-92: Sample 4 Energy @data role=e4
+B93-96: Sample 4 Flags @accent role=f4
+  bitsView: detail
+  detailPlacement: below
+  detailRange: B81-96
+  bitsColumns: 3
+  connector: dashed
+  bitOrder: lsb0
+  bits:
+    b0: Moving = 1 @data role=mv
+    b1: Braking = 0 @muted role=br
+    b2: Coasting = 0 @muted role=co
+    b3: Sprint = 1 @accent role=sp
+    b7-b4: Cadence Band = 5 @note role=cb
+B97-100: Sample 5 Time @data role=t5
+B101-104: Sample 5 Distance @note role=d5
+B105-108: Sample 5 Energy @data role=e5
+B109-112: Sample 5 Flags @accent role=f5
+B113-116: Sample 6 Time @data role=t6
+B117-120: Sample 6 Distance @note role=d6
+B121-124: Sample 6 Energy @data role=e6
+B125-128: Sample 6 Flags @accent role=f6
+B129-132: Sample 7 Time @data role=t7
+B133-136: Sample 7 Distance @note role=d7
+B137-140: Sample 7 Energy @data role=e7
+B141-144: Sample 7 Flags @accent role=f7
+B145-148: Sample 8 Time @data role=t8
+B149-152: Sample 8 Distance @note role=d8
+B153-156: Sample 8 Energy @data role=e8
+B157-160: Sample 8 Flags @accent role=f8
+B161-164: Sample 9 Time @data role=t9
+B165-168: Sample 9 Distance @note role=d9
+B169-172: Sample 9 Energy @data role=e9
+B173-176: Sample 9 Flags @accent role=f9
+B177-180: Sample 10 Time @data role=t10
+B181-184: Sample 10 Distance @note role=d10
+B185-188: Sample 10 Energy @data role=e10
+B189-192: Sample 10 Flags @accent role=f10
+B193-196: Sample 11 Time @data role=t11
+B197-200: Sample 11 Distance @note role=d11
+B201-204: Sample 11 Energy @data role=e11
+B205-208: Sample 11 Flags @accent role=f11
+  bitsView: detail
+  detailPlacement: below
+  detailRange: B193-208
+  bitsColumns: 3
+  connector: dashed
+  bitOrder: lsb0
+  bits:
+    b0: Moving = 1 @data role=mv
+    b1: Braking = 0 @muted role=br
+    b2: Coasting = 0 @muted role=co
+    b3: Sprint = 1 @accent role=sp
+    b7-b4: Cadence Band = 5 @note role=cb
+B209-212: Sample 12 Time @data role=t12
+B213-216: Sample 12 Distance @note role=d12
+B217-220: Sample 12 Energy @data role=e12
+B221-224: Sample 12 Flags @accent role=f12
+B225-228: Sample 13 Time @data role=t13
+B229-232: Sample 13 Distance @note role=d13
+B233-236: Sample 13 Energy @data role=e13
+B237-240: Sample 13 Flags @accent role=f13
+B241-244: Sample 14 Time @data role=t14
+B245-248: Sample 14 Distance @note role=d14
+B249-252: Sample 14 Energy @data role=e14
+B253-256: Sample 14 Flags @accent role=f14
+B257-260: Sample 15 Time @data role=t15
+B261-264: Sample 15 Distance @note role=d15
+B265-268: Sample 15 Energy @data role=e15
+B269-272: Sample 15 Flags @accent role=f15
+B273-276: Sample 16 Time @data role=t16
+B277-280: Sample 16 Distance @note role=d16
+B281-284: Sample 16 Energy @data role=e16
+B285-288: Sample 16 Flags @accent role=f16

@@ -1,0 +1,6 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+failed
+[PKT_E310] error line 3: Invalid role "" — must match ^[A-Za-z0-9]{1,16}$

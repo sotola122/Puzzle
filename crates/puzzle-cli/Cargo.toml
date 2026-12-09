@@ -1,0 +1,37 @@
+[package]
+name = "puzzle-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "puzzle"
+path = "src/main.rs"
+
+[dependencies]
+puzzle-build.workspace = true
+puzzle-config.workspace = true
+puzzle-diag.workspace = true
+puzzle-doc.workspace = true
+puzzle-fmt.workspace = true
+puzzle-lint.workspace = true
+puzzle-preview.workspace = true
+puzzle-theme.workspace = true
+puzzle-verify.workspace = true
+clap = { version = "4", features = ["derive"] }
+globset = "0.4"
+inquire = "0.9"
+serde_json = "1"
+toml = "1"
+walkdir = "2"
+
+[dev-dependencies]
+assert_cmd = "2"
+lopdf = "=0.48.0"
+tempfile = "3"
+
+[lints]
+workspace = true

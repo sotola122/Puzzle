@@ -1,0 +1,66 @@
+# Installing Puzzle
+
+Releases are listed on the [Releases page](https://github.com/sotola122/Puzzle/releases); [CHANGELOG.md](../CHANGELOG.md) says what changed in each. To build from source instead, run `cargo install --path crates/puzzle-cli --locked` (Rust 1.100.0, see `rust-toolchain.toml`).
+
+Puzzle is a single binary named `puzzle`. Release builds exist for Linux x86_64 (`x86_64-unknown-linux-gnu`) and Windows x86_64 (`x86_64-pc-windows-msvc`). Other platforms are not supported.
+
+## Installer scripts
+
+Linux:
+
+```sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/sotola122/Puzzle/releases/latest/download/puzzle-cli-installer.sh | sh
+```
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/sotola122/Puzzle/releases/latest/download/puzzle-cli-installer.ps1 | iex"
+```
+
+Both scripts download the archive for your platform from the release, check it, and put `puzzle` in `$CARGO_HOME/bin` (`~/.cargo/bin` by default). They add that directory to `PATH` if needed; set `PUZZLE_CLI_NO_MODIFY_PATH=1` (shell) or pass `-NoModifyPath` (PowerShell) to skip that. Set `PUZZLE_CLI_INSTALL_DIR` to install somewhere else.
+
+To pin a version, replace `latest/download` with `download/v<version>`, for example `download/v0.1.5`.
+
+## mise
+
+```sh
+mise use github:sotola122/Puzzle
+```
+
+Pin a version with `mise use github:sotola122/Puzzle@0.1.5`. In a `mise.toml`:
+
+```toml
+[tools]
+"github:sotola122/Puzzle" = "0.1.5"
+```
+
+## Manual download
+
+Download `puzzle-cli-x86_64-unknown-linux-gnu.tar.xz` or `puzzle-cli-x86_64-pc-windows-msvc.zip` from the [Releases page](https://github.com/sotola122/Puzzle/releases), compare its SHA-256 with the `.sha256` file next to it, unpack it, and put `puzzle` (`puzzle.exe`) on your `PATH`.
+
+Each archive also contains:
+
+- `README.md`
+- `LICENSE-APACHE`
+- `NOTICE`: copyright notices for ported and vendored code
+- `EPL-2.0.txt`: the Eclipse Public License 2.0, which covers the `elk-layout` component
+- `THIRD-PARTY.html`: the licences of every Rust crate linked into the binary
+
+## After installing
+
+```sh
+puzzle --version
+puzzle init
+puzzle build
+```
+
+[Getting started](getting-started.md) explains the files `puzzle init` creates.
+
+Puzzle bundles the Inter and Intel One Mono fonts. It does not bundle Japanese fonts: install Noto Sans CJK JP and Noto Sans Mono CJK JP on the system, or put the font files in a directory listed under `[fonts] dirs` in `config/build-profile.toml`. `puzzle build` stops with `E_FONT_MISSING` if a configured font is missing.
+
+Draw.io drawings need the draw.io desktop application. Point `[tools] drawio` at its executable if it is not on `PATH` as `drawio`.
+
+## Uninstalling
+
+Delete the `puzzle` binary from the install directory and the install receipt directory (`~/.config/puzzle-cli`, or `%LOCALAPPDATA%\puzzle-cli` on Windows).

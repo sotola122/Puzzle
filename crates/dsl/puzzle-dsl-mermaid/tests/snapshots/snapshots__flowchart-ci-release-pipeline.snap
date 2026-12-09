@@ -1,0 +1,105 @@
+---
+source: crates/dsl/puzzle-dsl-mermaid/tests/snapshots.rs
+expression: svg
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 518.0747083333333 1116.7699999999998" width="518.0747083333333" height="1116.7699999999998">
+<style>
+  text { font-family: 'Inter','Noto Sans CJK JP',sans-serif; }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#2b5797" stroke="#2b5797" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#2b5797" stroke="#2b5797" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="Push" data-to="Lint" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="236.72670833333333,76.9 236.72670833333333,106.9 113.586,106.9 113.586,136.9" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Push" data-to="Unit" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="236.72670833333333,76.9 236.72670833333333,106.9 261.7115,106.9 261.7115,136.9" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Push" data-to="Visual" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="236.72670833333333,76.9 236.72670833333333,106.9 393.53499999999997,106.9 393.53499999999997,136.9" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Lint" data-to="Gate" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="113.586,173.8 113.586,191.8 261.7115,191.8 261.7115,209.8" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Unit" data-to="Gate" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="261.7115,173.8 261.7115,191.8 261.7115,191.8 261.7115,209.8" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Visual" data-to="Gate" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="393.53499999999997,173.8 393.53499999999997,191.8 261.7115,191.8 261.7115,209.8" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Gate" data-to="Fail" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="no" points="240.96333333333334,313.54083333333335 240.96333333333334,370.289 174.1495,370.289 174.1495,450.589" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Gate" data-to="Pack" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="yes" points="282.45966666666664,313.54083333333335 282.45966666666664,370.289 307.8255,370.289 307.8255,450.589" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Pack" data-to="SBOM" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="307.8255,487.48900000000003 307.8255,511.48900000000003 220.23945833333332,511.48900000000003 220.23945833333332,535.489" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Pack" data-to="Sign" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="307.8255,487.48900000000003 307.8255,511.48900000000003 370.5879583333333,511.48900000000003 370.5879583333333,535.489" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="SBOM" data-to="Rel" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="220.23945833333332,572.389 220.23945833333332,596.3889999999999 301.84950000000003,596.3889999999999 301.84950000000003,620.3889999999999" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Sign" data-to="Rel" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="370.5879583333333,572.389 370.5879583333333,596.3889999999999 301.84950000000003,596.3889999999999 301.84950000000003,620.3889999999999" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Rel" data-to="Snapshot" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="no" points="279.6193333333334,731.5398333333333 279.6193333333334,789.77 214.12620833333335,789.77 214.12620833333335,870.0699999999999" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Rel" data-to="GH" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="yes" points="324.0796666666667,731.5398333333333 324.0796666666667,789.77 376.70120833333334,789.77 376.70120833333334,870.0699999999999" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="GH" data-to="NPM" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="376.70120833333334,906.9699999999998 376.70120833333334,954.9699999999998" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="NPM" data-to="Docs" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="376.70120833333334,991.8699999999999 376.7012083333333,1039.87" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="Gate" data-to="Fail" data-label="no">
+  <rect x="159.1495" y="377.289" width="29.53" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="173.91449999999998" y="392.43899999999996" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">no</text>
+</g>
+<g class="edge-label" data-from="Gate" data-to="Pack" data-label="yes">
+  <rect x="289.8255" y="377.289" width="35.47" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="307.5605" y="392.43899999999996" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">yes</text>
+</g>
+<g class="edge-label" data-from="Rel" data-to="Snapshot" data-label="no">
+  <rect x="199.12620833333335" y="796.77" width="29.53" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="213.89120833333334" y="811.92" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">no</text>
+</g>
+<g class="edge-label" data-from="Rel" data-to="GH" data-label="yes">
+  <rect x="358.70120833333334" y="796.77" width="35.47" height="30.3" rx="2" ry="2" fill="#ffffff" stroke="#e3e3e4" stroke-width="1" />
+  <text x="376.43620833333335" y="811.92" text-anchor="middle" font-size="11" font-weight="400" fill="#5f6570" dy="3.8499999999999996">yes</text>
+</g>
+<g class="node" data-id="Push" data-label="git push main" data-shape="rectangle">
+  <rect x="178.70170833333333" y="40" width="116.05" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="236.72670833333333" y="58.45" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">git push main</text>
+</g>
+<g class="node" data-id="Lint" data-label="eslint + typecheck" data-shape="rectangle">
+  <rect x="40" y="136.9" width="147.172" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="113.586" y="155.35000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">eslint + typecheck</text>
+</g>
+<g class="node" data-id="Unit" data-label="unit tests" data-shape="rectangle">
+  <rect x="215.172" y="136.9" width="93.07900000000001" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="261.7115" y="155.35000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">unit tests</text>
+</g>
+<g class="node" data-id="Visual" data-label="verify:visual" data-shape="rectangle">
+  <rect x="336.251" y="136.9" width="114.568" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="393.53499999999997" y="155.35000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">verify:visual</text>
+</g>
+<g class="node" data-id="Gate" data-label="all green?" data-shape="diamond">
+  <polygon points="261.7115,209.80000000000004 323.956,272.0445 261.7115,334.28900000000004 199.467,272.0445" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="261.7115" y="272.0445" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">all green?</text>
+</g>
+<g class="node" data-id="Fail" data-label="block merge" data-shape="rectangle">
+  <rect x="117.23599999999999" y="450.589" width="113.827" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="174.1495" y="469.039" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">block merge</text>
+</g>
+<g class="node" data-id="Pack" data-label="npm pack" data-shape="rectangle">
+  <rect x="259.063" y="450.589" width="97.525" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="307.8255" y="469.039" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">npm pack</text>
+</g>
+<g class="node" data-id="SBOM" data-label="generate SBOM" data-shape="rectangle">
+  <rect x="152.58145833333333" y="535.489" width="135.31599999999997" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="220.23945833333332" y="553.9390000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">generate SBOM</text>
+</g>
+<g class="node" data-id="Sign" data-label="cosign sign" data-shape="rectangle">
+  <rect x="315.8974583333333" y="535.489" width="109.381" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="370.5879583333333" y="553.9390000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">cosign sign</text>
+</g>
+<g class="node" data-id="Rel" data-label="tag vX.Y.Z?" data-shape="diamond">
+  <polygon points="301.84950000000003,620.3889999999999 368.54,687.0794999999999 301.84950000000003,753.77 235.15900000000005,687.0794999999999" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="301.84950000000003" y="687.0794999999999" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">tag vX.Y.Z?</text>
+</g>
+<g class="node" data-id="Snapshot" data-label="GitHub snapshot" data-shape="rectangle">
+  <rect x="145.35670833333336" y="870.0699999999999" width="137.539" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="214.12620833333335" y="888.52" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">GitHub snapshot</text>
+</g>
+<g class="node" data-id="GH" data-label="GitHub Release" data-shape="rectangle">
+  <rect x="310.89570833333335" y="870.0699999999999" width="131.611" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="376.70120833333334" y="888.52" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">GitHub Release</text>
+</g>
+<g class="node" data-id="NPM" data-label="npm publish --access public" data-shape="rectangle">
+  <rect x="275.32770833333336" y="954.9699999999998" width="202.74699999999996" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="376.70120833333334" y="973.4199999999998" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">npm publish --access public</text>
+</g>
+<g class="node" data-id="Docs" data-label="deploy docsgen site" data-shape="rectangle">
+  <rect x="297.18720833333333" y="1039.87" width="159.028" height="36.900000000000006" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="0.75" />
+  <text x="376.70120833333334" y="1058.32" text-anchor="middle" font-size="13" font-weight="500" fill="#16181d" dy="4.55">deploy docsgen site</text>
+</g>
+</svg>

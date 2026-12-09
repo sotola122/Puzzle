@@ -1,0 +1,6 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+failed
+[WG_E_DIPSW_WIDTH] error line 1: width must be an integer from 1 to 12

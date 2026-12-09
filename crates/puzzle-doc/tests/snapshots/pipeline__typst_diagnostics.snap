@@ -1,0 +1,7 @@
+---
+source: crates/puzzle-doc/tests/pipeline.rs
+expression: diagnostics(&body.diagnostics)
+---
+index.md:42:25: [W_DOC_LINK_UNRESOLVED] link target #nowhere does not exist; written as text
+index.md:42:48: [W_DOC_HTML_TAG_LITERAL] unsupported inline HTML tag <kbd>; written as text
+index.md:42:57: [W_DOC_HTML_TAG_LITERAL] unsupported inline HTML tag </kbd>; written as text

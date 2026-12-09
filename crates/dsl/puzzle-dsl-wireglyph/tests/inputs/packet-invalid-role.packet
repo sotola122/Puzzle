@@ -1,0 +1,8 @@
+title: Bits
+cols: 1
+Byte1: Flags
+  bitsView: detail
+  bitOrder: lsb0
+  bits:
+  b0: bit0 = 1 @data role=flag
+  b1: bit1 = 0 @data role=flag

@@ -1,0 +1,28 @@
+---
+source: crates/dsl/puzzle-dsl-tessaline/tests/snapshots.rs
+expression: out
+---
+## validation
+IF_E_VALIDATE Error must be a non-empty string. [info.version]
+IF_E_VALIDATE Error schema reference not found: Missing [operations[1].response.schema]
+
+## syntax
+IF_E_PARSE Error illegal placement of ':' indicator at line 2, column 2 @2:2 []
+
+## table id
+IF_E_UNKNOWN_TABLE Error unknown table id "adress" in include.tables; the ids are overview, address, metadata, bindings, delivery, retry, gatt-service, gatt-characteristics, gatt-descriptors, gatt-procedures, parameters[.<group>], request, response, message, messages[.<n>], characteristic-value[.<n>], descriptor-value[.<n>], responses, errors, examples []
+
+## empty filter
+IF_E_EMPTY_FILTER Error No operations matched the current filter []
+
+## several operations
+IF_E_SVG_MULTI_OP Error SVG output is limited to a single operation. Use renderer: html for the full spec, or set operation: <id> to export one operation as SVG. []
+
+## missing file
+E_DSL_FILE_NOT_FOUND Error apidoc block: source file not found: other.yml []
+
+## renderer
+E_DSL_RENDER Error apidoc block: renderer must be "html" or "svg" when set. []
+
+## fence syntax
+E_DSL_RENDER Error unclosed bracket '[' at line 1, column 9 @1:9 []

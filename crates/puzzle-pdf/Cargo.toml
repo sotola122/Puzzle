@@ -1,0 +1,24 @@
+[package]
+name = "puzzle-pdf"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+puzzle-theme.workspace = true
+puzzle-diag.workspace = true
+typst = "=0.15.1"
+typst-layout = "=0.15.1"
+typst-pdf = "=0.15.1"
+typst-kit = { version = "=0.15.1", default-features = false, features = ["scan-fonts"] }
+comemo = "0.5"
+time = "0.3"
+
+[dev-dependencies]
+pdf_oxide = "=0.3.78"
+
+[lints]
+workspace = true

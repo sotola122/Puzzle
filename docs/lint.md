@@ -1,0 +1,167 @@
+# Linting
+
+`puzzle lint` checks the Japanese prose of your Markdown sources. It has 35 rules. Rule ids, options and messages follow [textlint](https://textlint.github.io/) and its rule sets `textlint-rule-preset-ja-spacing`, `textlint-rule-preset-ja-technical-writing` and `textlint-rule-prh`, so a configuration moves over by name. The rules are built into Puzzle; there is nothing else to install, except a dictionary for the rules that read parts of speech.
+
+```text
+$ puzzle lint
+guide/src/index.md
+  5:1  ✓ error  サーバ => サーバー
+末尾の長音を付ける                                      prh
+  5:4  ✓ error  原則として、全角文字どうしの間にスペースを入れません。  ja-spacing/ja-no-space-between-full-width
+  5:6  ✓ error  WiFi => Wi-Fi                                           prh
+
+✖ 3 problems (3 errors, 0 warnings, 0 infos)
+✓ 3 fixable problems.
+Try to run: $ puzzle lint --fix
+[E_LINT_FAILURE] 3 lint problems in 1 file
+```
+
+A mark `✓` means the finding can be fixed with `--fix`. The command exits with 1 when it finds anything.
+
+## Files checked
+
+`[lint] patterns` is a list of globs relative to the workspace. By default it is `<root>/src/**/*.md` of every enabled target; `--target` limits the run to some targets. The lint reads the source files directly; it does not expand includes, so every file is checked once, with line numbers of that file. `[lint] enabled = false` turns `puzzle lint` into a no-op, and `[verify] lint = true` makes `puzzle verify` run it first.
+
+## Choosing rules
+
+Rules are switched on in `config/build-profile.toml`:
+
+```toml
+[lint]
+presets = ["ja-spacing"]
+prh = ["config/terms.yml"]
+
+[lint.rules]
+# switch a rule off
+ja-no-space-around-parentheses = false
+# or give it options
+ja-space-around-code = { before = true, after = true }
+```
+
+- `presets` switches on a group of rules with the options textlint's preset gives them. There are two groups, `ja-spacing` and `ja-technical-writing`.
+- `[lint.rules]` maps a rule id to `false` (off), `true` (on, with the preset's options, or the rule's own defaults when no preset applies) or a table of options. Options override the preset's values for that rule.
+- `prh` lists prh dictionaries. The `prh` rule is on when the list is not empty.
+- `validate-section-refs` is always on.
+- Rule keys may carry textlint's prefixes: `ja-spacing/ja-space-around-code`, `preset-ja-spacing/...` and `@textlint-rule/...` are the same as the bare id. A key that is not one of the 35 ids gives the warning `W_LINT_RULE_UNAVAILABLE` and is ignored.
+
+The new workspace from `puzzle init` has `presets = ["ja-spacing"]`.
+
+## The rules
+
+### `ja-spacing` (10 rules)
+
+Spaces between Japanese and other characters.
+
+| Rule | Checks | Fix |
+| --- | --- | --- |
+| `ja-nakaguro-or-halfwidth-space-between-katakana` | Katakana words are joined with `・` or a half-width space | |
+| `ja-no-space-around-parentheses` | No spaces inside or outside full-width brackets | yes |
+| `ja-no-space-between-full-width` | No spaces between full-width characters | yes |
+| `ja-space-between-half-and-full-width` | Space between half-width and full-width characters. The option `space` chooses whether one is required or not | yes |
+| `ja-space-after-exclamation` | After `！`, a full-width space when another sentence follows | yes |
+| `ja-space-after-question` | The same for `？` | yes |
+| `ja-space-around-code` | Spaces around inline code | yes |
+| `ja-space-around-emphasis` | Spaces around emphasis | yes |
+| `ja-space-around-link` | Spaces around links | yes |
+| `ja-space-around-strong` | Spaces around strong text | yes |
+
+The four `ja-space-around-*` rules forbid spaces by default. The options `before` and `after` (booleans) require a space on that side instead:
+
+```toml
+[lint.rules]
+ja-space-around-code = { before = true, after = true }
+```
+
+### `ja-technical-writing` (22 rules)
+
+Rules for technical prose. The column "Dictionary" marks the rules that read parts of speech and need the [dictionary](#the-morphological-analysis-dictionary).
+
+| Rule | Checks | Dictionary | Fix |
+| --- | --- | --- | --- |
+| `sentence-length` | Sentence length. Option `max`, 100 with the preset | | |
+| `max-comma` | Number of `,` in a sentence. Option `max`, 3 with the preset | | |
+| `max-ten` | Number of `、` in a sentence. Option `max`, 3 with the preset | yes | |
+| `max-kanji-continuous-len` | A run of kanji. Option `max`, 6 with the preset | | |
+| `no-mix-dearu-desumasu` | である調 and ですます調 mixed. Options `preferInHeader`, `preferInBody` (`ですます` with the preset), `preferInList` (`である`), `strict` | yes | |
+| `ja-no-mixed-period` | A sentence that does not end in `periodMark` (`。` by default). Options `periodMark`, `allowPeriodMarks`, `allowEmojiAtEnd`, `forceAppendPeriod`, `checkFootnote`, `allowNodeTypes` | | yes |
+| `arabic-kanji-numbers` | Mixed Arabic and kanji numerals | | yes |
+| `no-doubled-conjunction` | The same conjunction at the start of consecutive sentences | yes | |
+| `no-doubled-conjunctive-particle-ga` | The conjunctive particle が twice in a sentence | yes | |
+| `no-double-negative-ja` | Double negatives | yes | |
+| `no-doubled-joshi` | The same particle twice in a row. Options `min_interval`, `strict`, `allow`, `separatorChars` | yes | |
+| `no-dropping-the-ra` | ら抜き言葉 | yes | |
+| `no-nfd` | Decomposed (NFD) Unicode characters | | yes |
+| `no-exclamation-question-mark` | `!`, `！`, `?` and `？` | | |
+| `no-hankaku-kana` | Half-width katakana | | yes |
+| `no-invalid-control-character` | Control characters | | yes |
+| `no-unmatched-pair` | A bracket or quote without its partner | | |
+| `no-zero-width-spaces` | Zero-width spaces | | yes |
+| `ja-unnatural-alphabet` | Alphabet characters that look out of place inside Japanese words | | |
+| `ja-no-weak-phrase` | Weak phrases such as 〜かもしれない | yes | |
+| `ja-no-successive-word` | The same word twice in a row | yes | |
+| `ja-no-abusage` | Common misuse of words | yes | yes |
+| `ja-no-redundant-expression` | Redundant phrases | yes | yes |
+
+Options use textlint's names. For example:
+
+```toml
+[lint.rules]
+sentence-length = { max = 80 }
+no-mix-dearu-desumasu = { preferInBody = "である" }
+```
+
+### `prh` (1 rule)
+
+Word substitution from dictionaries; see below. Findings are fixable.
+
+### `validate-section-refs` (1 rule)
+
+Reports `§` followed by a digit or a space. Always on. Not fixable.
+
+## prh dictionaries
+
+A prh dictionary is a YAML file, listed in `[lint] prh`. Each rule gives the expected spelling and what to replace:
+
+```yaml
+version: 1
+rules:
+  - expected: サーバー
+    pattern: /サーバ(?!ー)/
+    prh: 末尾の長音を付ける
+  - expected: Wi-Fi
+    patterns:
+      - WiFi
+      - Wifi
+```
+
+`pattern` (or `patterns`) is a plain string or a `/regex/`. A rule with only `expected` matches that word in other letter cases and character widths. `prh` is the message shown for the rule. `specs` holds `from`/`to` pairs that are checked when the dictionary is loaded; a pair that fails stops the lint with `E_LINT_DICTIONARY`. Dictionary paths are relative to the workspace, and `imports` pulls in other dictionaries. Findings are reported as `pattern => expected`, and `--fix` writes the expected spelling.
+
+Write patterns so they do not match their own fix: `/サーバ(?!ー)/` and not `サーバ`, which would also match the `サーバ` inside `サーバー` and make `--fix` append a second `ー`.
+
+## The morphological analysis dictionary
+
+Rules that read parts of speech need a dictionary: a [Vibrato](https://github.com/daac-tools/vibrato)-compiled IPADIC. Download `ipadic-mecab-2_7_0.tar.xz` from the Vibrato releases, unpack it, and point `[lint] dictionary` at `system.dic.zst` (the compressed file works as it is):
+
+```toml
+[lint]
+presets = ["ja-spacing", "ja-technical-writing"]
+dictionary = "config/dict/system.dic.zst"
+```
+
+Puzzle never downloads a dictionary and does not include one. If a rule that needs it is on and no dictionary is set, `puzzle lint` stops with `E_LINT_DICTIONARY`, and the message lists the rules:
+
+```text
+[E_LINT_DICTIONARY] no morphological analysis dictionary is set, which these rules need: max-ten, no-mix-dearu-desumasu, ...
+  hint: set `[lint] dictionary` to a vibrato-compiled IPADIC (system.dic or system.dic.zst)
+```
+
+Either set the dictionary or switch those rules off in `[lint.rules]`. With only `ja-spacing` and `prh`, no dictionary is needed.
+
+## Fixing
+
+`puzzle lint --fix` applies the fixes of the rules marked above, one rule after another, and reports what is left. Review the diff in version control. Findings that have no fix stay in the report.
+
+```text
+$ puzzle lint --fix
+✔ Fixed 4 problems
+```

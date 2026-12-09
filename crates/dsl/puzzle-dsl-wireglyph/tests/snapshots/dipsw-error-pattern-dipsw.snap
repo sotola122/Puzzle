@@ -1,0 +1,6 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+failed
+[WG_E_DIPSW_PATTERN] error line 3: pattern 0b101 has 3 bits, width is 4

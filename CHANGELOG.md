@@ -1,0 +1,80 @@
+# Changelog
+
+All notable changes to Puzzle are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, a minor version may change behaviour.
+
+## 0.1.5 - 2026-12-08
+
+### Fixed
+
+- `puzzle migrate` recognises the technical-blue theme of a version 1 profile by its id, whatever the scope in front of it (any scope but `local`), and writes `[theme] id = "@puzzle/blueprint"`. Other `@<scope>/<id>` themes are not copied, and a note says so. Its messages show only the theme id and never the scope.
+- `NOTICE` carries the full MIT permission notice for the ported libraries, the Octicons icons and the lint rule data, and states that the vendored WaveDrom code is used under Apache-2.0. The third-party licence page says where `EPL-2.0.txt` is in a release archive. `docs/install.md` pins the version examples to 0.1.5.
+- With `[tables] directives = false`, a `<!-- pdf-table: ... -->` comment is ignored without checking its names, as `docs/writing.md` says. A misspelt name used to be reported as an error even though the comment had no effect.
+- A `<!-- pdf-table: ... -->` comment above an `html` fence now applies to the first table in the fence, as it does above a raw HTML table. It used to be dropped.
+- Rounding the column widths of a table with very many columns no longer gives one column a negative width. The remainder is now spread over the columns one unit at a time instead of being taken from the widest one.
+- `puzzle format --section-numbers add` and `update` take a document's first H1 as its title and every later H1 as a chapter, as the build does. An included file that begins with an H1 used to be numbered as if the H1 were not there, so its sections were written one chapter behind what the build shows. Such an H1 now gets a number (`# 3. Part`) and counts as a chapter. The title is left alone. `remove` takes the same walk, so it strips the number of such an H1 in an included file too and leaves only the document's own title alone; a file that no document includes is still handled alone.
+- `puzzle format` no longer repeats the work for every place a file is included. A file included many times, or a ladder of files that each include the next twice, was numbered again at every place, so the time grew with the number of places and not the number of files; each file is now numbered once and every later place only advances the numbers. Includes nested deeper than 64 files fail the document with `E_DOC_PARSE` and its include line, instead of exhausting the stack.
+- `puzzle format` checks the depth of includes also where a file is included again: a deep file that was numbered under a shallow include and is included again under a deep one now fails the document with `E_DOC_PARSE`, whichever route comes first, instead of passing. A document whose walk failed (too deep, an overflow, a missing or circular include) now leaves every file it includes unwritten, whichever target holds the file and wherever it stands in the walk. A file that another, valid target holds, and a shared file outside every target's folder, used to be numbered for that target or on their own and written with numbers that disagree with the build.
+- `puzzle format` no longer overflows a counter. A ladder of shared includes with more than `u32::MAX` sections used to wrap or panic; it now fails the document with `E_DOC_PARSE` (`more sections than a section number can count`) and writes nothing. A file included again is checked as numbering it again would be, also at the levels that a shallower heading resets (`###` and then `##`): it used to pass when only the shallowest level fitted.
+- An alert taller than a page no longer overflows the page. Alerts up to 100 mm tall still stay on one page; a taller one flows across pages, with its title kept with the first lines of the text and the coloured rule drawn on every page.
+- Rebuilt draw.io 26 labels no longer end a wrapped line wider than the label's box: the space between two words now counts toward the line's width, and is dropped only where the line breaks.
+
+### Changed
+
+- The HTML stylesheet of `@puzzle/blueprint` is written anew to follow the PDF layout: the header block, contents, headings, tables, alerts, code, figures and footnotes match the PDF's colours and rules. Code blocks in HTML have no line numbers.
+
+## 0.1.4 - 2026-12-07
+
+### Added
+
+- `dipsw` fences draw DIP switch settings as a table: one row per setting, a cell per switch showing ON, OFF or don't-care, then the meaning and an optional note. The `title:` line is the figure caption, as for `packet`, `registermap` and `memorymap`.
+
+### Fixed
+
+- `puzzle format --section-numbers add` and `update` number the sections of a document in the order the build does, across the files its index includes, instead of starting again at 1 in every file. An included section file that begins with `## 2.` is no longer rewritten to `## 1.`; `--check` and `--dry-run` report only the files whose numbers differ from the build's.
+- Several `<!-- pdf-table: ... -->` comments stacked above one table now all apply. The last one used to replace the earlier ones, so `compact` from one comment and `landscape` from the next reached the table alone or not at all. Blank lines inside the stack and before the table are allowed; any other block, text or comment ends the stack, and directives above that break do not apply to the table below. When `allow-break` and `keep-together` are both named, the table stays on one page, as in the TypeScript predecessor.
+
+## 0.1.3 - 2026-12-07
+
+### Added
+
+- Alert titles show an icon for their kind in PDF and HTML: an information circle for a note, a light bulb for a tip, a speech bubble for important, a warning triangle for a warning and a stop sign for caution. The icons are GitHub Primer Octicons (MIT), stored in the theme, so a theme can replace them.
+
+### Fixed
+
+- `puzzle format --section-numbers update` and `remove` no longer eat numbers that belong to the title, such as `3.4 GHz` in an H4. They remove only numbers in the heading's level shape (`1.` for H2, `1.2.` for H3, with or without the final dot as `[numbering] style` says), and remove all of them, so `## 1. 1. Overview` becomes `## Overview`. Running them twice gives the same result as running them once. The build removes source numbers by the same rule.
+- Draw.io labels keep every line with draw.io 26. draw.io 26 cuts multi-line and wrapped HTML labels to one line ending in `...` in the text that Typst draws; Puzzle now rebuilds those labels from the HTML label. Exports made with draw.io 32 are unchanged.
+- Long inline code such as `sensor_reading_cache` no longer stretches the justified Japanese line before it. Inline code can now break after `_ . / : -` and between a lowercase and a capital letter. Copied or extracted text still gives the identifier whole.
+- Inline code in a table cell is set at the cell's text size, with the same light fill as in body text. It was larger than the cell text.
+- PDF tables narrower than the page are now as wide as the text area, so the rule under a table matches its top rule.
+
+### Changed
+
+- A section number in the other `[numbering] style` is now part of the title: with `style = "1"`, `update` turns `## 1. Overview` into `## 1 1. Overview`. To switch styles, run `puzzle format --section-numbers remove` before changing `[numbering] style`.
+- Code blocks are set in a light grey box with a thin border and a line-number column, and they break across pages. Inline code gets the same light fill. The HTML theme matches.
+- PDF table columns are sized by their content, like a browser's automatic table layout, instead of in near-equal shares. Short codes such as IDs stay on one line, and prose columns get the remaining width. Tables that fit the page keep their natural widths. Short katakana words no longer split inside a cell.
+- The draw.io export cache is rebuilt once, because the export revision changed.
+
+## 0.1.2 - 2026-12-07
+
+### Fixed
+
+- Draw.io drawings export with both draw.io 26.x and 32.x. Puzzle no longer passes `--theme` or `--page-index`, which mean different things or do not exist in 26.x. It takes the light colours from the SVG itself and exports each page of a multi-page drawing on its own.
+- A failed draw.io export now reports draw.io's exit status and the last lines of its output instead of only "wrote no SVG".
+
+## 0.1.1 - 2026-12-06
+
+### Fixed
+
+- The Linux binary runs on glibc 2.35 and later. The 0.1.0 binary needed glibc 2.43 and did not start on older systems such as Ubuntu 22.04 and 24.04.
+
+## 0.1.0 - 2026-12-06
+
+First release. Binaries for Linux x86_64 and Windows x86_64.
+
+### Added
+
+- `puzzle build` builds each target of a workspace into PDF, through an embedded Typst engine, and into a self-contained HTML file.
+- Bundled diagram and table renderers: Mermaid flowcharts and sequence, state and class diagrams, packet layouts, register maps, memory maps, interface specification tables and WaveDrom timing diagrams. Draw.io drawings are exported with the draw.io desktop application.
+- The bundled theme `@puzzle/blueprint`: covers with seven geometric patterns, running headers and footers, a watermark, a confidentiality mark, a table of contents and a revision history.
+- `puzzle lint` with 35 Japanese prose rules, `puzzle format` and `puzzle unnumber`.
+- `puzzle init`, `migrate`, `assets`, `watch` (live preview), `verify`, `clean`, `theme` and `schema`.

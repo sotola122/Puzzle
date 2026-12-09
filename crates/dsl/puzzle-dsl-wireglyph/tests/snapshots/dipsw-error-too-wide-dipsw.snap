@@ -1,0 +1,6 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+failed
+[WG_E_DIPSW_TOO_WIDE] error: switch columns leave no room for labels; reduce width or font size

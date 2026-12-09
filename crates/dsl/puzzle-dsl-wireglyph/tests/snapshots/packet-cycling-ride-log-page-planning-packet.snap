@@ -1,0 +1,965 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+alt: Bicycle computer ride log export
+pages: 3
+--- page 1 (604.724409448819 x 605.0978267716537 px)
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200.741" role="img" aria-label="Bicycle computer ride log export page 1" class="packet-diagram-svg" width="160mm" height="160.0988mm">
+<style><![CDATA[.packet-diagram-svg text{font-family:'Intel One Mono','Noto Sans Mono CJK JP',monospace;}]]></style>
+<defs>
+<marker id="pkt-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#a4a9b1"/>
+</marker>
+</defs>
+<rect x="20" y="12" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="12" x2="20" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="12" x2="92.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="12" x2="165" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="12" x2="237.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="12" x2="310" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="12" x2="382.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="12" x2="455" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="12" x2="527.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="12" x2="600" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="12" x2="672.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="12" x2="745" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="12" x2="817.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="12" x2="890" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="12" x2="962.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="12" x2="1035" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="12" x2="1107.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="12" x2="1180" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B1</text>
+<text x="128.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B2</text>
+<text x="201.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B3</text>
+<text x="273.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B4</text>
+<text x="346.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B5</text>
+<text x="418.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B6</text>
+<text x="491.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B7</text>
+<text x="563.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B8</text>
+<text x="636.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B9</text>
+<text x="708.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B10</text>
+<text x="781.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B11</text>
+<text x="853.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B12</text>
+<text x="926.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B13</text>
+<text x="998.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B14</text>
+<text x="1071.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B15</text>
+<text x="1143.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B16</text>
+<rect x="20" y="36" width="290" height="155.16204166666665" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="165" y="72.1354" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Log Magic</text>
+<text x="165" y="110.58595" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<text x="165" y="149.117225" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x52494445</text>
+<rect x="310" y="36" width="145" height="155.16204166666665" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="382.5" y="69.0048" font-size="22.0048" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Log Version</text>
+<text x="382.5" y="106.67269999999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">2B</text>
+<text x="382.5" y="145.20397499999999" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x0102</text>
+<rect x="455" y="36" width="290" height="155.16204166666665" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="600" y="72.1354" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Start Time</text>
+<text x="600" y="110.58595" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<text x="600" y="149.117225" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x66F0B3C8</text>
+<rect x="745" y="36" width="145" height="155.16204166666665" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="817.5" y="68.16666666666666" font-size="21.166666666666664" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"><tspan x="817.5">Sample </tspan><tspan x="817.5" dy="29.63333333333333">Count</tspan></text>
+<text x="817.5" y="135.25836666666666" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">2B</text>
+<text x="817.5" y="173.78964166666665" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">20</text>
+<rect x="890" y="36" width="290" height="155.16204166666665" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1035" y="72.1354" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Rider Weight Grams</text>
+<text x="1035" y="110.58595" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="20" y="203.16204166666665" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="203.16204166666665" x2="20" y2="227.16204166666665" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="203.16204166666665" x2="92.5" y2="227.16204166666665" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="203.16204166666665" x2="165" y2="227.16204166666665" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="203.16204166666665" x2="237.5" y2="227.16204166666665" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="203.16204166666665" x2="310" y2="227.16204166666665" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="203.16204166666665" x2="382.5" y2="227.16204166666665" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="203.16204166666665" x2="455" y2="227.16204166666665" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="203.16204166666665" x2="527.5" y2="227.16204166666665" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="203.16204166666665" x2="600" y2="227.16204166666665" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="203.16204166666665" x2="672.5" y2="227.16204166666665" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="203.16204166666665" x2="745" y2="227.16204166666665" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="203.16204166666665" x2="817.5" y2="227.16204166666665" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="203.16204166666665" x2="890" y2="227.16204166666665" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="203.16204166666665" x2="962.5" y2="227.16204166666665" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="203.16204166666665" x2="1035" y2="227.16204166666665" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="203.16204166666665" x2="1107.5" y2="227.16204166666665" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="203.16204166666665" x2="1180" y2="227.16204166666665" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="218.16204166666665" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B17</text>
+<text x="128.75" y="218.16204166666665" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B18</text>
+<text x="201.25" y="218.16204166666665" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B19</text>
+<text x="273.75" y="218.16204166666665" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B20</text>
+<text x="346.25" y="218.16204166666665" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B21</text>
+<text x="418.75" y="218.16204166666665" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B22</text>
+<text x="491.25" y="218.16204166666665" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B23</text>
+<text x="563.75" y="218.16204166666665" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B24</text>
+<text x="636.25" y="218.16204166666665" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B25</text>
+<text x="708.75" y="218.16204166666665" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B26</text>
+<text x="781.25" y="218.16204166666665" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B27</text>
+<text x="853.75" y="218.16204166666665" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B28</text>
+<text x="926.25" y="218.16204166666665" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B29</text>
+<text x="998.75" y="218.16204166666665" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B30</text>
+<text x="1071.25" y="218.16204166666665" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B31</text>
+<text x="1143.75" y="218.16204166666665" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B32</text>
+<rect x="20" y="227.16204166666665" width="72.5" height="167.41204166666665" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="56.25" y="259.32870833333334" font-size="21.166666666666664" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace"><tspan x="56.25">Whee</tspan><tspan x="56.25" dy="29.63333333333333">l Size</tspan></text>
+<text x="56.25" y="326.4204083333333" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">1B</text>
+<text x="56.25" y="364.95168333333334" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x1B</text>
+<rect x="92.5" y="227.16204166666665" width="1087.5" height="167.41204166666665" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="636.25" y="263.29744166666666" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Bike Name</text>
+<text x="636.25" y="301.7479916666666" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">15B</text>
+<rect x="20" y="797.8580833333333" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="797.8580833333333" x2="20" y2="821.8580833333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="797.8580833333333" x2="92.5" y2="821.8580833333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="797.8580833333333" x2="165" y2="821.8580833333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="797.8580833333333" x2="237.5" y2="821.8580833333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="797.8580833333333" x2="310" y2="821.8580833333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="797.8580833333333" x2="382.5" y2="821.8580833333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="797.8580833333333" x2="455" y2="821.8580833333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="797.8580833333333" x2="527.5" y2="821.8580833333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="797.8580833333333" x2="600" y2="821.8580833333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="797.8580833333333" x2="672.5" y2="821.8580833333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="797.8580833333333" x2="745" y2="821.8580833333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="797.8580833333333" x2="817.5" y2="821.8580833333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="797.8580833333333" x2="890" y2="821.8580833333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="797.8580833333333" x2="962.5" y2="821.8580833333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="797.8580833333333" x2="1035" y2="821.8580833333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="797.8580833333333" x2="1107.5" y2="821.8580833333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="797.8580833333333" x2="1180" y2="821.8580833333333" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="812.8580833333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B33</text>
+<text x="128.75" y="812.8580833333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B34</text>
+<text x="201.25" y="812.8580833333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B35</text>
+<text x="273.75" y="812.8580833333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B36</text>
+<text x="346.25" y="812.8580833333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B37</text>
+<text x="418.75" y="812.8580833333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B38</text>
+<text x="491.25" y="812.8580833333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B39</text>
+<text x="563.75" y="812.8580833333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B40</text>
+<text x="636.25" y="812.8580833333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B41</text>
+<text x="708.75" y="812.8580833333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B42</text>
+<text x="781.25" y="812.8580833333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B43</text>
+<text x="853.75" y="812.8580833333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B44</text>
+<text x="926.25" y="812.8580833333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B45</text>
+<text x="998.75" y="812.8580833333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B46</text>
+<text x="1071.25" y="812.8580833333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B47</text>
+<text x="1143.75" y="812.8580833333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B48</text>
+<rect x="20" y="821.8580833333333" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="165" y="857.9934833333333" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 1 Time</text>
+<text x="165" y="896.4440333333333" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="310" y="821.8580833333333" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="455" y="857.9934833333333" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 1 Distance</text>
+<text x="455" y="896.4440333333333" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="600" y="821.8580833333333" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="745" y="857.9934833333333" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 1 Energy</text>
+<text x="745" y="896.4440333333333" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="890" y="821.8580833333333" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1035" y="857.9934833333333" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 1 Flags</text>
+<text x="1035" y="896.4440333333333" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="20" y="925.4857083333333" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="925.4857083333333" x2="20" y2="949.4857083333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="925.4857083333333" x2="92.5" y2="949.4857083333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="925.4857083333333" x2="165" y2="949.4857083333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="925.4857083333333" x2="237.5" y2="949.4857083333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="925.4857083333333" x2="310" y2="949.4857083333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="925.4857083333333" x2="382.5" y2="949.4857083333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="925.4857083333333" x2="455" y2="949.4857083333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="925.4857083333333" x2="527.5" y2="949.4857083333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="925.4857083333333" x2="600" y2="949.4857083333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="925.4857083333333" x2="672.5" y2="949.4857083333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="925.4857083333333" x2="745" y2="949.4857083333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="925.4857083333333" x2="817.5" y2="949.4857083333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="925.4857083333333" x2="890" y2="949.4857083333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="925.4857083333333" x2="962.5" y2="949.4857083333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="925.4857083333333" x2="1035" y2="949.4857083333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="925.4857083333333" x2="1107.5" y2="949.4857083333333" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="925.4857083333333" x2="1180" y2="949.4857083333333" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="940.4857083333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B49</text>
+<text x="128.75" y="940.4857083333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B50</text>
+<text x="201.25" y="940.4857083333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B51</text>
+<text x="273.75" y="940.4857083333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B52</text>
+<text x="346.25" y="940.4857083333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B53</text>
+<text x="418.75" y="940.4857083333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B54</text>
+<text x="491.25" y="940.4857083333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B55</text>
+<text x="563.75" y="940.4857083333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B56</text>
+<text x="636.25" y="940.4857083333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B57</text>
+<text x="708.75" y="940.4857083333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B58</text>
+<text x="781.25" y="940.4857083333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B59</text>
+<text x="853.75" y="940.4857083333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B60</text>
+<text x="926.25" y="940.4857083333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B61</text>
+<text x="998.75" y="940.4857083333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B62</text>
+<text x="1071.25" y="940.4857083333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B63</text>
+<text x="1143.75" y="940.4857083333333" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B64</text>
+<rect x="20" y="949.4857083333333" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="165" y="985.6211083333333" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 2 Time</text>
+<text x="165" y="1024.0716583333333" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="310" y="949.4857083333333" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="455" y="985.6211083333333" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 2 Distance</text>
+<text x="455" y="1024.0716583333333" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="600" y="949.4857083333333" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="745" y="985.6211083333333" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 2 Energy</text>
+<text x="745" y="1024.0716583333333" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="890" y="949.4857083333333" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1035" y="985.6211083333333" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 2 Flags</text>
+<text x="1035" y="1024.0716583333333" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="20" y="1053.1133333333332" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="1053.1133333333332" x2="20" y2="1077.1133333333332" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="1053.1133333333332" x2="92.5" y2="1077.1133333333332" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="1053.1133333333332" x2="165" y2="1077.1133333333332" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="1053.1133333333332" x2="237.5" y2="1077.1133333333332" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="1053.1133333333332" x2="310" y2="1077.1133333333332" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="1053.1133333333332" x2="382.5" y2="1077.1133333333332" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="1053.1133333333332" x2="455" y2="1077.1133333333332" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="1053.1133333333332" x2="527.5" y2="1077.1133333333332" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="1053.1133333333332" x2="600" y2="1077.1133333333332" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="1053.1133333333332" x2="672.5" y2="1077.1133333333332" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="1053.1133333333332" x2="745" y2="1077.1133333333332" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="1053.1133333333332" x2="817.5" y2="1077.1133333333332" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="1053.1133333333332" x2="890" y2="1077.1133333333332" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="1053.1133333333332" x2="962.5" y2="1077.1133333333332" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="1053.1133333333332" x2="1035" y2="1077.1133333333332" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="1053.1133333333332" x2="1107.5" y2="1077.1133333333332" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="1053.1133333333332" x2="1180" y2="1077.1133333333332" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="1068.1133333333332" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B65</text>
+<text x="128.75" y="1068.1133333333332" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B66</text>
+<text x="201.25" y="1068.1133333333332" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B67</text>
+<text x="273.75" y="1068.1133333333332" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B68</text>
+<text x="346.25" y="1068.1133333333332" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B69</text>
+<text x="418.75" y="1068.1133333333332" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B70</text>
+<text x="491.25" y="1068.1133333333332" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B71</text>
+<text x="563.75" y="1068.1133333333332" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B72</text>
+<text x="636.25" y="1068.1133333333332" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B73</text>
+<text x="708.75" y="1068.1133333333332" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B74</text>
+<text x="781.25" y="1068.1133333333332" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B75</text>
+<text x="853.75" y="1068.1133333333332" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B76</text>
+<text x="926.25" y="1068.1133333333332" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B77</text>
+<text x="998.75" y="1068.1133333333332" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B78</text>
+<text x="1071.25" y="1068.1133333333332" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B79</text>
+<text x="1143.75" y="1068.1133333333332" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B80</text>
+<rect x="20" y="1077.1133333333332" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="165" y="1113.2487333333333" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 3 Time</text>
+<text x="165" y="1151.6992833333331" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="310" y="1077.1133333333332" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="455" y="1113.2487333333333" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 3 Distance</text>
+<text x="455" y="1151.6992833333331" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="600" y="1077.1133333333332" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="745" y="1113.2487333333333" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 3 Energy</text>
+<text x="745" y="1151.6992833333331" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="890" y="1077.1133333333332" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1035" y="1113.2487333333333" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 3 Flags</text>
+<text x="1035" y="1151.6992833333331" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<polyline points="56.25,394.57 56.25,418.57 310.00,418.57 310.00,442.57" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#pkt-arrow)" data-connector-kind="dotted"/>
+<rect x="20" y="442.57" width="580" height="295.28399999999993" rx="6" fill="#ffffff" stroke="#a0b3d0" stroke-width="1.4" class="detail-panel"/>
+<rect x="20" y="442.57" width="580" height="49.072875" rx="6" fill="#e1e7f0" stroke="#a0b3d0" stroke-width="1.2"/>
+<line x1="20" y1="491.642875" x2="600" y2="491.642875" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="34" y="477.0283" font-size="26.4583" font-weight="700" fill="#223b60" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Wheel Size detail</text>
+<rect x="446" y="450.87725" width="140" height="32.458375" rx="16.2291875" fill="#ffffff" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="516" y="475.04395" font-size="21.1667" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">from B17</text>
+<rect x="34" y="505.642875" width="552" height="216.21112499999995" fill="#ffffff" stroke="#d9e1ec" stroke-width="1.2"/>
+<line x1="188.56" y1="505.642875" x2="188.56" y2="721.8539999999999" stroke="#d9e1ec" stroke-width="1"/>
+<line x1="442.48" y1="505.642875" x2="442.48" y2="721.8539999999999" stroke="#d9e1ec" stroke-width="1"/>
+<g data-bit-preset="data">
+<text x="44" y="537.132475" font-size="22.4896" fill="#16181d" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">bit[7-4]</text>
+<text x="200.56" y="537.132475" font-size="22.4896" font-weight="700" fill="#223b60" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Rim</text>
+<text x="576" y="537.132475" font-size="22.4896" fill="#16181d" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4bit</text>
+<text x="200.56" y="563.921575" font-size="21.1667" fill="#5f6570" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">7</text>
+</g>
+<line x1="34" y1="577.71325" x2="586" y2="577.71325" stroke="#d9e1ec" stroke-width="1"/>
+<g data-bit-preset="note">
+<text x="44" y="609.20285" font-size="22.4896" fill="#16181d" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">bit[3-2]</text>
+<text x="200.56" y="609.20285" font-size="22.4896" font-weight="700" fill="#223b60" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Tyre</text>
+<text x="576" y="609.20285" font-size="22.4896" fill="#16181d" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">2bit</text>
+<text x="200.56" y="635.99195" font-size="21.1667" fill="#5f6570" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">1</text>
+</g>
+<line x1="34" y1="649.783625" x2="586" y2="649.783625" stroke="#d9e1ec" stroke-width="1"/>
+<g data-bit-preset="accent">
+<text x="44" y="681.273225" font-size="22.4896" fill="#16181d" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">bit[1-0]</text>
+<text x="200.56" y="681.273225" font-size="22.4896" font-weight="700" fill="#223b60" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Units</text>
+<text x="576" y="681.273225" font-size="22.4896" fill="#16181d" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">2bit</text>
+<text x="200.56" y="708.062325" font-size="21.1667" fill="#5f6570" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">3</text>
+</g>
+</svg>
+--- page 2 (604.724409448819 x 650.8176377952757 px)
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1291.4665" role="img" aria-label="Bicycle computer ride log export page 2" class="packet-diagram-svg" width="160mm" height="172.1955mm">
+<style><![CDATA[.packet-diagram-svg text{font-family:'Intel One Mono','Noto Sans Mono CJK JP',monospace;}]]></style>
+<defs>
+<marker id="pkt-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#a4a9b1"/>
+</marker>
+</defs>
+<rect x="20" y="12" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="12" x2="20" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="12" x2="92.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="12" x2="165" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="12" x2="237.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="12" x2="310" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="12" x2="382.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="12" x2="455" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="12" x2="527.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="12" x2="600" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="12" x2="672.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="12" x2="745" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="12" x2="817.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="12" x2="890" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="12" x2="962.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="12" x2="1035" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="12" x2="1107.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="12" x2="1180" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B81</text>
+<text x="128.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B82</text>
+<text x="201.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B83</text>
+<text x="273.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B84</text>
+<text x="346.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B85</text>
+<text x="418.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B86</text>
+<text x="491.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B87</text>
+<text x="563.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B88</text>
+<text x="636.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B89</text>
+<text x="708.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B90</text>
+<text x="781.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B91</text>
+<text x="853.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B92</text>
+<text x="926.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B93</text>
+<text x="998.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B94</text>
+<text x="1071.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B95</text>
+<text x="1143.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B96</text>
+<rect x="20" y="36" width="290" height="103.877625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="165" y="72.1354" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 4 Time</text>
+<text x="165" y="110.58595" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="310" y="36" width="290" height="103.877625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="455" y="72.1354" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 4 Distance</text>
+<text x="455" y="110.58595" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="600" y="36" width="290" height="103.877625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="745" y="72.1354" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 4 Energy</text>
+<text x="745" y="110.58595" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="890" y="36" width="290" height="103.877625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1035" y="72.1354" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 4 Flags</text>
+<text x="1035" y="110.58595" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="20" y="505.70074999999997" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="505.70074999999997" x2="20" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="505.70074999999997" x2="92.5" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="505.70074999999997" x2="165" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="505.70074999999997" x2="237.5" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="505.70074999999997" x2="310" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="505.70074999999997" x2="382.5" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="505.70074999999997" x2="455" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="505.70074999999997" x2="527.5" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="505.70074999999997" x2="600" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="505.70074999999997" x2="672.5" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="505.70074999999997" x2="745" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="505.70074999999997" x2="817.5" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="505.70074999999997" x2="890" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="505.70074999999997" x2="962.5" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="505.70074999999997" x2="1035" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="505.70074999999997" x2="1107.5" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="505.70074999999997" x2="1180" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B97</text>
+<text x="128.75" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B98</text>
+<text x="201.25" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B99</text>
+<text x="273.75" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B100</text>
+<text x="346.25" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B101</text>
+<text x="418.75" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B102</text>
+<text x="491.25" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B103</text>
+<text x="563.75" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B104</text>
+<text x="636.25" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B105</text>
+<text x="708.75" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B106</text>
+<text x="781.25" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B107</text>
+<text x="853.75" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B108</text>
+<text x="926.25" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B109</text>
+<text x="998.75" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B110</text>
+<text x="1071.25" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B111</text>
+<text x="1143.75" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B112</text>
+<rect x="20" y="529.70075" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="165" y="565.83615" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 5 Time</text>
+<text x="165" y="604.2867" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="310" y="529.70075" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="455" y="565.83615" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 5 Distance</text>
+<text x="455" y="604.2867" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="600" y="529.70075" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="745" y="565.83615" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 5 Energy</text>
+<text x="745" y="604.2867" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="890" y="529.70075" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1035" y="565.83615" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 5 Flags</text>
+<text x="1035" y="604.2867" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="20" y="633.3283749999999" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="633.3283749999999" x2="20" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="633.3283749999999" x2="92.5" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="633.3283749999999" x2="165" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="633.3283749999999" x2="237.5" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="633.3283749999999" x2="310" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="633.3283749999999" x2="382.5" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="633.3283749999999" x2="455" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="633.3283749999999" x2="527.5" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="633.3283749999999" x2="600" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="633.3283749999999" x2="672.5" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="633.3283749999999" x2="745" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="633.3283749999999" x2="817.5" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="633.3283749999999" x2="890" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="633.3283749999999" x2="962.5" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="633.3283749999999" x2="1035" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="633.3283749999999" x2="1107.5" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="633.3283749999999" x2="1180" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B113</text>
+<text x="128.75" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B114</text>
+<text x="201.25" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B115</text>
+<text x="273.75" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B116</text>
+<text x="346.25" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B117</text>
+<text x="418.75" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B118</text>
+<text x="491.25" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B119</text>
+<text x="563.75" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B120</text>
+<text x="636.25" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B121</text>
+<text x="708.75" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B122</text>
+<text x="781.25" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B123</text>
+<text x="853.75" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B124</text>
+<text x="926.25" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B125</text>
+<text x="998.75" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B126</text>
+<text x="1071.25" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B127</text>
+<text x="1143.75" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B128</text>
+<rect x="20" y="657.3283749999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="165" y="693.4637749999999" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 6 Time</text>
+<text x="165" y="731.914325" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="310" y="657.3283749999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="455" y="693.4637749999999" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 6 Distance</text>
+<text x="455" y="731.914325" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="600" y="657.3283749999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="745" y="693.4637749999999" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 6 Energy</text>
+<text x="745" y="731.914325" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="890" y="657.3283749999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1035" y="693.4637749999999" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 6 Flags</text>
+<text x="1035" y="731.914325" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="20" y="760.9559999999999" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="760.9559999999999" x2="20" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="760.9559999999999" x2="92.5" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="760.9559999999999" x2="165" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="760.9559999999999" x2="237.5" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="760.9559999999999" x2="310" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="760.9559999999999" x2="382.5" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="760.9559999999999" x2="455" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="760.9559999999999" x2="527.5" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="760.9559999999999" x2="600" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="760.9559999999999" x2="672.5" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="760.9559999999999" x2="745" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="760.9559999999999" x2="817.5" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="760.9559999999999" x2="890" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="760.9559999999999" x2="962.5" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="760.9559999999999" x2="1035" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="760.9559999999999" x2="1107.5" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="760.9559999999999" x2="1180" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B129</text>
+<text x="128.75" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B130</text>
+<text x="201.25" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B131</text>
+<text x="273.75" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B132</text>
+<text x="346.25" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B133</text>
+<text x="418.75" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B134</text>
+<text x="491.25" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B135</text>
+<text x="563.75" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B136</text>
+<text x="636.25" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B137</text>
+<text x="708.75" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B138</text>
+<text x="781.25" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B139</text>
+<text x="853.75" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B140</text>
+<text x="926.25" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B141</text>
+<text x="998.75" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B142</text>
+<text x="1071.25" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B143</text>
+<text x="1143.75" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B144</text>
+<rect x="20" y="784.9559999999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="165" y="821.0913999999999" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 7 Time</text>
+<text x="165" y="859.5419499999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="310" y="784.9559999999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="455" y="821.0913999999999" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 7 Distance</text>
+<text x="455" y="859.5419499999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="600" y="784.9559999999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="745" y="821.0913999999999" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 7 Energy</text>
+<text x="745" y="859.5419499999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="890" y="784.9559999999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1035" y="821.0913999999999" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 7 Flags</text>
+<text x="1035" y="859.5419499999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="20" y="888.5836249999999" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="888.5836249999999" x2="20" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="888.5836249999999" x2="92.5" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="888.5836249999999" x2="165" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="888.5836249999999" x2="237.5" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="888.5836249999999" x2="310" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="888.5836249999999" x2="382.5" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="888.5836249999999" x2="455" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="888.5836249999999" x2="527.5" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="888.5836249999999" x2="600" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="888.5836249999999" x2="672.5" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="888.5836249999999" x2="745" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="888.5836249999999" x2="817.5" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="888.5836249999999" x2="890" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="888.5836249999999" x2="962.5" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="888.5836249999999" x2="1035" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="888.5836249999999" x2="1107.5" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="888.5836249999999" x2="1180" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B145</text>
+<text x="128.75" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B146</text>
+<text x="201.25" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B147</text>
+<text x="273.75" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B148</text>
+<text x="346.25" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B149</text>
+<text x="418.75" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B150</text>
+<text x="491.25" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B151</text>
+<text x="563.75" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B152</text>
+<text x="636.25" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B153</text>
+<text x="708.75" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B154</text>
+<text x="781.25" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B155</text>
+<text x="853.75" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B156</text>
+<text x="926.25" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B157</text>
+<text x="998.75" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B158</text>
+<text x="1071.25" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B159</text>
+<text x="1143.75" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B160</text>
+<rect x="20" y="912.5836249999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="165" y="948.7190249999999" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 8 Time</text>
+<text x="165" y="987.1695749999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="310" y="912.5836249999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="455" y="948.7190249999999" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 8 Distance</text>
+<text x="455" y="987.1695749999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="600" y="912.5836249999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="745" y="948.7190249999999" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 8 Energy</text>
+<text x="745" y="987.1695749999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="890" y="912.5836249999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1035" y="948.7190249999999" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 8 Flags</text>
+<text x="1035" y="987.1695749999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="20" y="1016.2112499999998" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="1016.2112499999998" x2="20" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="1016.2112499999998" x2="92.5" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="1016.2112499999998" x2="165" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="1016.2112499999998" x2="237.5" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="1016.2112499999998" x2="310" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="1016.2112499999998" x2="382.5" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="1016.2112499999998" x2="455" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="1016.2112499999998" x2="527.5" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="1016.2112499999998" x2="600" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="1016.2112499999998" x2="672.5" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="1016.2112499999998" x2="745" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="1016.2112499999998" x2="817.5" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="1016.2112499999998" x2="890" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="1016.2112499999998" x2="962.5" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="1016.2112499999998" x2="1035" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="1016.2112499999998" x2="1107.5" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="1016.2112499999998" x2="1180" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B161</text>
+<text x="128.75" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B162</text>
+<text x="201.25" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B163</text>
+<text x="273.75" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B164</text>
+<text x="346.25" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B165</text>
+<text x="418.75" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B166</text>
+<text x="491.25" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B167</text>
+<text x="563.75" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B168</text>
+<text x="636.25" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B169</text>
+<text x="708.75" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B170</text>
+<text x="781.25" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B171</text>
+<text x="853.75" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B172</text>
+<text x="926.25" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B173</text>
+<text x="998.75" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B174</text>
+<text x="1071.25" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B175</text>
+<text x="1143.75" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B176</text>
+<rect x="20" y="1040.2112499999998" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="165" y="1076.34665" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 9 Time</text>
+<text x="165" y="1114.7971999999997" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="310" y="1040.2112499999998" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="455" y="1076.34665" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 9 Distance</text>
+<text x="455" y="1114.7971999999997" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="600" y="1040.2112499999998" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="745" y="1076.34665" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 9 Energy</text>
+<text x="745" y="1114.7971999999997" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="890" y="1040.2112499999998" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1035" y="1076.34665" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 9 Flags</text>
+<text x="1035" y="1114.7971999999997" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="20" y="1143.838875" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="1143.838875" x2="20" y2="1167.838875" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="1143.838875" x2="92.5" y2="1167.838875" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="1143.838875" x2="165" y2="1167.838875" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="1143.838875" x2="237.5" y2="1167.838875" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="1143.838875" x2="310" y2="1167.838875" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="1143.838875" x2="382.5" y2="1167.838875" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="1143.838875" x2="455" y2="1167.838875" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="1143.838875" x2="527.5" y2="1167.838875" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="1143.838875" x2="600" y2="1167.838875" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="1143.838875" x2="672.5" y2="1167.838875" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="1143.838875" x2="745" y2="1167.838875" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="1143.838875" x2="817.5" y2="1167.838875" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="1143.838875" x2="890" y2="1167.838875" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="1143.838875" x2="962.5" y2="1167.838875" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="1143.838875" x2="1035" y2="1167.838875" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="1143.838875" x2="1107.5" y2="1167.838875" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="1143.838875" x2="1180" y2="1167.838875" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="1158.838875" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B177</text>
+<text x="128.75" y="1158.838875" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B178</text>
+<text x="201.25" y="1158.838875" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B179</text>
+<text x="273.75" y="1158.838875" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B180</text>
+<text x="346.25" y="1158.838875" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B181</text>
+<text x="418.75" y="1158.838875" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B182</text>
+<text x="491.25" y="1158.838875" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B183</text>
+<text x="563.75" y="1158.838875" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B184</text>
+<text x="636.25" y="1158.838875" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B185</text>
+<text x="708.75" y="1158.838875" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B186</text>
+<text x="781.25" y="1158.838875" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B187</text>
+<text x="853.75" y="1158.838875" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B188</text>
+<text x="926.25" y="1158.838875" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B189</text>
+<text x="998.75" y="1158.838875" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B190</text>
+<text x="1071.25" y="1158.838875" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B191</text>
+<text x="1143.75" y="1158.838875" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B192</text>
+<rect x="20" y="1167.838875" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="165" y="1203.974275" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 10 Time</text>
+<text x="165" y="1242.4248249999998" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="310" y="1167.838875" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="455" y="1203.974275" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 10 Distance</text>
+<text x="455" y="1242.4248249999998" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="600" y="1167.838875" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="745" y="1203.974275" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 10 Energy</text>
+<text x="745" y="1242.4248249999998" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="890" y="1167.838875" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1035" y="1203.974275" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 10 Flags</text>
+<text x="1035" y="1242.4248249999998" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<polyline points="1035.00,139.88 1035.00,163.88 600.00,163.88 600.00,187.88" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="10 6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#pkt-arrow)" data-connector-kind="dashed"/>
+<rect x="20" y="187.88" width="1160" height="257.823125" rx="6" fill="#ffffff" stroke="#a0b3d0" stroke-width="1.4" class="detail-panel"/>
+<rect x="20" y="187.88" width="1160" height="49.072875" rx="6" fill="#e1e7f0" stroke="#a0b3d0" stroke-width="1.2"/>
+<line x1="20" y1="236.952875" x2="1180" y2="236.952875" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="34" y="222.3383" font-size="26.4583" font-weight="700" fill="#223b60" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 4 Flags bit detail</text>
+<rect x="1026" y="196.18725" width="140" height="32.458375" rx="16.2291875" fill="#ffffff" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="1096" y="220.35395" font-size="21.1667" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">from B93-96</text>
+<rect x="34" y="250.952875" width="1132" height="178.75025" fill="#ffffff" stroke="#d9e1ec" stroke-width="1.2"/>
+<line x1="411.3333333333333" y1="250.952875" x2="411.3333333333333" y2="429.703125" stroke="#d9e1ec" stroke-width="1"/>
+<line x1="788.6666666666666" y1="250.952875" x2="788.6666666666666" y2="429.703125" stroke="#d9e1ec" stroke-width="1"/>
+<line x1="34" y1="340.328" x2="1166" y2="340.328" stroke="#d9e1ec" stroke-width="1"/>
+<g data-bit-preset="data">
+<text x="44" y="279.119575" font-size="21.1667" font-weight="700" fill="#223b60" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">b0</text>
+<text x="44" y="305.57795" font-size="21.1667" fill="#16181d" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Moving</text>
+<text x="44" y="332.03632500000003" font-size="21.1667" fill="#5f6570" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">1</text>
+</g>
+<g data-bit-preset="muted">
+<text x="421.3333333333333" y="279.119575" font-size="21.1667" font-weight="700" fill="#223b60" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">b1</text>
+<text x="421.3333333333333" y="305.57795" font-size="21.1667" fill="#16181d" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Braking</text>
+<text x="421.3333333333333" y="332.03632500000003" font-size="21.1667" fill="#5f6570" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0</text>
+</g>
+<g data-bit-preset="muted">
+<text x="798.6666666666666" y="279.119575" font-size="21.1667" font-weight="700" fill="#223b60" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">b2</text>
+<text x="798.6666666666666" y="305.57795" font-size="21.1667" fill="#16181d" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Coasting</text>
+<text x="798.6666666666666" y="332.03632500000003" font-size="21.1667" fill="#5f6570" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0</text>
+</g>
+<g data-bit-preset="accent">
+<text x="44" y="368.49469999999997" font-size="21.1667" font-weight="700" fill="#223b60" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">b3</text>
+<text x="44" y="394.95307499999996" font-size="21.1667" fill="#16181d" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sprint</text>
+<text x="44" y="421.41144999999995" font-size="21.1667" fill="#5f6570" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">1</text>
+</g>
+<g data-bit-preset="note">
+<text x="421.3333333333333" y="368.49469999999997" font-size="21.1667" font-weight="700" fill="#223b60" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">b7-b4</text>
+<text x="421.3333333333333" y="394.95307499999996" font-size="21.1667" fill="#16181d" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Cadence Band</text>
+<text x="421.3333333333333" y="421.41144999999995" font-size="21.1667" fill="#5f6570" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">5</text>
+</g>
+</svg>
+--- page 3 (604.724409448819 x 586.5014173228348 px)
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1163.8389" role="img" aria-label="Bicycle computer ride log export page 3" class="packet-diagram-svg" width="160mm" height="155.1785mm">
+<style><![CDATA[.packet-diagram-svg text{font-family:'Intel One Mono','Noto Sans Mono CJK JP',monospace;}]]></style>
+<defs>
+<marker id="pkt-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#a4a9b1"/>
+</marker>
+</defs>
+<rect x="20" y="12" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="12" x2="20" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="12" x2="92.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="12" x2="165" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="12" x2="237.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="12" x2="310" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="12" x2="382.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="12" x2="455" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="12" x2="527.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="12" x2="600" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="12" x2="672.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="12" x2="745" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="12" x2="817.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="12" x2="890" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="12" x2="962.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="12" x2="1035" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="12" x2="1107.5" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="12" x2="1180" y2="36" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B193</text>
+<text x="128.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B194</text>
+<text x="201.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B195</text>
+<text x="273.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B196</text>
+<text x="346.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B197</text>
+<text x="418.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B198</text>
+<text x="491.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B199</text>
+<text x="563.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B200</text>
+<text x="636.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B201</text>
+<text x="708.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B202</text>
+<text x="781.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B203</text>
+<text x="853.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B204</text>
+<text x="926.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B205</text>
+<text x="998.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B206</text>
+<text x="1071.25" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B207</text>
+<text x="1143.75" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B208</text>
+<rect x="20" y="36" width="290" height="103.877625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="165" y="72.1354" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 11 Time</text>
+<text x="165" y="110.58595" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="310" y="36" width="290" height="103.877625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="455" y="72.1354" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 11 Distance</text>
+<text x="455" y="110.58595" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="600" y="36" width="290" height="103.877625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="745" y="72.1354" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 11 Energy</text>
+<text x="745" y="110.58595" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="890" y="36" width="290" height="103.877625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1035" y="72.1354" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 11 Flags</text>
+<text x="1035" y="110.58595" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="20" y="505.70074999999997" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="505.70074999999997" x2="20" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="505.70074999999997" x2="92.5" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="505.70074999999997" x2="165" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="505.70074999999997" x2="237.5" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="505.70074999999997" x2="310" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="505.70074999999997" x2="382.5" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="505.70074999999997" x2="455" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="505.70074999999997" x2="527.5" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="505.70074999999997" x2="600" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="505.70074999999997" x2="672.5" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="505.70074999999997" x2="745" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="505.70074999999997" x2="817.5" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="505.70074999999997" x2="890" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="505.70074999999997" x2="962.5" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="505.70074999999997" x2="1035" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="505.70074999999997" x2="1107.5" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="505.70074999999997" x2="1180" y2="529.70075" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B209</text>
+<text x="128.75" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B210</text>
+<text x="201.25" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B211</text>
+<text x="273.75" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B212</text>
+<text x="346.25" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B213</text>
+<text x="418.75" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B214</text>
+<text x="491.25" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B215</text>
+<text x="563.75" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B216</text>
+<text x="636.25" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B217</text>
+<text x="708.75" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B218</text>
+<text x="781.25" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B219</text>
+<text x="853.75" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B220</text>
+<text x="926.25" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B221</text>
+<text x="998.75" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B222</text>
+<text x="1071.25" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B223</text>
+<text x="1143.75" y="520.70075" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B224</text>
+<rect x="20" y="529.70075" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="165" y="565.83615" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 12 Time</text>
+<text x="165" y="604.2867" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="310" y="529.70075" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="455" y="565.83615" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 12 Distance</text>
+<text x="455" y="604.2867" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="600" y="529.70075" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="745" y="565.83615" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 12 Energy</text>
+<text x="745" y="604.2867" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="890" y="529.70075" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1035" y="565.83615" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 12 Flags</text>
+<text x="1035" y="604.2867" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="20" y="633.3283749999999" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="633.3283749999999" x2="20" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="633.3283749999999" x2="92.5" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="633.3283749999999" x2="165" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="633.3283749999999" x2="237.5" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="633.3283749999999" x2="310" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="633.3283749999999" x2="382.5" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="633.3283749999999" x2="455" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="633.3283749999999" x2="527.5" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="633.3283749999999" x2="600" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="633.3283749999999" x2="672.5" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="633.3283749999999" x2="745" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="633.3283749999999" x2="817.5" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="633.3283749999999" x2="890" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="633.3283749999999" x2="962.5" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="633.3283749999999" x2="1035" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="633.3283749999999" x2="1107.5" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="633.3283749999999" x2="1180" y2="657.3283749999999" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B225</text>
+<text x="128.75" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B226</text>
+<text x="201.25" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B227</text>
+<text x="273.75" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B228</text>
+<text x="346.25" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B229</text>
+<text x="418.75" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B230</text>
+<text x="491.25" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B231</text>
+<text x="563.75" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B232</text>
+<text x="636.25" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B233</text>
+<text x="708.75" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B234</text>
+<text x="781.25" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B235</text>
+<text x="853.75" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B236</text>
+<text x="926.25" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B237</text>
+<text x="998.75" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B238</text>
+<text x="1071.25" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B239</text>
+<text x="1143.75" y="648.3283749999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B240</text>
+<rect x="20" y="657.3283749999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="165" y="693.4637749999999" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 13 Time</text>
+<text x="165" y="731.914325" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="310" y="657.3283749999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="455" y="693.4637749999999" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 13 Distance</text>
+<text x="455" y="731.914325" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="600" y="657.3283749999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="745" y="693.4637749999999" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 13 Energy</text>
+<text x="745" y="731.914325" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="890" y="657.3283749999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1035" y="693.4637749999999" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 13 Flags</text>
+<text x="1035" y="731.914325" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="20" y="760.9559999999999" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="760.9559999999999" x2="20" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="760.9559999999999" x2="92.5" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="760.9559999999999" x2="165" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="760.9559999999999" x2="237.5" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="760.9559999999999" x2="310" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="760.9559999999999" x2="382.5" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="760.9559999999999" x2="455" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="760.9559999999999" x2="527.5" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="760.9559999999999" x2="600" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="760.9559999999999" x2="672.5" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="760.9559999999999" x2="745" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="760.9559999999999" x2="817.5" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="760.9559999999999" x2="890" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="760.9559999999999" x2="962.5" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="760.9559999999999" x2="1035" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="760.9559999999999" x2="1107.5" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="760.9559999999999" x2="1180" y2="784.9559999999999" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B241</text>
+<text x="128.75" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B242</text>
+<text x="201.25" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B243</text>
+<text x="273.75" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B244</text>
+<text x="346.25" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B245</text>
+<text x="418.75" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B246</text>
+<text x="491.25" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B247</text>
+<text x="563.75" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B248</text>
+<text x="636.25" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B249</text>
+<text x="708.75" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B250</text>
+<text x="781.25" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B251</text>
+<text x="853.75" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B252</text>
+<text x="926.25" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B253</text>
+<text x="998.75" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B254</text>
+<text x="1071.25" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B255</text>
+<text x="1143.75" y="775.9559999999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B256</text>
+<rect x="20" y="784.9559999999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="165" y="821.0913999999999" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 14 Time</text>
+<text x="165" y="859.5419499999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="310" y="784.9559999999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="455" y="821.0913999999999" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 14 Distance</text>
+<text x="455" y="859.5419499999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="600" y="784.9559999999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="745" y="821.0913999999999" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 14 Energy</text>
+<text x="745" y="859.5419499999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="890" y="784.9559999999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1035" y="821.0913999999999" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 14 Flags</text>
+<text x="1035" y="859.5419499999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="20" y="888.5836249999999" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="888.5836249999999" x2="20" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="888.5836249999999" x2="92.5" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="888.5836249999999" x2="165" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="888.5836249999999" x2="237.5" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="888.5836249999999" x2="310" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="888.5836249999999" x2="382.5" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="888.5836249999999" x2="455" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="888.5836249999999" x2="527.5" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="888.5836249999999" x2="600" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="888.5836249999999" x2="672.5" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="888.5836249999999" x2="745" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="888.5836249999999" x2="817.5" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="888.5836249999999" x2="890" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="888.5836249999999" x2="962.5" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="888.5836249999999" x2="1035" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="888.5836249999999" x2="1107.5" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="888.5836249999999" x2="1180" y2="912.5836249999999" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B257</text>
+<text x="128.75" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B258</text>
+<text x="201.25" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B259</text>
+<text x="273.75" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B260</text>
+<text x="346.25" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B261</text>
+<text x="418.75" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B262</text>
+<text x="491.25" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B263</text>
+<text x="563.75" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B264</text>
+<text x="636.25" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B265</text>
+<text x="708.75" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B266</text>
+<text x="781.25" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B267</text>
+<text x="853.75" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B268</text>
+<text x="926.25" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B269</text>
+<text x="998.75" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B270</text>
+<text x="1071.25" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B271</text>
+<text x="1143.75" y="903.5836249999999" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B272</text>
+<rect x="20" y="912.5836249999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="165" y="948.7190249999999" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 15 Time</text>
+<text x="165" y="987.1695749999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="310" y="912.5836249999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="455" y="948.7190249999999" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 15 Distance</text>
+<text x="455" y="987.1695749999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="600" y="912.5836249999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="745" y="948.7190249999999" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 15 Energy</text>
+<text x="745" y="987.1695749999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="890" y="912.5836249999999" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1035" y="948.7190249999999" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 15 Flags</text>
+<text x="1035" y="987.1695749999999" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="20" y="1016.2112499999998" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="1016.2112499999998" x2="20" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="92.5" y1="1016.2112499999998" x2="92.5" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="165" y1="1016.2112499999998" x2="165" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="237.5" y1="1016.2112499999998" x2="237.5" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="310" y1="1016.2112499999998" x2="310" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="382.5" y1="1016.2112499999998" x2="382.5" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="455" y1="1016.2112499999998" x2="455" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="527.5" y1="1016.2112499999998" x2="527.5" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="600" y1="1016.2112499999998" x2="600" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="672.5" y1="1016.2112499999998" x2="672.5" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="745" y1="1016.2112499999998" x2="745" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="817.5" y1="1016.2112499999998" x2="817.5" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="890" y1="1016.2112499999998" x2="890" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="962.5" y1="1016.2112499999998" x2="962.5" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1035" y1="1016.2112499999998" x2="1035" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1107.5" y1="1016.2112499999998" x2="1107.5" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<line x1="1180" y1="1016.2112499999998" x2="1180" y2="1040.2112499999998" stroke="#c4d0e2" stroke-width="1"/>
+<text x="56.25" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B273</text>
+<text x="128.75" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B274</text>
+<text x="201.25" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B275</text>
+<text x="273.75" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B276</text>
+<text x="346.25" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B277</text>
+<text x="418.75" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B278</text>
+<text x="491.25" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B279</text>
+<text x="563.75" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B280</text>
+<text x="636.25" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B281</text>
+<text x="708.75" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B282</text>
+<text x="781.25" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B283</text>
+<text x="853.75" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B284</text>
+<text x="926.25" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B285</text>
+<text x="998.75" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B286</text>
+<text x="1071.25" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B287</text>
+<text x="1143.75" y="1031.2112499999998" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">B288</text>
+<rect x="20" y="1040.2112499999998" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="165" y="1076.34665" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 16 Time</text>
+<text x="165" y="1114.7971999999997" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="310" y="1040.2112499999998" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="455" y="1076.34665" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 16 Distance</text>
+<text x="455" y="1114.7971999999997" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="600" y="1040.2112499999998" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="745" y="1076.34665" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 16 Energy</text>
+<text x="745" y="1114.7971999999997" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<rect x="890" y="1040.2112499999998" width="290" height="91.627625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1035" y="1076.34665" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 16 Flags</text>
+<text x="1035" y="1114.7971999999997" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">4B</text>
+<polyline points="1035.00,139.88 1035.00,163.88 600.00,163.88 600.00,187.88" fill="none" stroke="#a4a9b1" stroke-width="1.2" stroke-dasharray="10 6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#pkt-arrow)" data-connector-kind="dashed"/>
+<rect x="20" y="187.88" width="1160" height="257.823125" rx="6" fill="#ffffff" stroke="#a0b3d0" stroke-width="1.4" class="detail-panel"/>
+<rect x="20" y="187.88" width="1160" height="49.072875" rx="6" fill="#e1e7f0" stroke="#a0b3d0" stroke-width="1.2"/>
+<line x1="20" y1="236.952875" x2="1180" y2="236.952875" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="34" y="222.3383" font-size="26.4583" font-weight="700" fill="#223b60" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sample 11 Flags bit detail</text>
+<rect x="1026" y="196.18725" width="140" height="32.458375" rx="16.2291875" fill="#ffffff" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="1096" y="220.35395" font-size="21.1667" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">from B205-208</text>
+<rect x="34" y="250.952875" width="1132" height="178.75025" fill="#ffffff" stroke="#d9e1ec" stroke-width="1.2"/>
+<line x1="411.3333333333333" y1="250.952875" x2="411.3333333333333" y2="429.703125" stroke="#d9e1ec" stroke-width="1"/>
+<line x1="788.6666666666666" y1="250.952875" x2="788.6666666666666" y2="429.703125" stroke="#d9e1ec" stroke-width="1"/>
+<line x1="34" y1="340.328" x2="1166" y2="340.328" stroke="#d9e1ec" stroke-width="1"/>
+<g data-bit-preset="data">
+<text x="44" y="279.119575" font-size="21.1667" font-weight="700" fill="#223b60" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">b0</text>
+<text x="44" y="305.57795" font-size="21.1667" fill="#16181d" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Moving</text>
+<text x="44" y="332.03632500000003" font-size="21.1667" fill="#5f6570" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">1</text>
+</g>
+<g data-bit-preset="muted">
+<text x="421.3333333333333" y="279.119575" font-size="21.1667" font-weight="700" fill="#223b60" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">b1</text>
+<text x="421.3333333333333" y="305.57795" font-size="21.1667" fill="#16181d" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Braking</text>
+<text x="421.3333333333333" y="332.03632500000003" font-size="21.1667" fill="#5f6570" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0</text>
+</g>
+<g data-bit-preset="muted">
+<text x="798.6666666666666" y="279.119575" font-size="21.1667" font-weight="700" fill="#223b60" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">b2</text>
+<text x="798.6666666666666" y="305.57795" font-size="21.1667" fill="#16181d" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Coasting</text>
+<text x="798.6666666666666" y="332.03632500000003" font-size="21.1667" fill="#5f6570" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0</text>
+</g>
+<g data-bit-preset="accent">
+<text x="44" y="368.49469999999997" font-size="21.1667" font-weight="700" fill="#223b60" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">b3</text>
+<text x="44" y="394.95307499999996" font-size="21.1667" fill="#16181d" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Sprint</text>
+<text x="44" y="421.41144999999995" font-size="21.1667" fill="#5f6570" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">1</text>
+</g>
+<g data-bit-preset="note">
+<text x="421.3333333333333" y="368.49469999999997" font-size="21.1667" font-weight="700" fill="#223b60" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">b7-b4</text>
+<text x="421.3333333333333" y="394.95307499999996" font-size="21.1667" fill="#16181d" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Cadence Band</text>
+<text x="421.3333333333333" y="421.41144999999995" font-size="21.1667" fill="#5f6570" text-anchor="start" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">5</text>
+</g>
+</svg>

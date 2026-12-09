@@ -1,0 +1,7 @@
+packet-beta
+title: Mermaid style header
+cols: 8
+wrap: none
+
+B1-4: Source @data role=src
+B5-8: Target @data role=dst

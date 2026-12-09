@@ -1,0 +1,38 @@
+---
+source: crates/dsl/puzzle-dsl-tessaline/tests/snapshots.rs
+expression: root
+---
+:root {
+  --if-bg: #ffffff;
+  --if-bg-soft: #f4f6f9;
+  --if-border: #ccd7e6;
+  --if-text: #16181d;
+  --if-muted: #5f6570;
+  --if-accent: #2b5797;
+  --if-accent-soft: #3aa0c8;
+  --if-table-header-bg: linear-gradient(90deg, #2b5797 0%, #3174ab 100%);
+  --if-table-header-text: #ffffff;
+  --if-table-row-bg: #ffffff;
+  --if-table-row-alt-bg: #f9fafc;
+  --if-table-row-hover-bg: #ecf0f6;
+  --if-table-border: #c4d0e2;
+  --if-code-bg: #ecf0f6;
+  --if-code-text: #233e66;
+  --if-chip-bg: #ecf0f6;
+  --if-chip-text: #2b5797;
+  --if-badge-bg: #f4f6f9;
+  --if-badge-text: #233e66;
+  --if-success-bg: #ecfdf5;
+  --if-success-text: #166534;
+  --if-info-bg: #eff6ff;
+  --if-info-text: #1d4ed8;
+  --if-warn-bg: #fff7ed;
+  --if-warn-text: #c2410c;
+  --if-danger-bg: #fef2f2;
+  --if-danger-text: #b91c1c;
+  --if-radius: 12px;
+  --if-font:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --if-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    monospace;

@@ -1,0 +1,16 @@
+// Every wave character: clocks, levels, unknown, high impedance, data, repeat, gap.
+{
+  signal: [
+    { name: "pclk", wave: "p......." },
+    { name: "nclk", wave: "n......." },
+    { name: "Pclk", wave: "P......." },
+    { name: "Nclk", wave: "N......." },
+    { name: "level", wave: "01010101" },
+    { name: "hold", wave: "0.1..0.." },
+    { name: "x/z", wave: "x.z.x.1." },
+    { name: "data", wave: "x.=.=.=x", data: ["A", "B", "C"] },
+    { name: "gap", wave: "0..|..1." },
+    { name: "up/down", wave: "udhHlL.." },
+    { name: "boxes", wave: "2345.6789" },
+  ],
+}

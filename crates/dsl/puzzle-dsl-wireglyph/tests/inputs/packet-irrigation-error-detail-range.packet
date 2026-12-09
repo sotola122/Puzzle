@@ -1,0 +1,16 @@
+title: Irrigation detail range errors
+cols: 8
+wrap: none
+ruler: byte
+
+B1: Zone @data role=zone
+  bitsView: detail
+  detailRange: B6-3
+  bits:
+    b0: Open = 1 @data role=flag
+B2-4: Schedule @note role=sched
+  bitsView: stack
+  detailRange: B5-12
+  bits:
+    b3-b0: Mode @data role=mode
+B5-8: Reserved @muted role=rsvd

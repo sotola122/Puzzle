@@ -1,0 +1,10 @@
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> Working : start
+  state Working {
+    [*] --> Read
+    Read --> Write : data
+    Write --> [*]
+  }
+  Working --> Idle : done
+  Idle --> [*]

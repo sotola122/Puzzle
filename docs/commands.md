@@ -1,0 +1,202 @@
+# Commands
+
+```text
+puzzle [OPTIONS] <COMMAND>
+```
+
+| Command | Purpose |
+| --- | --- |
+| [`init`](#puzzle-init) | Create a workspace, or add a document to one |
+| [`migrate`](#puzzle-migrate) | Convert a profile version 1 workspace |
+| [`build`](#puzzle-build) | Build PDF and HTML documents |
+| [`assets`](#puzzle-assets) | Export draw.io and WaveDrom sources to SVG only |
+| [`clean`](#puzzle-clean) | Remove generated files |
+| [`watch`](#puzzle-watch) | Rebuild on change and serve a preview |
+| [`verify`](#puzzle-verify) | Build the PDF and check it |
+| [`format`](#puzzle-format) | Format the Markdown sources |
+| [`unnumber`](#puzzle-unnumber) | Remove paragraph numbers from the sources |
+| [`lint`](#puzzle-lint) | Check the prose of the sources |
+| [`theme`](#puzzle-theme) | List, show and switch themes |
+| [`schema`](#puzzle-schema) | Print the JSON Schema of a configuration file |
+
+## Common options
+
+Every command accepts these:
+
+| Option | Meaning |
+| --- | --- |
+| `--cwd <DIR>` | Run as if started in this directory. The workspace is this directory; parents are not searched |
+| `--color <WHEN>` | `auto` (default), `always` or `never`. `auto` colours diagnostics when the output is a terminal and `NO_COLOR` is not set |
+| `-v`, `--verbose` | Print progress for each target. Repeat for more |
+| `-q`, `--quiet` | Print errors only |
+| `-h`, `--help` | Print help |
+| `-V`, `--version` | Print the version (on `puzzle` itself) |
+
+Commands that work on documents take `--target <ID>`. Repeat it to name several targets. Without it, every enabled target is used. An id that is not an enabled target is `E_TARGET_UNKNOWN`, and the message lists the enabled ones.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Success |
+| `1` | Failure: an error diagnostic, or a check that found something (`format --check`, `lint`, `verify`) |
+| `2` | Usage error: unknown option or command, options that cannot be combined, a missing required argument |
+
+Diagnostics are printed as `[CODE] message`, with `file:line:column` in front when the position is known, and an indented `hint:` line when there is one. Errors go to standard error. When a target has an error, its output is not written; other targets still build.
+
+## puzzle init
+
+```text
+puzzle init [--force] [--root <NAME>]
+```
+
+Without `--root`, creates `build-targets.toml` with the target `docs`, `config/build-profile.toml`, `config/assets/logo.svg`, `docs/src/index.md`, the two asset directories and `.gitignore`. If any of these exists, nothing is written and the command fails with `E_INIT_CONFLICT`; `--force` overwrites them.
+
+`--root <NAME>` adds the document `NAME` (lowercase letters, digits and `-`, used as both id and root). In a directory that is not a workspace yet, it creates the shared configuration and `NAME/` but no `docs/`. In a workspace, it leaves the configuration and the other documents alone, creates `NAME/` and appends a `[[targets]]` block to `build-targets.toml`. A duplicate id, or a `NAME/` directory that already has content, is `E_INIT_CONFLICT` even with `--force`.
+
+See [Getting started](getting-started.md).
+
+## puzzle migrate
+
+```text
+puzzle migrate [--dry-run]
+```
+
+Converts a workspace written for profile version 1. See [Migrating](migrating.md).
+
+## puzzle build
+
+```text
+puzzle build [--target <ID>]... [--format pdf|html|all]
+```
+
+Builds each target. `--format` defaults to `pdf`; `html` writes only the HTML file; `all` writes both. The output is `dist/<id>/<id>.pdf` and `.html`, or the target's `output` path. Draw.io and WaveDrom files are exported first. Targets build in parallel. Output is written to a temporary file and moved into place, so a failed build never leaves half a file.
+
+```text
+$ puzzle build --format all
+docs: dist/docs/docs.pdf (4 pages)
+docs: dist/docs/docs.html
+```
+
+## puzzle assets
+
+```text
+puzzle assets [--target <ID>]...
+```
+
+Exports `<root>/assets/resources/drawio/*.drawio` and `<root>/assets/resources/wavedrom/json/*.json` to SVG files in `<root>/assets/generated/`, and does nothing else. Useful to check a drawing without building the document.
+
+## puzzle clean
+
+```text
+puzzle clean [--target <ID>]...
+```
+
+With `--target`, removes that target's `.puzzle/<id>/`, its PDF and HTML, and `<root>/assets/generated/`. Without it, does the same for every enabled target and also removes the whole `.puzzle/` directory, including the caches. Run it after updating draw.io, because the draw.io cache is keyed on the drawing and not on the draw.io version.
+
+## puzzle watch
+
+```text
+puzzle watch [--target <ID>] [--port <N>]
+```
+
+Builds the PDF and the HTML, then serves them and rebuilds when something changes. `--target` can be left out when the workspace has exactly one enabled target; otherwise the command fails with `E_USAGE`. The server listens on `127.0.0.1` only:
+
+| URL | Content |
+| --- | --- |
+| `/` | The HTML document. The page reloads after each rebuild |
+| `/pdf` | The PDF |
+
+The port is `--port`, then `[preview] port`, which defaults to 8000. The watcher follows the files the last build read: the sources, included files, images, files read by diagrams, and the configuration files. Changes within 300 ms are merged into one rebuild. Editing the configuration reloads it. A broken edit shows its diagnostics in the browser, and the preview recovers when you fix it. Stop with Ctrl-C.
+
+## puzzle verify
+
+```text
+puzzle verify [--target <ID>]...
+```
+
+Builds the PDF of each target, then checks it. With `[verify] lint = true` the lint runs first. The checks:
+
+| Check | Passes when |
+| --- | --- |
+| `file` | The PDF was written |
+| `parse` | The PDF can be parsed |
+| `pages` | It has at least two pages |
+| `outline` | It has bookmarks |
+| `fonts` | Every font is embedded |
+| `text` | The text contains the document title |
+| `text-encoding` | The text has no U+FFFD replacement characters |
+
+A failed check is `E_VERIFY_FAILURE` and exit code 1.
+
+## puzzle format
+
+```text
+puzzle format [--target <ID>]... [--check | --dry-run] [--section-numbers add|update|remove]
+```
+
+Formats the Markdown sources in place. It keeps line breaks as written, and sets bulleted lists to the `[format] list-marker`, renumbers numbered lists and writes section numbers. Running it twice gives the same result as running it once.
+
+| Option | Meaning |
+| --- | --- |
+| `--check` | Write nothing. Exit with 1 and `E_FORMAT_CHECK` when a file would change |
+| `--dry-run` | Write nothing. List the files that would change and exit with 0 |
+| `--section-numbers <MODE>` | `add` writes numbers in the headings that lack them, `update` fixes numbers that are wrong, `remove` deletes them |
+
+`--check` and `--dry-run` cannot be combined (`E_USAGE`). Without `--section-numbers`, the numbers are added when `[numbering] enabled` is true, and left alone when it is false. The numbers have the shape `1.` for H2, `1.2.` for H3 and so on, or without the final dot with `[numbering] style = "1"`. Numbers in the other style are treated as part of the title. To change the style, run `--section-numbers remove` before changing the setting.
+
+Sections are numbered in the order of the document the build makes: the entry file `<root>/src/index.md` and the files it includes (`[include](…)`), with the counters carried from one file into the next. A section file that follows another in the index goes on from the last number of the file before it, not from 1. A file that is included in several places keeps the numbers of its first place. A file that a target's root holds is numbered by that target, even when another target includes it; a file that no document includes is numbered on its own. `--section-numbers remove` takes the same walk, so an H1 after the document's title is a chapter and loses its number even in an included file; only the document's own title (the first top-level H1 of the assembled document, which can come from an included file) is left alone. A file that no document includes is handled alone, and its first H1 is taken as a title. When an include is missing or circular, includes are nested more than 64 files deep, or the document has more sections than a section number can count, `format` reports `E_DOC_INCLUDE_NOT_FOUND`, `E_DOC_INCLUDE_CYCLE` or `E_DOC_PARSE` and writes none of that document's files, nor any file that its includes reach, whichever target holds that file. `--check` and `--dry-run` compare against these numbers.
+
+```text
+$ puzzle format --check
+would change docs/src/index.md
+1 file, 1 would change
+[E_FORMAT_CHECK] 1 file needs formatting
+```
+
+The files are `[format] patterns`, by default `<root>/src/**/*.md` of the selected targets. When `[format] enabled` is false, the command prints a message and does nothing.
+
+## puzzle unnumber
+
+```text
+puzzle unnumber [--target <ID>]... [--check | --dry-run]
+```
+
+Removes leading numbers such as `1.2.3 ` from body paragraphs, in place. Option meanings are as for `format`; `--check` fails with `E_UNNUMBER_CHECK`.
+
+## puzzle lint
+
+```text
+puzzle lint [--target <ID>]... [--fix]
+```
+
+Checks the Japanese prose of the sources with the rules set in `[lint]` ([Linting](lint.md)). The report has the same layout as textlint's `stylish` output. Any finding is `E_LINT_FAILURE` and exit code 1. `--fix` writes the repairs that rules can make and reports what remains. When `[lint] enabled` is false, the command prints a message and does nothing.
+
+## puzzle theme
+
+```text
+puzzle theme list
+puzzle theme show <ID>
+puzzle theme use [<ID>] [--cover <NAME>]
+```
+
+`list` prints the bundled themes with their cover patterns. `show` prints one theme's colours, fonts, page area and cover patterns. `<ID>` is `@puzzle/<id>`, or just `<id>` for a bundled theme.
+
+`use` edits `config/build-profile.toml`, keeping its comments and layout:
+
+| Call | Effect |
+| --- | --- |
+| `use <ID>` | Sets `[theme] id`. `[cover] theme` is kept, and the command fails with `E_COVER_UNKNOWN` when the new theme has no such pattern |
+| `use <ID> --cover <NAME>` | Sets both |
+| `use --cover <NAME>` | Sets the cover pattern within the current theme |
+| `use` | Asks for a theme and a cover pattern in a terminal; without a terminal it is `E_USAGE` |
+
+See [Themes](themes.md).
+
+## puzzle schema
+
+```text
+puzzle schema [profile|targets]
+```
+
+Prints the JSON Schema of `config/build-profile.toml` (the default) or `build-targets.toml` to standard output. See [Configuration](configuration.md#json-schema).

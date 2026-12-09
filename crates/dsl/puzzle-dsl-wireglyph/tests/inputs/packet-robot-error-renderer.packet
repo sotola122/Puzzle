@@ -1,0 +1,8 @@
+title: Robot command with an unknown renderer
+cols: 6
+wrap: none
+ruler: byte
+diagramRenderer: vector-canvas
+
+B1-2: Command @data role=cmd
+B3-6: Arguments @note role=args

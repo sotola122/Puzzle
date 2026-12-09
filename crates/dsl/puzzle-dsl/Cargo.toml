@@ -1,0 +1,21 @@
+[package]
+name = "puzzle-dsl"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+puzzle-diag.workspace = true
+puzzle-dsl-core = { path = "../puzzle-dsl-core" }
+# The renderer crates. Each port replaces the stub in `src/kinds/` that
+# corresponds to its crate; nothing else of this crate changes.
+puzzle-dsl-mermaid = { path = "../puzzle-dsl-mermaid" }
+puzzle-dsl-tessaline = { path = "../puzzle-dsl-tessaline" }
+puzzle-dsl-wavedrom = { path = "../puzzle-dsl-wavedrom" }
+puzzle-dsl-wireglyph = { path = "../puzzle-dsl-wireglyph" }
+
+[lints]
+workspace = true

@@ -1,0 +1,114 @@
+---
+source: crates/dsl/puzzle-dsl-tessaline/tests/snapshots.rs
+expression: selected
+---
+<section class="if-spec">
+<article class="if-operation" id="if-op-sensors-list">
+  <header class="if-operation__header">
+    <div class="if-kicker"><span class="if-chip if-chip--http">http</span><span class="if-chip if-chip--interface">api</span><span class="if-chip if-chip--pattern">requestResponse</span><span class="if-chip if-chip--tag">sensor</span><span class="if-chip if-chip--tag">read</span></div>
+    <h3 class="if-operation__title">List sensors</h3>
+    <div class="if-subtle"><code class="if-code">sensors.list</code></div>
+    <p class="if-operation__summary">Returns the sensors of one garden.</p>
+    
+  </header>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--errors">
+  <table class="if-error-table if-table--errors">
+    <thead>
+    <tr>
+      <th scope="col">Code</th>
+      <th scope="col">Status</th>
+      <th scope="col">Retryable</th>
+      <th scope="col">Description</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code class="if-code">GARDEN_UNKNOWN</code></td>
+      <td><span class="if-status if-status--4xx">404</span></td>
+      <td><span class="if-badge if-badge--retryable-no">Non-retryable</span></td>
+      <td>The garden does not exist.</td>
+    </tr>
+    <tr>
+      <td><code class="if-code">HUB_BUSY</code></td>
+      <td><span class="if-status if-status--5xx">503</span></td>
+      <td><span class="if-badge if-badge--retryable-yes">Retryable</span></td>
+      <td>The hub is rebooting.</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--address">
+  <table class="if-address-table if-table--address">
+    <thead>
+    <tr>
+      <th scope="col">Label</th>
+      <th scope="col">Kind</th>
+      <th scope="col">Method</th>
+      <th scope="col">Value</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Path</td>
+      <td>path</td>
+      <td>GET</td>
+      <td><code class="if-code">/v1/gardens/{gardenId}/sensors</code></td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+  <div class="if-table-wrap if-table-wrap--query-parameters">
+  <table class="if-field-table if-table--query-parameters">
+    <thead>
+    <tr>
+      <th scope="col">Field</th>
+      <th scope="col">Type</th>
+      <th scope="col">Required</th>
+      <th scope="col">Description</th>
+      <th scope="col">Example</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">limit</span></td>
+      <td><code class="if-code">integer</code></td>
+      <td><span class="if-badge if-badge--optional">Optional</span></td>
+      <td>Page size</td>
+      <td>25</td>
+    </tr>
+    <tr>
+      <td><span class="if-field-path" style="--if-depth:0">kind</span></td>
+      <td><code class="if-code">string&lt;moisture | temperature | light&gt;</code><div class="if-inline-list"><span class="if-inline-meta">Enum: moisture | temperature | light</span></div></td>
+      <td><span class="if-badge if-badge--optional">Optional</span></td>
+      <td>— · Enum: moisture | temperature | light</td>
+      <td>—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="if-section">
+<div class="if-example-grid"><div class="if-example-card">
+  <div class="if-example-card__header"><strong>Request</strong><span class="if-badge if-badge--example-role">request</span></div>
+  <pre class="if-example"><code>GET /v1/gardens/g-1/sensors?limit=2</code></pre>
+</div>
+<div class="if-example-card">
+  <div class="if-example-card__header"><strong>Response</strong><span class="if-badge if-badge--example-role">response</span></div>
+  <pre class="if-example"><code>{
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;s-1&quot;,
+      &quot;kind&quot;: &quot;moisture&quot;
+    }
+  ],
+  &quot;next&quot;: null
+}</code></pre>
+</div></div>
+</section>
+</article>
+</section>

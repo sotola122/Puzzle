@@ -1,0 +1,312 @@
+{
+ "spacing.md": [
+  {
+   "rule": "ja-spacing/ja-space-around-code",
+   "line": 8,
+   "column": 17,
+   "message": "インラインコードの前にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-around-code",
+   "line": 8,
+   "column": 24,
+   "message": "インラインコードの後にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-between-half-and-full-width",
+   "line": 10,
+   "column": 16,
+   "message": "原則として、全角文字と半角文字の間にスペースを入れます。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-between-full-width",
+   "line": 12,
+   "column": 4,
+   "message": "原則として、全角文字どうしの間にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-nakaguro-or-halfwidth-space-between-katakana",
+   "line": 14,
+   "column": 5,
+   "message": "カタカナ語間は中黒（・）または半角スペースを用いてカタカナ語を区切ります"
+  },
+  {
+   "rule": "ja-spacing/ja-nakaguro-or-halfwidth-space-between-katakana",
+   "line": 14,
+   "column": 10,
+   "message": "カタカナ語間は中黒（・）または半角スペースを用いてカタカナ語を区切ります"
+  },
+  {
+   "rule": "ja-spacing/ja-nakaguro-or-halfwidth-space-between-katakana",
+   "line": 14,
+   "column": 32,
+   "message": "カタカナ語間は中黒（・）または半角スペースを用いてカタカナ語を区切ります"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-around-parentheses",
+   "line": 16,
+   "column": 7,
+   "message": "かっこの外側、内側ともにスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-around-parentheses",
+   "line": 16,
+   "column": 9,
+   "message": "かっこの外側、内側ともにスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-around-parentheses",
+   "line": 16,
+   "column": 15,
+   "message": "かっこの外側、内側ともにスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-around-parentheses",
+   "line": 16,
+   "column": 17,
+   "message": "かっこの外側、内側ともにスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-around-parentheses",
+   "line": 16,
+   "column": 23,
+   "message": "かっこの外側、内側ともにスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-around-parentheses",
+   "line": 16,
+   "column": 28,
+   "message": "かっこの外側、内側ともにスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-around-parentheses",
+   "line": 16,
+   "column": 33,
+   "message": "かっこの外側、内側ともにスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-around-parentheses",
+   "line": 16,
+   "column": 37,
+   "message": "かっこの外側、内側ともにスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-between-half-and-full-width",
+   "line": 16,
+   "column": 43,
+   "message": "原則として、全角文字と半角文字の間にスペースを入れます。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-around-parentheses",
+   "line": 16,
+   "column": 47,
+   "message": "かっこの外側、内側ともにスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-around-parentheses",
+   "line": 16,
+   "column": 49,
+   "message": "かっこの外側、内側ともにスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-around-parentheses",
+   "line": 16,
+   "column": 51,
+   "message": "かっこの外側、内側ともにスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-around-parentheses",
+   "line": 16,
+   "column": 54,
+   "message": "かっこの外側、内側ともにスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-around-parentheses",
+   "line": 16,
+   "column": 56,
+   "message": "かっこの外側、内側ともにスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-after-exclamation",
+   "line": 18,
+   "column": 5,
+   "message": "文末に感嘆符を使用し、後に別の文が続く場合は、直後に全角スペースを挿入します。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-after-question",
+   "line": 18,
+   "column": 14,
+   "message": "文末に疑問符を使用し、後に別の文が続く場合は、直後に全角スペースを挿入します。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-around-code",
+   "line": 22,
+   "column": 24,
+   "message": "インラインコードの後にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-around-code",
+   "line": 22,
+   "column": 32,
+   "message": "インラインコードの前にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-around-emphasis",
+   "line": 24,
+   "column": 15,
+   "message": "強調の後にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-around-strong",
+   "line": 26,
+   "column": 23,
+   "message": "強い強調の後にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-around-link",
+   "line": 30,
+   "column": 59,
+   "message": "リンクの後にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-between-half-and-full-width",
+   "line": 32,
+   "column": 60,
+   "message": "原則として、全角文字と半角文字の間にスペースを入れます。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-around-parentheses",
+   "line": 45,
+   "column": 6,
+   "message": "かっこの外側、内側ともにスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-around-parentheses",
+   "line": 45,
+   "column": 10,
+   "message": "かっこの外側、内側ともにスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-between-full-width",
+   "line": 52,
+   "column": 16,
+   "message": "原則として、全角文字どうしの間にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-between-full-width",
+   "line": 54,
+   "column": 9,
+   "message": "原則として、全角文字どうしの間にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-around-parentheses",
+   "line": 55,
+   "column": 15,
+   "message": "かっこの外側、内側ともにスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-around-parentheses",
+   "line": 55,
+   "column": 18,
+   "message": "かっこの外側、内側ともにスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-between-half-and-full-width",
+   "line": 76,
+   "column": 1,
+   "message": "原則として、全角文字と半角文字の間にスペースを入れます。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-between-half-and-full-width",
+   "line": 76,
+   "column": 4,
+   "message": "原則として、全角文字と半角文字の間にスペースを入れます。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-between-full-width",
+   "line": 76,
+   "column": 24,
+   "message": "原則として、全角文字どうしの間にスペースを入れません。"
+  }
+ ],
+ "prh.md": [
+  {
+   "rule": "ja-spacing/ja-space-between-half-and-full-width",
+   "line": 3,
+   "column": 12,
+   "message": "原則として、全角文字と半角文字の間にスペースを入れます。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-between-half-and-full-width",
+   "line": 3,
+   "column": 22,
+   "message": "原則として、全角文字と半角文字の間にスペースを入れます。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-between-half-and-full-width",
+   "line": 3,
+   "column": 23,
+   "message": "原則として、全角文字と半角文字の間にスペースを入れます。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-between-half-and-full-width",
+   "line": 3,
+   "column": 33,
+   "message": "原則として、全角文字と半角文字の間にスペースを入れます。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-around-emphasis",
+   "line": 9,
+   "column": 10,
+   "message": "強調の後にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-around-strong",
+   "line": 9,
+   "column": 11,
+   "message": "強い強調の前にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-around-strong",
+   "line": 9,
+   "column": 23,
+   "message": "強い強調の後にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-around-link",
+   "line": 9,
+   "column": 24,
+   "message": "リンクの前にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-around-link",
+   "line": 9,
+   "column": 56,
+   "message": "リンクの後にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-around-code",
+   "line": 9,
+   "column": 57,
+   "message": "インラインコードの前にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-space-around-code",
+   "line": 9,
+   "column": 64,
+   "message": "インラインコードの後にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-between-full-width",
+   "line": 14,
+   "column": 5,
+   "message": "原則として、全角文字どうしの間にスペースを入れません。"
+  },
+  {
+   "rule": "ja-spacing/ja-no-space-between-full-width",
+   "line": 24,
+   "column": 18,
+   "message": "原則として、全角文字どうしの間にスペースを入れません。"
+  }
+ ]
+}

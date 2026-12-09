@@ -1,0 +1,1606 @@
+//! Process-level checks of the workspace commands: what they print, their
+//! exit codes, and which files they write. Every workspace is a temporary
+//! directory with made-up content, and nothing reads system fonts or the
+//! network.
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::print_stdout,
+    clippy::print_stderr,
+    reason = "integration tests fail by panicking"
+)]
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Output;
+
+use assert_cmd::cargo::cargo_bin_cmd;
+use tempfile::TempDir;
+
+struct Workspace {
+    dir: TempDir,
+}
+
+impl Workspace {
+    /// An empty directory.
+    fn empty() -> Self {
+        Self {
+            dir: tempfile::tempdir().unwrap(),
+        }
+    }
+
+    /// The seed `puzzle init` writes.
+    fn init() -> Self {
+        let ws = Self::empty();
+        let out = ws.run(&["init"]);
+        assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+        ws
+    }
+
+    fn path(&self, rel: &str) -> PathBuf {
+        self.dir.path().join(rel)
+    }
+
+    fn read(&self, rel: &str) -> String {
+        fs::read_to_string(self.path(rel)).unwrap()
+    }
+
+    fn write(&self, rel: &str, text: &str) {
+        let path = self.path(rel);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, text).unwrap();
+    }
+
+    fn exists(&self, rel: &str) -> bool {
+        self.path(rel).exists()
+    }
+
+    fn run(&self, args: &[&str]) -> Output {
+        run_in(self.dir.path(), args)
+    }
+}
+
+fn run_in(dir: &Path, args: &[&str]) -> Output {
+    cargo_bin_cmd!("puzzle")
+        .args(args)
+        .arg("--cwd")
+        .arg(dir)
+        .args(["--color", "never"])
+        .env_remove("PUZZLE_PROFILE")
+        .env_remove("SOURCE_DATE_EPOCH")
+        .env_remove("NO_COLOR")
+        .output()
+        .unwrap()
+}
+
+fn stdout(output: &Output) -> String {
+    String::from_utf8_lossy(&output.stdout).into_owned()
+}
+
+fn stderr(output: &Output) -> String {
+    String::from_utf8_lossy(&output.stderr).into_owned()
+}
+
+fn code(output: &Output) -> i32 {
+    output.status.code().expect("exited with a code")
+}
+
+/// A second document next to `docs`, for the commands that take `--target`.
+fn two_documents() -> Workspace {
+    let ws = Workspace::init();
+    let out = ws.run(&["init", "--root", "guide"]);
+    assert_eq!(code(&out), 0, "{}", stderr(&out));
+    ws
+}
+
+/// Only the bundled fonts, so a PDF build needs no font from the system.
+const BUNDLED_FONTS: &str =
+    "\n[fonts]\nbody = [\"Inter\"]\nheading = [\"Inter\"]\nmono = [\"Intel One Mono\"]\n";
+
+/// A document that makes the PDF template print nothing but Latin text: no
+/// front matter (the cover labels for document number, date and author are
+/// Japanese), no table of contents (its heading is Japanese), no revision
+/// history, stamps or figures. With the bundled fonts only, the build then
+/// needs no CJK font from the system.
+const LATIN_DOCUMENT: &str = "# Sample Manual\n\n## Overview\n\nThis document has plain text only.\n\n## Details\n\nMore plain text.\n";
+
+fn buildable() -> Workspace {
+    let ws = Workspace::init();
+    let profile = ws.read("config/build-profile.toml");
+    ws.write(
+        "config/build-profile.toml",
+        &format!("{profile}\n[toc]\nenabled = false\n{BUNDLED_FONTS}"),
+    );
+    ws.write("docs/src/index.md", LATIN_DOCUMENT);
+    ws
+}
+
+/// The base names of the fonts a PDF embeds, without the subset prefix.
+fn pdf_fonts(path: &Path) -> Vec<String> {
+    let document = lopdf::Document::load(path).unwrap();
+    let mut names: Vec<String> = document
+        .objects
+        .values()
+        .filter_map(|object| object.as_dict().ok())
+        .filter(|dict| {
+            dict.get(b"Type")
+                .and_then(|t| t.as_name())
+                .is_ok_and(|t| t == b"Font")
+        })
+        .filter_map(|dict| dict.get(b"BaseFont").ok()?.as_name().ok())
+        .map(|name| {
+            let name = String::from_utf8_lossy(name);
+            name.split_once('+')
+                .map_or(name.to_string(), |(_, n)| n.to_string())
+        })
+        .collect();
+    names.sort();
+    names.dedup();
+    names
+}
+
+/// Fails when the PDF uses a font the test profile did not ask for: a glyph
+/// the bundled fonts lack would be drawn from a system font, or be missing.
+fn assert_only_bundled_fonts(path: &Path) {
+    let fonts = pdf_fonts(path);
+    assert!(!fonts.is_empty(), "no fonts found in {}", path.display());
+    for font in &fonts {
+        assert!(
+            font.starts_with("Inter") || font.starts_with("IntelOneMono"),
+            "{font} is not a bundled font: {fonts:?}"
+        );
+    }
+}
+
+/// A copy of the public sample workspace.
+fn sample() -> Workspace {
+    fn copy(from: &Path, to: &Path) {
+        fs::create_dir_all(to).unwrap();
+        for entry in fs::read_dir(from).unwrap() {
+            let entry = entry.unwrap();
+            let target = to.join(entry.file_name());
+            if entry.file_type().unwrap().is_dir() {
+                copy(&entry.path(), &target);
+            } else {
+                fs::copy(entry.path(), target).unwrap();
+            }
+        }
+    }
+    let ws = Workspace::empty();
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/sample");
+    copy(&fixture, ws.dir.path());
+    ws
+}
+
+mod init {
+    use super::*;
+
+    #[test]
+    fn seeds_a_workspace() {
+        let ws = Workspace::empty();
+        let out = ws.run(&["init"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        for file in [
+            "build-targets.toml",
+            "config/build-profile.toml",
+            "config/assets/logo.svg",
+            "docs/src/index.md",
+            "docs/assets/resources/drawio/.gitkeep",
+            "docs/assets/resources/wavedrom/json/.gitkeep",
+            ".gitignore",
+        ] {
+            assert!(ws.exists(file), "{file}");
+        }
+        assert!(ws.read("config/build-profile.toml").contains("ja-spacing"));
+        // The seed is a workspace `puzzle` can load.
+        let out = ws.run(&["lint"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+    }
+
+    #[test]
+    fn an_existing_file_is_a_conflict_until_force() {
+        let ws = Workspace::empty();
+        ws.write("build-targets.toml", "# mine\n");
+        let out = ws.run(&["init"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_INIT_CONFLICT]"),
+            "{}",
+            stderr(&out)
+        );
+        assert!(stderr(&out).contains("build-targets.toml"));
+        // Nothing was written.
+        assert_eq!(ws.read("build-targets.toml"), "# mine\n");
+        assert!(!ws.exists("config/build-profile.toml"));
+
+        let out = ws.run(&["init", "--force"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert!(ws.read("build-targets.toml").contains("[[targets]]"));
+        assert!(ws.exists("docs/src/index.md"));
+    }
+
+    #[test]
+    fn root_names_the_first_document_of_a_new_workspace() {
+        let ws = Workspace::empty();
+        let out = ws.run(&["init", "--root", "manual"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert!(ws.exists("manual/src/index.md"));
+        assert!(!ws.exists("docs"));
+        let targets = ws.read("build-targets.toml");
+        assert!(targets.contains("id = \"manual\""), "{targets}");
+        assert!(targets.contains("root = \"manual\""), "{targets}");
+    }
+
+    #[test]
+    fn root_adds_a_document_to_an_existing_workspace() {
+        let ws = Workspace::init();
+        let profile = ws.read("config/build-profile.toml");
+        let docs = ws.read("docs/src/index.md");
+        let out = ws.run(&["init", "--root", "guide"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+
+        assert!(ws.exists("guide/src/index.md"));
+        let targets = ws.read("build-targets.toml");
+        assert!(targets.contains("id = \"docs\""), "{targets}");
+        assert!(targets.contains("id = \"guide\""), "{targets}");
+        // The shared configuration and the first document are as they were.
+        assert_eq!(ws.read("config/build-profile.toml"), profile);
+        assert_eq!(ws.read("docs/src/index.md"), docs);
+        // Both documents are targets now.
+        let out = ws.run(&["lint", "--target", "guide"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+    }
+
+    #[test]
+    fn root_conflicts_are_not_forced_away() {
+        let ws = Workspace::init();
+        // The id exists.
+        let before = ws.read("build-targets.toml");
+        let out = ws.run(&["init", "--root", "docs", "--force"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_INIT_CONFLICT]"),
+            "{}",
+            stderr(&out)
+        );
+        assert_eq!(ws.read("build-targets.toml"), before);
+
+        // The directory is not empty.
+        ws.write("notes/keep.txt", "keep\n");
+        let out = ws.run(&["init", "--root", "notes", "--force"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_INIT_CONFLICT]"),
+            "{}",
+            stderr(&out)
+        );
+        assert_eq!(ws.read("build-targets.toml"), before);
+        assert!(!ws.exists("notes/src/index.md"));
+    }
+
+    #[test]
+    fn a_bad_name_is_a_usage_error() {
+        let ws = Workspace::empty();
+        let out = ws.run(&["init", "--root", "Bad Name"]);
+        assert_eq!(code(&out), 2);
+        assert!(stderr(&out).contains("[E_USAGE]"), "{}", stderr(&out));
+        assert!(!ws.exists("build-targets.toml"));
+    }
+}
+
+mod migrate {
+    use super::*;
+
+    /// A version 1 workspace with a textlint configuration.
+    fn legacy() -> Workspace {
+        let ws = Workspace::empty();
+        ws.write(
+            "build-targets.toml",
+            "[[targets]]\nid = \"docs\"\nroot = \"docs\"\n",
+        );
+        ws.write("docs/src/index.md", "# Title\n\nText.\n");
+        ws.write(
+            "config/build-profile.toml",
+            "version = \"1\"\n\n[template]\ncompanyName = \"Example Co.\"\n",
+        );
+        ws.write(
+            ".textlintrc.json",
+            "{\"rules\": {\"preset-ja-spacing\": true}}\n",
+        );
+        ws
+    }
+
+    #[test]
+    fn dry_run_shows_the_files_and_writes_nothing() {
+        let ws = legacy();
+        let before = ws.read("config/build-profile.toml");
+        let out = ws.run(&["migrate", "--dry-run"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        let shown = stdout(&out);
+        assert!(
+            shown.contains("--- config/build-profile.toml ---"),
+            "{shown}"
+        );
+        assert!(shown.contains("version = \"2\""), "{shown}");
+        assert!(shown.contains("config/build-profile.v1.toml"), "{shown}");
+        assert_eq!(ws.read("config/build-profile.toml"), before);
+        assert!(!ws.exists("config/build-profile.v1.toml"));
+    }
+
+    #[test]
+    fn converts_the_profile_and_keeps_a_copy() {
+        let ws = legacy();
+        let before = ws.read("config/build-profile.toml");
+        let out = ws.run(&["migrate"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert_eq!(ws.read("config/build-profile.v1.toml"), before);
+        let profile = ws.read("config/build-profile.toml");
+        assert!(profile.contains("version = \"2\""), "{profile}");
+        assert!(profile.contains("Example Co."), "{profile}");
+        // The result loads.
+        let out = ws.run(&["lint", "--target", "docs"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+
+        // A second run has nothing to do and writes nothing.
+        let out = ws.run(&["migrate"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert_eq!(ws.read("config/build-profile.toml"), profile);
+    }
+
+    #[test]
+    fn an_existing_copy_is_a_conflict() {
+        let ws = legacy();
+        ws.write("config/build-profile.v1.toml", "# older copy\n");
+        let before = ws.read("config/build-profile.toml");
+        let out = ws.run(&["migrate"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_MIGRATE_CONFLICT]"),
+            "{}",
+            stderr(&out)
+        );
+        assert_eq!(ws.read("config/build-profile.toml"), before);
+        assert_eq!(ws.read("config/build-profile.v1.toml"), "# older copy\n");
+    }
+
+    #[test]
+    fn a_directory_without_a_workspace_fails() {
+        let ws = Workspace::empty();
+        let out = ws.run(&["migrate"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_WORKSPACE_NOT_FOUND]"),
+            "{}",
+            stderr(&out)
+        );
+    }
+}
+
+mod format {
+    use super::*;
+
+    const MESSY: &str = "# Title\n\n## Overview\n\n* one\n* two\n\n## Details\n\nText.\n";
+
+    fn messy() -> Workspace {
+        let ws = Workspace::init();
+        ws.write("docs/src/index.md", MESSY);
+        ws
+    }
+
+    #[test]
+    fn rewrites_the_sources_and_is_stable() {
+        let ws = messy();
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert!(
+            stdout(&out).contains("formatted docs/src/index.md"),
+            "{}",
+            stdout(&out)
+        );
+        let text = ws.read("docs/src/index.md");
+        assert!(text.contains("- one\n- two"), "{text}");
+        // `[numbering]` is on, so the headings are numbered.
+        assert!(text.contains("## 1. Overview"), "{text}");
+        assert!(text.contains("## 2. Details"), "{text}");
+
+        let out = ws.run(&["format", "--check"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert_eq!(ws.read("docs/src/index.md"), text);
+    }
+
+    #[test]
+    fn check_fails_when_a_file_would_change_and_writes_nothing() {
+        let ws = messy();
+        let out = ws.run(&["format", "--check"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stdout(&out).contains("would change docs/src/index.md"),
+            "{}",
+            stdout(&out)
+        );
+        assert!(
+            stderr(&out).contains("[E_FORMAT_CHECK]"),
+            "{}",
+            stderr(&out)
+        );
+        assert_eq!(ws.read("docs/src/index.md"), MESSY);
+    }
+
+    #[test]
+    fn dry_run_lists_the_files_and_succeeds() {
+        let ws = messy();
+        let out = ws.run(&["format", "--dry-run"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert!(
+            stdout(&out).contains("would change docs/src/index.md"),
+            "{}",
+            stdout(&out)
+        );
+        assert_eq!(ws.read("docs/src/index.md"), MESSY);
+    }
+
+    #[test]
+    fn check_and_dry_run_together_are_a_usage_error() {
+        let ws = messy();
+        let out = ws.run(&["format", "--check", "--dry-run"]);
+        assert_eq!(code(&out), 2);
+        assert!(stderr(&out).starts_with("[E_USAGE]"), "{}", stderr(&out));
+        assert_eq!(ws.read("docs/src/index.md"), MESSY);
+    }
+
+    #[test]
+    fn section_numbers_can_be_removed() {
+        let ws = messy();
+        ws.run(&["format"]);
+        let out = ws.run(&["format", "--section-numbers", "remove"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        let text = ws.read("docs/src/index.md");
+        assert!(text.contains("## Overview"), "{text}");
+        assert!(!text.contains("1. Overview"), "{text}");
+    }
+
+    #[test]
+    fn target_narrows_the_files() {
+        let ws = two_documents();
+        ws.write("docs/src/index.md", MESSY);
+        ws.write("guide/src/index.md", MESSY);
+        let out = ws.run(&["format", "--target", "guide"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert_eq!(ws.read("docs/src/index.md"), MESSY);
+        assert!(ws.read("guide/src/index.md").contains("- one"));
+    }
+
+    #[test]
+    fn an_unknown_target_is_reported() {
+        let ws = messy();
+        let out = ws.run(&["format", "--target", "nope"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_TARGET_UNKNOWN]"),
+            "{}",
+            stderr(&out)
+        );
+        assert_eq!(ws.read("docs/src/index.md"), MESSY);
+    }
+
+    #[test]
+    fn disabled_format_does_nothing() {
+        let ws = messy();
+        let profile = ws.read("config/build-profile.toml");
+        ws.write(
+            "config/build-profile.toml",
+            &format!("{profile}\n[format]\nenabled = false\n"),
+        );
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert!(
+            stdout(&out).contains("format is disabled"),
+            "{}",
+            stdout(&out)
+        );
+        assert_eq!(ws.read("docs/src/index.md"), MESSY);
+    }
+
+    #[test]
+    fn patterns_choose_the_files() {
+        let ws = messy();
+        let profile = ws.read("config/build-profile.toml");
+        ws.write(
+            "config/build-profile.toml",
+            &format!("{profile}\n[format]\npatterns = [\"notes/*.md\"]\n"),
+        );
+        ws.write("notes/a.md", "* a\n");
+        ws.write("notes/deep/b.md", "* b\n");
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        // `*` does not cross a directory.
+        assert_eq!(ws.read("notes/a.md"), "- a\n");
+        assert_eq!(ws.read("notes/deep/b.md"), "* b\n");
+        assert_eq!(ws.read("docs/src/index.md"), MESSY);
+    }
+
+    const INDEX: &str = "# Manual\n\n## Start\n\n[include](a.md)\n\n[include](b.md)\n\n[include](parts/c.md)\n\n## End\n";
+
+    /// An index that includes three section files, one of which includes a
+    /// fourth.
+    fn split() -> Workspace {
+        let ws = Workspace::init();
+        ws.write("docs/src/index.md", INDEX);
+        ws.write("docs/src/a.md", "## Alpha\n\n### Alpha sub\n");
+        ws.write("docs/src/b.md", "## Beta\n\n### Beta sub\n\n## Beta two\n");
+        ws.write(
+            "docs/src/parts/c.md",
+            "## Gamma\n\n[include](d.md)\n\n## Gamma two\n",
+        );
+        ws.write("docs/src/parts/d.md", "### Gamma nested\n\n## Nested two\n");
+        ws
+    }
+
+    #[test]
+    fn numbers_continue_across_included_files() {
+        let ws = split();
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert!(ws.read("docs/src/index.md").contains("## 1. Start"));
+        assert!(ws.read("docs/src/index.md").contains("## 8. End"));
+        assert_eq!(
+            ws.read("docs/src/a.md"),
+            "## 2. Alpha\n\n### 2.1. Alpha sub\n"
+        );
+        assert_eq!(
+            ws.read("docs/src/b.md"),
+            "## 3. Beta\n\n### 3.1. Beta sub\n\n## 4. Beta two\n"
+        );
+        assert_eq!(
+            ws.read("docs/src/parts/c.md"),
+            "## 5. Gamma\n\n[include](d.md)\n\n## 7. Gamma two\n"
+        );
+        assert_eq!(
+            ws.read("docs/src/parts/d.md"),
+            "### 5.1. Gamma nested\n\n## 6. Nested two\n"
+        );
+    }
+
+    #[test]
+    fn formatting_again_changes_nothing() {
+        let ws = split();
+        ws.run(&["format"]);
+        let before = ws.read("docs/src/parts/d.md");
+        let out = ws.run(&["format", "--check"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+        assert!(
+            stdout(&out).contains(", 0 would change"),
+            "{}",
+            stdout(&out)
+        );
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert!(stdout(&out).contains(", 0 changed"), "{}", stdout(&out));
+        assert_eq!(ws.read("docs/src/parts/d.md"), before);
+    }
+
+    #[test]
+    fn check_and_dry_run_name_only_the_files_with_wrong_numbers() {
+        let ws = split();
+        ws.run(&["format"]);
+        // Numbered file by file, which is what the build disagrees with.
+        let wrong = "## 1. Beta\n\n### 1.1. Beta sub\n\n## 2. Beta two\n";
+        ws.write("docs/src/b.md", wrong);
+        for flag in ["--check", "--dry-run"] {
+            let out = ws.run(&["format", flag]);
+            let shown = stdout(&out);
+            assert!(shown.contains("would change docs/src/b.md"), "{shown}");
+            assert_eq!(shown.matches("would change docs/src").count(), 1, "{shown}");
+            assert_eq!(code(&out), i32::from(flag == "--check"), "{shown}");
+            assert_eq!(ws.read("docs/src/b.md"), wrong);
+        }
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert_eq!(
+            ws.read("docs/src/b.md"),
+            "## 3. Beta\n\n### 3.1. Beta sub\n\n## 4. Beta two\n"
+        );
+    }
+
+    #[test]
+    fn a_file_in_two_documents_keeps_its_own_documents_numbers() {
+        let ws = split();
+        ws.run(&["init", "--root", "guide"]);
+        ws.write(
+            "guide/src/index.md",
+            "# Guide\n\n## Intro\n\n[include](../../docs/src/b.md)\n\n## Outro\n",
+        );
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        // docs numbers b.md in its own document; guide only counts it.
+        assert_eq!(
+            ws.read("docs/src/b.md"),
+            "## 3. Beta\n\n### 3.1. Beta sub\n\n## 4. Beta two\n"
+        );
+        // Intro 1, then b's two sections (2 and 3), then Outro.
+        assert!(ws.read("guide/src/index.md").contains("## 4. Outro"));
+        let out = ws.run(&["format", "--check"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+    }
+
+    #[test]
+    fn a_file_no_document_includes_is_numbered_on_its_own() {
+        let ws = split();
+        ws.write("docs/src/loose.md", "## Loose\n\n## Loose two\n");
+        ws.run(&["format"]);
+        assert_eq!(
+            ws.read("docs/src/loose.md"),
+            "## 1. Loose\n\n## 2. Loose two\n"
+        );
+    }
+
+    #[test]
+    fn a_missing_include_fails_the_document_and_writes_none_of_its_files() {
+        let ws = split();
+        let broken = format!("{INDEX}\n[include](gone.md)\n");
+        ws.write("docs/src/index.md", &broken);
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_DOC_INCLUDE_NOT_FOUND]"),
+            "{}",
+            stderr(&out)
+        );
+        assert_eq!(ws.read("docs/src/index.md"), broken);
+        assert_eq!(ws.read("docs/src/a.md"), "## Alpha\n\n### Alpha sub\n");
+    }
+
+    #[test]
+    fn removing_numbers_works_file_by_file() {
+        let ws = split();
+        ws.run(&["format"]);
+        let out = ws.run(&["format", "--section-numbers", "remove"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert_eq!(ws.read("docs/src/a.md"), "## Alpha\n\n### Alpha sub\n");
+    }
+
+    #[test]
+    fn a_shared_file_included_many_times_numbers_every_place() {
+        let ws = Workspace::init();
+        let includes = "[include](shared.md)\n\n".repeat(30);
+        ws.write(
+            "docs/src/index.md",
+            &format!("# Manual\n\n## Start\n\n{includes}## End\n"),
+        );
+        ws.write("docs/src/shared.md", "## Shared\n\n### Sub\n");
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        // The file is written with the numbers of its first place; the thirty
+        // places advance the counters by one section each.
+        assert_eq!(
+            ws.read("docs/src/shared.md"),
+            "## 2. Shared\n\n### 2.1. Sub\n"
+        );
+        assert!(ws.read("docs/src/index.md").ends_with("## 32. End\n"));
+        let out = ws.run(&["format", "--check"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+    }
+
+    #[test]
+    fn files_that_include_each_other_twice_are_walked_once_each() {
+        // Walking every place of a ladder in which each file includes the next
+        // twice takes 2^LEVELS steps. Each file is numbered once and then only
+        // advances the counters.
+        const LEVELS: u32 = 24;
+        let ws = Workspace::init();
+        ws.write(
+            "docs/src/index.md",
+            "# Manual\n\n## Start\n\n[include](f0.md)\n\n## End\n",
+        );
+        for i in 0..LEVELS {
+            ws.write(
+                &format!("docs/src/f{i}.md"),
+                &format!(
+                    "## Level {i}\n\n[include](f{n}.md)\n\n[include](f{n}.md)\n",
+                    n = i + 1
+                ),
+            );
+        }
+        ws.write(&format!("docs/src/f{LEVELS}.md"), "## Leaf\n");
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        // Start is 1, f0 holds 2^(LEVELS + 1) - 1 sections, End follows them.
+        let end = (1u64 << (LEVELS + 1)) + 1;
+        assert!(
+            ws.read("docs/src/index.md")
+                .ends_with(&format!("## {end}. End\n"))
+        );
+        assert!(ws.read("docs/src/f0.md").starts_with("## 2. Level 0\n"));
+        assert!(ws.read("docs/src/f1.md").starts_with("## 3. Level 1\n"));
+    }
+
+    /// Writes a chain of `files` files, each including the next, and an index
+    /// that includes the first.
+    fn chain(ws: &Workspace, files: usize) {
+        ws.write(
+            "docs/src/index.md",
+            "# Manual\n\n## Start\n\n[include](c0.md)\n\n## End\n",
+        );
+        for i in 0..files {
+            let body = if i + 1 < files {
+                format!("## Link {i}\n\n[include](c{}.md)\n", i + 1)
+            } else {
+                format!("## Link {i}\n")
+            };
+            ws.write(&format!("docs/src/c{i}.md"), &body);
+        }
+    }
+
+    #[test]
+    fn a_long_chain_of_includes_is_numbered() {
+        let ws = Workspace::init();
+        chain(&ws, 60);
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert!(ws.read("docs/src/index.md").ends_with("## 62. End\n"));
+        assert!(ws.read("docs/src/c59.md").starts_with("## 61. Link 59\n"));
+    }
+
+    #[test]
+    fn includes_nested_too_deep_fail_the_document_and_write_none_of_its_files() {
+        let ws = Workspace::init();
+        chain(&ws, 200);
+        let index = ws.read("docs/src/index.md");
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 1, "{}", stderr(&out));
+        assert!(
+            stderr(&out).contains("[E_DOC_PARSE]") && stderr(&out).contains("nested more than"),
+            "{}",
+            stderr(&out)
+        );
+        assert_eq!(ws.read("docs/src/index.md"), index);
+        assert_eq!(ws.read("docs/src/c0.md"), "## Link 0\n\n[include](c1.md)\n");
+    }
+
+    #[test]
+    fn an_included_file_that_starts_with_an_h1_numbers_what_follows_as_the_build_does() {
+        let ws = Workspace::init();
+        ws.write(
+            "docs/src/index.md",
+            "# Manual\n\n## Start\n\n[include](part.md)\n\n[include](part.md)\n\n## End\n",
+        );
+        ws.write("docs/src/part.md", "# Part\n\n## Inner\n");
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        // The title is the index's H1. Each H1 after it is a chapter: Start is
+        // 1, then Part 2 and Inner 3, Part again 4 and Inner 5, so End is 6.
+        assert_eq!(ws.read("docs/src/part.md"), "# 2. Part\n\n## 3. Inner\n");
+        assert!(ws.read("docs/src/index.md").contains("# Manual\n"));
+        assert!(ws.read("docs/src/index.md").ends_with("## 6. End\n"));
+        let out = ws.run(&["format", "--check"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+    }
+
+    /// Files that must come out of a failed `format` as they went in.
+    fn assert_untouched(ws: &Workspace, files: &[(&str, &str)]) {
+        for (path, text) in files {
+            assert_eq!(ws.read(path), *text, "{path}");
+        }
+    }
+
+    #[test]
+    fn section_numbers_that_overflow_fail_the_document_and_write_nothing() {
+        // Each file includes the next twice, so f0 holds more than u32::MAX
+        // sections, counted by advancing the numbers and not by walking them.
+        const LEVELS: u32 = 33;
+        let ws = Workspace::init();
+        let index = "# Manual\n\n## Start\n\n[include](f0.md)\n\n## End\n";
+        ws.write("docs/src/index.md", index);
+        for i in 0..LEVELS {
+            ws.write(
+                &format!("docs/src/f{i}.md"),
+                &format!(
+                    "## Level {i}\n\n[include](f{n}.md)\n\n[include](f{n}.md)\n",
+                    n = i + 1
+                ),
+            );
+        }
+        ws.write(&format!("docs/src/f{LEVELS}.md"), "## Leaf\n");
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 1, "{}", stderr(&out));
+        assert!(
+            stderr(&out).contains("[E_DOC_PARSE]")
+                && stderr(&out).contains("more sections than a section number can count"),
+            "{}",
+            stderr(&out)
+        );
+        assert_untouched(
+            &ws,
+            &[
+                ("docs/src/index.md", index),
+                (
+                    "docs/src/f0.md",
+                    "## Level 0\n\n[include](f1.md)\n\n[include](f1.md)\n",
+                ),
+                ("docs/src/f33.md", "## Leaf\n"),
+            ],
+        );
+    }
+
+    #[test]
+    fn a_file_reached_after_a_failure_is_not_written() {
+        let ws = Workspace::init();
+        let profile = ws.read("config/build-profile.toml");
+        ws.write(
+            "config/build-profile.toml",
+            &format!("{profile}\n[format]\npatterns = [\"docs/src/**/*.md\", \"shared/*.md\"]\n"),
+        );
+        let index = "# Manual\n\n[include](c0.md)\n\n[include](../../shared/common.md)\n\n## End\n";
+        ws.write("docs/src/index.md", index);
+        // The chain is too deep, so the walk stops inside it and never gets to
+        // `common.md`, which no target's root holds.
+        for i in 0..70 {
+            let body = format!("## Link {i}\n\n[include](c{}.md)\n", i + 1);
+            ws.write(&format!("docs/src/c{i}.md"), &body);
+        }
+        ws.write("docs/src/c70.md", "## Last\n");
+        ws.write("shared/common.md", "## Common\n");
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 1, "{}", stderr(&out));
+        assert!(
+            stderr(&out).contains("nested more than"),
+            "{}",
+            stderr(&out)
+        );
+        assert_untouched(
+            &ws,
+            &[
+                ("docs/src/index.md", index),
+                ("shared/common.md", "## Common\n"),
+            ],
+        );
+        // A file no failed document reaches is still written.
+        ws.write("shared/other.md", "## Other\n");
+        ws.run(&["format"]);
+        assert_eq!(ws.read("shared/other.md"), "## 1. Other\n");
+    }
+
+    #[test]
+    fn a_file_a_failed_document_reaches_is_not_written_for_another_target() {
+        let ws = Workspace::init();
+        ws.run(&["init", "--root", "guide"]);
+        // `docs` fails on the depth limit, and includes a file of `guide`.
+        let docs =
+            "# Manual\n\n[include](c0.md)\n\n[include](../../guide/src/shared.md)\n\n## End\n";
+        ws.write("docs/src/index.md", docs);
+        for i in 0..70 {
+            let body = format!("## Link {i}\n\n[include](c{}.md)\n", i + 1);
+            ws.write(&format!("docs/src/c{i}.md"), &body);
+        }
+        ws.write("docs/src/c70.md", "## Last\n");
+        // `guide` is fine, and includes the same file.
+        ws.write(
+            "guide/src/index.md",
+            "# Guide\n\n## Intro\n\n[include](shared.md)\n\n## Outro\n",
+        );
+        ws.write("guide/src/shared.md", "## Shared\n");
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 1, "{}", stderr(&out));
+        assert!(
+            stderr(&out).contains("nested more than"),
+            "{}",
+            stderr(&out)
+        );
+        // The failed document reaches `shared.md`, so it stays as it was,
+        // though `guide` could number it.
+        assert_untouched(&ws, &[("guide/src/shared.md", "## Shared\n")]);
+        // The index of `guide` is reached by no failed document.
+        assert!(
+            ws.read("guide/src/index.md").contains("## 1. Intro"),
+            "{}",
+            ws.read("guide/src/index.md")
+        );
+    }
+
+    /// Writes `d0.md` to `d{len - 1}.md`, each including the next, and
+    /// `w0.md` to `w{len - 1}.md`, each including the next, the last
+    /// including `d0.md`.
+    fn two_routes(ws: &Workspace, deep: usize, wrap: usize) {
+        for i in 0..deep {
+            let body = if i + 1 < deep {
+                format!("## Deep {i}\n\n[include](d{}.md)\n", i + 1)
+            } else {
+                format!("## Deep {i}\n")
+            };
+            ws.write(&format!("docs/src/d{i}.md"), &body);
+        }
+        for i in 0..wrap {
+            let next = if i + 1 < wrap {
+                format!("w{}.md", i + 1)
+            } else {
+                "d0.md".to_owned()
+            };
+            ws.write(
+                &format!("docs/src/w{i}.md"),
+                &format!("## Wrap {i}\n\n[include]({next})\n"),
+            );
+        }
+    }
+
+    #[test]
+    fn the_depth_limit_holds_for_a_file_included_again_in_either_order() {
+        // The index is 1 file deep, `d` has 40 files, and `w` has 30 before it:
+        // `d0.md` is fine straight under the index and too deep under `w`.
+        for order in [["d0.md", "w0.md"], ["w0.md", "d0.md"]] {
+            let ws = Workspace::init();
+            two_routes(&ws, 40, 30);
+            let index = format!(
+                "# Manual\n\n[include]({})\n\n[include]({})\n",
+                order[0], order[1]
+            );
+            ws.write("docs/src/index.md", &index);
+            let out = ws.run(&["format"]);
+            assert_eq!(code(&out), 1, "{order:?}: {}", stderr(&out));
+            assert!(
+                stderr(&out).contains("[E_DOC_PARSE]") && stderr(&out).contains("nested more than"),
+                "{order:?}: {}",
+                stderr(&out)
+            );
+            assert_untouched(
+                &ws,
+                &[
+                    ("docs/src/index.md", &index),
+                    ("docs/src/d39.md", "## Deep 39\n"),
+                ],
+            );
+        }
+    }
+
+    #[test]
+    fn a_file_included_again_within_the_depth_limit_is_numbered() {
+        for order in [["d0.md", "w0.md"], ["w0.md", "d0.md"]] {
+            let ws = Workspace::init();
+            two_routes(&ws, 40, 10);
+            ws.write(
+                "docs/src/index.md",
+                &format!(
+                    "# Manual\n\n[include]({})\n\n[include]({})\n",
+                    order[0], order[1]
+                ),
+            );
+            let out = ws.run(&["format"]);
+            assert_eq!(code(&out), 0, "{order:?}: {}", stderr(&out));
+        }
+    }
+
+    #[test]
+    fn remove_strips_chapter_h1_numbers_of_included_files() {
+        let ws = Workspace::init();
+        ws.write(
+            "docs/src/index.md",
+            "# Manual\n\n## Start\n\n[include](part.md)\n\n## End\n",
+        );
+        ws.write("docs/src/part.md", "# Part\n\n## Inner\n");
+        // Not included by the index, so it stays a file of its own: its first
+        // H1 is a title.
+        ws.write("docs/src/loose.md", "# Loose\n\n# Second\n");
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert_eq!(ws.read("docs/src/part.md"), "# 2. Part\n\n## 3. Inner\n");
+        assert_eq!(ws.read("docs/src/loose.md"), "# Loose\n\n# 1. Second\n");
+
+        let out = ws.run(&["format", "--section-numbers", "remove", "--check"]);
+        assert_eq!(code(&out), 1, "{}", stdout(&out));
+        assert!(stdout(&out).contains("would change docs/src/part.md"));
+        let out = ws.run(&["format", "--section-numbers", "remove"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert_eq!(ws.read("docs/src/part.md"), "# Part\n\n## Inner\n");
+        assert_eq!(
+            ws.read("docs/src/index.md"),
+            "# Manual\n\n## Start\n\n[include](part.md)\n\n## End\n"
+        );
+        assert_eq!(ws.read("docs/src/loose.md"), "# Loose\n\n# Second\n");
+        let out = ws.run(&["format", "--section-numbers", "remove", "--check"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+
+        // Adding again gives what the first run gave.
+        let out = ws.run(&["format", "--section-numbers", "add"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert_eq!(ws.read("docs/src/part.md"), "# 2. Part\n\n## 3. Inner\n");
+    }
+
+    #[test]
+    fn the_style_switch_in_the_docs_works_across_included_files() {
+        // `docs/commands.md`: run `remove`, change the style, run `add`.
+        let ws = Workspace::init();
+        ws.write(
+            "docs/src/index.md",
+            "# Manual\n\n## Start\n\n[include](part.md)\n\n## End\n",
+        );
+        ws.write("docs/src/part.md", "# Part\n\n## Inner\n");
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert_eq!(ws.read("docs/src/part.md"), "# 2. Part\n\n## 3. Inner\n");
+
+        let out = ws.run(&["format", "--section-numbers", "remove"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        let profile = ws.read("config/build-profile.toml");
+        ws.write(
+            "config/build-profile.toml",
+            &format!("{profile}\n[numbering]\nstyle = \"1\"\n"),
+        );
+        let out = ws.run(&["format"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert_eq!(ws.read("docs/src/part.md"), "# 2 Part\n\n## 3 Inner\n");
+        assert!(ws.read("docs/src/index.md").contains("## 4 End"));
+        let out = ws.run(&["format", "--check"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+    }
+}
+
+mod unnumber {
+    use super::*;
+
+    const NUMBERED: &str =
+        "# Title\n\n## Overview\n\n1.1 First paragraph.\n\n1.2 Second paragraph.\n";
+
+    #[test]
+    fn removes_paragraph_numbers() {
+        let ws = Workspace::init();
+        ws.write("docs/src/index.md", NUMBERED);
+
+        let out = ws.run(&["unnumber", "--check"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_UNNUMBER_CHECK]"),
+            "{}",
+            stderr(&out)
+        );
+        assert_eq!(ws.read("docs/src/index.md"), NUMBERED);
+
+        let out = ws.run(&["unnumber", "--dry-run"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert_eq!(ws.read("docs/src/index.md"), NUMBERED);
+
+        let out = ws.run(&["unnumber"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert_eq!(
+            ws.read("docs/src/index.md"),
+            "# Title\n\n## Overview\n\nFirst paragraph.\n\nSecond paragraph.\n"
+        );
+
+        let out = ws.run(&["unnumber", "--check"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+    }
+
+    #[test]
+    fn check_and_dry_run_together_are_a_usage_error() {
+        let ws = Workspace::init();
+        let out = ws.run(&["unnumber", "--check", "--dry-run"]);
+        assert_eq!(code(&out), 2);
+    }
+}
+
+mod lint {
+    use super::*;
+
+    /// A space inside full-width parentheses, which `ja-spacing` objects to.
+    const FLAWED: &str = "# Title\n\n## Overview\n\n（ これは例です）\n";
+
+    #[test]
+    fn a_finding_fails_with_1_and_names_the_rule() {
+        let ws = Workspace::init();
+        ws.write("docs/src/index.md", FLAWED);
+        let out = ws.run(&["lint"]);
+        assert_eq!(code(&out), 1);
+        let shown = stdout(&out);
+        assert!(shown.contains("docs/src/index.md"), "{shown}");
+        assert!(
+            shown.contains("ja-spacing/ja-no-space-around-parentheses"),
+            "{shown}"
+        );
+        assert!(
+            stderr(&out).contains("[E_LINT_FAILURE]"),
+            "{}",
+            stderr(&out)
+        );
+        assert_eq!(ws.read("docs/src/index.md"), FLAWED);
+    }
+
+    #[test]
+    fn fix_repairs_the_source() {
+        let ws = Workspace::init();
+        ws.write("docs/src/index.md", FLAWED);
+        let out = ws.run(&["lint", "--fix"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+        assert!(stdout(&out).contains("Fixed 1 problem"), "{}", stdout(&out));
+        assert_eq!(
+            ws.read("docs/src/index.md"),
+            "# Title\n\n## Overview\n\n（これは例です）\n"
+        );
+        let out = ws.run(&["lint"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+    }
+
+    #[test]
+    fn warnings_do_not_change_the_exit_code() {
+        let ws = Workspace::init();
+        let profile = ws.read("config/build-profile.toml");
+        // A rule that is not built yet is skipped with a warning.
+        ws.write(
+            "config/build-profile.toml",
+            &format!("{profile}\n[lint.rules]\nno-unknown-rule-xyz = true\n"),
+        );
+        let out = ws.run(&["lint"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert!(
+            stderr(&out).contains("[W_LINT_RULE_UNAVAILABLE]"),
+            "{}",
+            stderr(&out)
+        );
+
+        let out = ws.run(&["lint", "--quiet"]);
+        assert_eq!(code(&out), 0);
+        assert!(stderr(&out).is_empty(), "{}", stderr(&out));
+    }
+
+    #[test]
+    fn target_narrows_the_files() {
+        let ws = two_documents();
+        ws.write("docs/src/index.md", FLAWED);
+        let out = ws.run(&["lint", "--target", "guide"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+        let out = ws.run(&["lint", "--target", "docs"]);
+        assert_eq!(code(&out), 1);
+    }
+
+    #[test]
+    fn disabled_lint_does_nothing() {
+        let ws = Workspace::init();
+        ws.write("docs/src/index.md", FLAWED);
+        let profile = ws.read("config/build-profile.toml");
+        ws.write(
+            "config/build-profile.toml",
+            &profile.replace("[lint]\n", "[lint]\nenabled = false\n"),
+        );
+        let out = ws.run(&["lint"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert!(
+            stdout(&out).contains("lint is disabled"),
+            "{}",
+            stdout(&out)
+        );
+    }
+
+    #[test]
+    fn part_of_speech_rules_without_a_dictionary_fail() {
+        let ws = Workspace::init();
+        let profile = ws.read("config/build-profile.toml");
+        ws.write(
+            "config/build-profile.toml",
+            &profile.replace(
+                "presets = [\"ja-spacing\"]",
+                "presets = [\"ja-technical-writing\"]",
+            ),
+        );
+        let out = ws.run(&["lint"]);
+        assert_eq!(code(&out), 1, "{}{}", stdout(&out), stderr(&out));
+        assert!(
+            stderr(&out).contains("[E_LINT_DICTIONARY]"),
+            "{}",
+            stderr(&out)
+        );
+    }
+
+    #[test]
+    fn rule_options_reach_the_rule() {
+        let ws = Workspace::init();
+        ws.write("docs/src/index.md", FLAWED);
+        let profile = ws.read("config/build-profile.toml");
+        ws.write(
+            "config/build-profile.toml",
+            &format!("{profile}\n[lint.rules]\nja-no-space-around-parentheses = false\n"),
+        );
+        let out = ws.run(&["lint"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+    }
+}
+
+mod theme {
+    use super::*;
+
+    const PROFILE: &str = "# my profile\nversion = \"2\"\n\n[cover]\n# the cover pattern\ntheme = \"mosaic\"  # default\n\n[theme]\nid = \"@puzzle/blueprint\"\n";
+
+    fn themed() -> Workspace {
+        let ws = Workspace::init();
+        ws.write("config/build-profile.toml", PROFILE);
+        ws
+    }
+
+    #[test]
+    fn list_and_show_describe_the_bundled_theme() {
+        let ws = Workspace::empty();
+        let out = ws.run(&["theme", "list"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert!(
+            stdout(&out).contains("@puzzle/blueprint"),
+            "{}",
+            stdout(&out)
+        );
+        assert!(stdout(&out).contains("mosaic"), "{}", stdout(&out));
+
+        for id in ["blueprint", "@puzzle/blueprint"] {
+            let out = ws.run(&["theme", "show", id]);
+            assert_eq!(code(&out), 0, "{}", stderr(&out));
+            assert!(
+                stdout(&out).contains("id: @puzzle/blueprint"),
+                "{}",
+                stdout(&out)
+            );
+            assert!(stdout(&out).contains("cover themes:"), "{}", stdout(&out));
+        }
+
+        let out = ws.run(&["theme", "show", "nope"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_THEME_UNKNOWN]"),
+            "{}",
+            stderr(&out)
+        );
+    }
+
+    #[test]
+    fn use_rewrites_the_cover_and_keeps_the_comments() {
+        let ws = themed();
+        let out = ws.run(&["theme", "use", "--cover", "facet"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        let profile = ws.read("config/build-profile.toml");
+        assert_eq!(
+            profile,
+            PROFILE.replace("theme = \"mosaic\"", "theme = \"facet\"")
+        );
+    }
+
+    #[test]
+    fn use_names_the_theme_and_the_cover_together() {
+        let ws = themed();
+        let out = ws.run(&["theme", "use", "blueprint", "--cover", "hexagon"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        let profile = ws.read("config/build-profile.toml");
+        assert!(profile.contains("theme = \"hexagon\""), "{profile}");
+        assert!(profile.contains("id = \"@puzzle/blueprint\""), "{profile}");
+        assert!(profile.starts_with("# my profile\n"), "{profile}");
+        assert!(profile.contains("# the cover pattern"), "{profile}");
+    }
+
+    #[test]
+    fn an_unknown_cover_changes_nothing() {
+        let ws = themed();
+        let out = ws.run(&["theme", "use", "--cover", "plaid"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_COVER_UNKNOWN]"),
+            "{}",
+            stderr(&out)
+        );
+        assert_eq!(ws.read("config/build-profile.toml"), PROFILE);
+    }
+
+    #[test]
+    fn an_unknown_theme_changes_nothing() {
+        let ws = themed();
+        let out = ws.run(&["theme", "use", "plaid"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_THEME_UNKNOWN]"),
+            "{}",
+            stderr(&out)
+        );
+        assert_eq!(ws.read("config/build-profile.toml"), PROFILE);
+    }
+
+    #[test]
+    fn use_without_arguments_needs_a_terminal() {
+        let ws = themed();
+        let out = ws.run(&["theme", "use"]);
+        assert_eq!(code(&out), 2);
+        assert!(stderr(&out).contains("[E_USAGE]"), "{}", stderr(&out));
+        assert_eq!(ws.read("config/build-profile.toml"), PROFILE);
+    }
+
+    #[test]
+    fn use_needs_a_profile() {
+        let ws = Workspace::empty();
+        let out = ws.run(&["theme", "use", "blueprint"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_CONFIG_NOT_FOUND]"),
+            "{}",
+            stderr(&out)
+        );
+    }
+}
+
+mod schema {
+    use super::*;
+
+    #[test]
+    fn prints_json_for_the_profile_and_the_targets_file() {
+        // No workspace is needed.
+        let ws = Workspace::empty();
+        for (args, title) in [
+            (&["schema"][..], "Puzzle build profile, version 2"),
+            (&["schema", "profile"], "Puzzle build profile, version 2"),
+            (&["schema", "targets"], "Puzzle build targets"),
+        ] {
+            let out = ws.run(args);
+            assert_eq!(code(&out), 0, "{args:?}: {}", stderr(&out));
+            let schema: serde_json::Value = serde_json::from_str(&stdout(&out)).unwrap();
+            assert_eq!(schema["title"], title, "{args:?}");
+        }
+    }
+
+    #[test]
+    fn an_unknown_kind_is_a_usage_error() {
+        let out = Workspace::empty().run(&["schema", "other"]);
+        assert_eq!(code(&out), 2);
+    }
+}
+
+mod watch {
+    use super::*;
+
+    #[test]
+    fn without_a_target_it_needs_exactly_one_enabled_target() {
+        let ws = two_documents();
+        let out = ws.run(&["watch"]);
+        assert_eq!(code(&out), 2);
+        assert!(stderr(&out).contains("[E_USAGE]"), "{}", stderr(&out));
+        assert!(
+            stderr(&out).contains("enabled targets: docs, guide"),
+            "{}",
+            stderr(&out)
+        );
+    }
+
+    #[test]
+    fn more_than_one_target_is_a_usage_error() {
+        let ws = two_documents();
+        let out = ws.run(&["watch", "--target", "docs", "--target", "guide"]);
+        assert_eq!(code(&out), 2);
+    }
+
+    #[test]
+    fn an_unknown_target_is_reported_before_anything_starts() {
+        let ws = Workspace::init();
+        let out = ws.run(&["watch", "--target", "nope"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_TARGET_UNKNOWN]"),
+            "{}",
+            stderr(&out)
+        );
+    }
+
+    #[test]
+    fn a_bad_port_is_a_usage_error() {
+        let ws = Workspace::init();
+        let out = ws.run(&["watch", "--port", "99999"]);
+        assert_eq!(code(&out), 2);
+    }
+}
+
+mod verify {
+    use super::*;
+
+    #[test]
+    fn builds_and_checks_the_pdf() {
+        let ws = buildable();
+        let out = ws.run(&["verify"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+        let shown = stdout(&out);
+        assert!(
+            shown.contains("docs: verifying dist/docs/docs.pdf"),
+            "{shown}"
+        );
+        assert!(shown.contains("pass file"), "{shown}");
+        assert!(!shown.contains("FAIL"), "{shown}");
+        assert!(ws.exists("dist/docs/docs.pdf"));
+        assert_only_bundled_fonts(&ws.path("dist/docs/docs.pdf"));
+    }
+
+    #[test]
+    fn lint_runs_first_when_the_profile_asks_for_it() {
+        let ws = buildable();
+        ws.write(
+            "docs/src/index.md",
+            "# Title\n\n## Overview\n\n（ これは例です）\n",
+        );
+        let profile = ws.read("config/build-profile.toml");
+        ws.write(
+            "config/build-profile.toml",
+            &format!("{profile}\n[verify]\nlint = true\n"),
+        );
+        let out = ws.run(&["verify"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_LINT_FAILURE]"),
+            "{}",
+            stderr(&out)
+        );
+        // The build did not start.
+        assert!(!ws.exists("dist/docs/docs.pdf"));
+    }
+
+    #[test]
+    fn a_missing_dictionary_fails_the_lint_step() {
+        let ws = buildable();
+        let profile = ws.read("config/build-profile.toml");
+        ws.write(
+            "config/build-profile.toml",
+            &profile
+                .replace(
+                    "presets = [\"ja-spacing\"]",
+                    "presets = [\"ja-technical-writing\"]",
+                )
+                .replace("[fonts]", "[verify]\nlint = true\n\n[fonts]"),
+        );
+        let out = ws.run(&["verify"]);
+        assert_eq!(code(&out), 1, "{}{}", stdout(&out), stderr(&out));
+        assert!(
+            stderr(&out).contains("[E_LINT_DICTIONARY]"),
+            "{}",
+            stderr(&out)
+        );
+        assert!(!ws.exists("dist/docs/docs.pdf"));
+    }
+
+    #[test]
+    fn an_unknown_target_is_reported() {
+        let ws = buildable();
+        let out = ws.run(&["verify", "--target", "nope"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_TARGET_UNKNOWN]"),
+            "{}",
+            stderr(&out)
+        );
+    }
+
+    #[test]
+    fn a_failed_build_fails_the_command() {
+        let ws = buildable();
+        ws.write("docs/src/index.md", "[include](missing.md)\n");
+        let out = ws.run(&["verify"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_DOC_INCLUDE_NOT_FOUND]"),
+            "{}",
+            stderr(&out)
+        );
+    }
+}
+
+mod build {
+    use super::*;
+
+    #[test]
+    fn html_needs_no_fonts_and_writes_only_the_html() {
+        let ws = sample();
+        let out = ws.run(&["build", "--format", "html"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+        assert!(
+            stdout(&out).contains("sample: dist/sample/sample.html"),
+            "{}",
+            stdout(&out)
+        );
+        let html = ws.read("dist/sample/sample.html");
+        assert!(html.contains("<html"), "{}", &html[..html.len().min(200)]);
+        assert!(!ws.exists("dist/sample/sample.pdf"));
+    }
+
+    #[test]
+    fn all_writes_both_and_reports_both_paths() {
+        let ws = buildable();
+        let out = ws.run(&["build", "--format", "all"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+        let shown = stdout(&out);
+        assert!(shown.contains("docs: dist/docs/docs.pdf"), "{shown}");
+        assert!(shown.contains("docs: dist/docs/docs.html"), "{shown}");
+        assert!(ws.exists("dist/docs/docs.pdf"));
+        assert!(ws.exists("dist/docs/docs.html"));
+        assert_only_bundled_fonts(&ws.path("dist/docs/docs.pdf"));
+    }
+
+    #[test]
+    fn the_default_is_the_pdf_only() {
+        let ws = buildable();
+        let out = ws.run(&["build"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+        assert!(ws.exists("dist/docs/docs.pdf"));
+        assert!(!ws.exists("dist/docs/docs.html"));
+        assert_only_bundled_fonts(&ws.path("dist/docs/docs.pdf"));
+    }
+}
+
+mod assets {
+    use super::*;
+
+    #[test]
+    fn without_sources_it_does_nothing() {
+        let ws = Workspace::init();
+        let out = ws.run(&["assets"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+        assert!(stderr(&out).is_empty(), "{}", stderr(&out));
+        assert!(!ws.exists("docs/assets/generated"));
+    }
+
+    #[test]
+    fn an_unknown_target_is_reported() {
+        let ws = Workspace::init();
+        let out = ws.run(&["assets", "--target", "nope"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_TARGET_UNKNOWN]"),
+            "{}",
+            stderr(&out)
+        );
+    }
+}
+
+mod clean {
+    use super::*;
+
+    #[test]
+    fn removes_the_outputs_and_the_intermediate_files() {
+        let ws = buildable();
+        let out = ws.run(&["build", "--format", "all"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+        assert!(ws.exists("dist/docs/docs.pdf"));
+        assert!(ws.exists(".puzzle"));
+
+        let out = ws.run(&["clean"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert!(!ws.exists("dist/docs/docs.pdf"));
+        assert!(!ws.exists("dist/docs/docs.html"));
+        assert!(!ws.exists(".puzzle"));
+        // Sources stay.
+        assert!(ws.exists("docs/src/index.md"));
+    }
+
+    #[test]
+    fn a_target_keeps_the_other_documents_outputs() {
+        let ws = two_documents();
+        let profile = ws.read("config/build-profile.toml");
+        ws.write(
+            "config/build-profile.toml",
+            &format!("{profile}{BUNDLED_FONTS}"),
+        );
+        let out = ws.run(&["build", "--format", "html"]);
+        assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+        assert!(ws.exists("dist/docs/docs.html"));
+        assert!(ws.exists("dist/guide/guide.html"));
+
+        let out = ws.run(&["clean", "--target", "guide"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert!(!ws.exists("dist/guide/guide.html"));
+        assert!(ws.exists("dist/docs/docs.html"));
+    }
+
+    #[test]
+    fn an_unknown_target_is_reported_and_nothing_is_removed() {
+        let ws = Workspace::init();
+        ws.run(&["build", "--format", "html"]);
+        let out = ws.run(&["clean", "--target", "nope"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_TARGET_UNKNOWN]"),
+            "{}",
+            stderr(&out)
+        );
+        assert!(ws.exists("dist/docs/docs.html"));
+    }
+
+    #[test]
+    fn a_clean_workspace_is_not_an_error() {
+        let ws = Workspace::init();
+        let out = ws.run(&["clean"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+    }
+}

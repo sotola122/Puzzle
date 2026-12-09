@@ -1,0 +1,12 @@
+dipsw
+title: Boot mode selector
+width: 8
+switch: SW1-SW8
+columns: Setting | Value | Note
+0b0000_xxxx Internal flash | Default
+0b0001_xxxx UART loader | Prints boot messages on the debug port
+0b0010_xxxx USB DFU
+0b0011_xxxx External SPI flash | Needs the adapter board
+0bxxxx_0000 Core clock 48 MHz
+0bxxxx_0101 Core clock 96 MHz | Raises the supply current
+0bxxxx_1111 Test mode | Not for field use

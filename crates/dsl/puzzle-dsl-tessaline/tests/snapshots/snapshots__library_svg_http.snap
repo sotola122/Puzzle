@@ -1,0 +1,143 @@
+---
+source: crates/dsl/puzzle-dsl-tessaline/tests/snapshots.rs
+expression: result.svg
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1542.45" width="1200" height="1542.45" role="img" aria-label="Garden Hub REST API" class="tessaline-svg">
+<rect width="1200" height="1542.45" fill="#ffffff"/>
+<text x="24" y="46" font-size="22" font-weight="700" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Garden Hub REST API</text>
+<text x="24" y="70" font-size="13" font-weight="400" fill="#4b6478" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">garden-hub · 1.2.0</text>
+<text x="24" y="97" font-size="13" font-weight="400" fill="#4b6478" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Reads soil sensors and records watering events.</text>
+<text x="24" y="114.55" font-size="13" font-weight="400" fill="#4b6478" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Fictional example.</text>
+<text x="24" y="132.1" font-size="13" font-weight="400" fill="#4b6478" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"></text>
+<text x="24" y="158.65" font-size="14" font-weight="700" fill="#005ead" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Operation Overview</text>
+<rect x="24" y="171.55" width="1152" height="32.2" fill="#005ead"/>
+<text x="34" y="191.55" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Operation</text>
+<text x="241.92000000000002" y="191.55" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Transport</text>
+<text x="324.56" y="191.55" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Pattern</text>
+<text x="448.96" y="191.55" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Address</text>
+<rect x="24" y="203.75" width="1152" height="32.2" fill="#ffffff" stroke="#8fb6d6" stroke-width="1"/>
+<text x="34" y="223.75" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">List sensors (sensors.list)</text>
+<text x="241.92000000000002" y="223.75" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">http</text>
+<text x="324.56" y="223.75" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">requestResponse</text>
+<text x="448.96" y="223.75" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">/v1/gardens/{gardenId}/sensors</text>
+<text x="24" y="273.95" font-size="16" font-weight="700" fill="#005ead" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">List sensors</text>
+<text x="24" y="296.95" font-size="12" font-weight="400" fill="#4b6478" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">http · api · requestResponse</text>
+<text x="24" y="319.95" font-size="14" font-weight="700" fill="#005ead" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Address</text>
+<rect x="24" y="332.84999999999997" width="1152" height="32.2" fill="#005ead"/>
+<text x="34" y="352.84999999999997" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Label</text>
+<text x="98" y="352.84999999999997" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Kind</text>
+<text x="162" y="352.84999999999997" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Method</text>
+<text x="226" y="352.84999999999997" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Value</text>
+<rect x="24" y="365.04999999999995" width="1152" height="32.2" fill="#ffffff" stroke="#8fb6d6" stroke-width="1"/>
+<text x="34" y="385.04999999999995" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Path</text>
+<text x="98" y="385.04999999999995" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">path</text>
+<text x="162" y="385.04999999999995" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">GET</text>
+<text x="226" y="385.04999999999995" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">/v1/gardens/{gardenId}/sensors</text>
+<text x="24" y="433.24999999999994" font-size="14" font-weight="700" fill="#005ead" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Operation Metadata</text>
+<rect x="24" y="446.1499999999999" width="1152" height="32.2" fill="#005ead"/>
+<text x="34" y="466.1499999999999" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Key</text>
+<text x="151.43999999999997" y="466.1499999999999" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Value</text>
+<rect x="24" y="478.3499999999999" width="1152" height="32.2" fill="#ffffff" stroke="#8fb6d6" stroke-width="1"/>
+<text x="34" y="498.3499999999999" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Operation ID</text>
+<text x="151.43999999999997" y="498.3499999999999" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">sensors.list</text>
+<rect x="24" y="510.5499999999999" width="1152" height="32.2" fill="#f6fbff" stroke="#8fb6d6" stroke-width="1"/>
+<text x="34" y="530.55" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Interface Type</text>
+<text x="151.43999999999997" y="530.55" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">api</text>
+<rect x="24" y="542.7499999999999" width="1152" height="32.2" fill="#ffffff" stroke="#8fb6d6" stroke-width="1"/>
+<text x="34" y="562.7499999999999" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Transport</text>
+<text x="151.43999999999997" y="562.7499999999999" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">http</text>
+<rect x="24" y="574.9499999999999" width="1152" height="32.2" fill="#f6fbff" stroke="#8fb6d6" stroke-width="1"/>
+<text x="34" y="594.9499999999999" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Pattern</text>
+<text x="151.43999999999997" y="594.9499999999999" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">requestResponse</text>
+<rect x="24" y="607.15" width="1152" height="32.2" fill="#ffffff" stroke="#8fb6d6" stroke-width="1"/>
+<text x="34" y="627.15" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Auth</text>
+<text x="151.43999999999997" y="627.15" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">bearer</text>
+<rect x="24" y="639.35" width="1152" height="32.2" fill="#f6fbff" stroke="#8fb6d6" stroke-width="1"/>
+<text x="34" y="659.35" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Tags</text>
+<text x="151.43999999999997" y="659.35" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">sensor, read</text>
+<text x="24" y="707.5500000000001" font-size="14" font-weight="700" fill="#005ead" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Path Parameters</text>
+<rect x="24" y="720.45" width="1152" height="32.2" fill="#005ead"/>
+<text x="34" y="740.45" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Field</text>
+<text x="109.68" y="740.45" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Type</text>
+<text x="173.68" y="740.45" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Required</text>
+<text x="249.36" y="740.45" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Description</text>
+<text x="387.67999999999995" y="740.45" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Example</text>
+<rect x="24" y="752.6500000000001" width="1152" height="32.2" fill="#ffffff" stroke="#8fb6d6" stroke-width="1"/>
+<text x="34" y="772.6500000000001" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">gardenId</text>
+<text x="109.68" y="772.6500000000001" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">string</text>
+<text x="173.68" y="772.6500000000001" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Required</text>
+<text x="249.36" y="772.6500000000001" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Garden identifier</text>
+<text x="387.67999999999995" y="772.6500000000001" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">—</text>
+<text x="24" y="820.8500000000001" font-size="14" font-weight="700" fill="#005ead" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Query Parameters</text>
+<rect x="24" y="833.7500000000001" width="1152" height="32.2" fill="#005ead"/>
+<text x="34" y="853.7500000000001" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Field</text>
+<text x="98" y="853.7500000000001" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Type</text>
+<text x="382.4800000000001" y="853.7500000000001" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Required</text>
+<text x="458.1600000000001" y="853.7500000000001" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Description</text>
+<text x="554.72" y="853.7500000000001" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Example</text>
+<rect x="24" y="865.9500000000002" width="1152" height="32.2" fill="#ffffff" stroke="#8fb6d6" stroke-width="1"/>
+<text x="34" y="885.9500000000002" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">limit</text>
+<text x="98" y="885.9500000000002" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">integer</text>
+<text x="382.4800000000001" y="885.9500000000002" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Optional</text>
+<text x="458.1600000000001" y="885.9500000000002" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Page size</text>
+<text x="554.72" y="885.9500000000002" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">25</text>
+<rect x="24" y="898.1500000000002" width="1152" height="32.2" fill="#f6fbff" stroke="#8fb6d6" stroke-width="1"/>
+<text x="34" y="918.1500000000002" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">kind</text>
+<text x="98" y="918.1500000000002" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">string&lt;moisture | temperature | light&gt;</text>
+<text x="382.4800000000001" y="918.1500000000002" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Optional</text>
+<text x="458.1600000000001" y="918.1500000000002" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">—</text>
+<text x="554.72" y="918.1500000000002" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">—</text>
+<text x="24" y="966.3500000000003" font-size="14" font-weight="700" fill="#005ead" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Responses</text>
+<rect x="24" y="979.2500000000002" width="1152" height="32.2" fill="#005ead"/>
+<text x="34" y="999.2500000000002" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Status</text>
+<text x="98" y="999.2500000000002" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Schema</text>
+<text x="187.6" y="999.2500000000002" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Content Type</text>
+<text x="318.9599999999999" y="999.2500000000002" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Description</text>
+<rect x="24" y="1011.4500000000003" width="1152" height="32.2" fill="#ffffff" stroke="#8fb6d6" stroke-width="1"/>
+<text x="34" y="1031.4500000000003" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">200</text>
+<text x="98" y="1031.4500000000003" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">SensorPage</text>
+<text x="187.6" y="1031.4500000000003" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">application/json</text>
+<text x="318.9599999999999" y="1031.4500000000003" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Sensor page</text>
+<rect x="24" y="1043.6500000000003" width="1152" height="32.2" fill="#f6fbff" stroke="#8fb6d6" stroke-width="1"/>
+<text x="34" y="1063.6500000000003" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">404</text>
+<text x="98" y="1063.6500000000003" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">—</text>
+<text x="187.6" y="1063.6500000000003" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">—</text>
+<text x="318.9599999999999" y="1063.6500000000003" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Garden not found</text>
+<text x="24" y="1111.8500000000004" font-size="14" font-weight="700" fill="#005ead" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Errors</text>
+<rect x="24" y="1124.7500000000005" width="1152" height="32.2" fill="#005ead"/>
+<text x="34" y="1144.7500000000005" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Code</text>
+<text x="151.43999999999997" y="1144.7500000000005" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Status</text>
+<text x="215.43999999999997" y="1144.7500000000005" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Retryable</text>
+<text x="325.91999999999996" y="1144.7500000000005" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Description</text>
+<rect x="24" y="1156.9500000000005" width="1152" height="32.2" fill="#ffffff" stroke="#8fb6d6" stroke-width="1"/>
+<text x="34" y="1176.9500000000005" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">GARDEN_UNKNOWN</text>
+<text x="151.43999999999997" y="1176.9500000000005" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">404</text>
+<text x="215.43999999999997" y="1176.9500000000005" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Non-retryable</text>
+<text x="325.91999999999996" y="1176.9500000000005" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">The garden does not exist.</text>
+<rect x="24" y="1189.1500000000005" width="1152" height="32.2" fill="#f6fbff" stroke="#8fb6d6" stroke-width="1"/>
+<text x="34" y="1209.1500000000005" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">HUB_BUSY</text>
+<text x="151.43999999999997" y="1209.1500000000005" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">503</text>
+<text x="215.43999999999997" y="1209.1500000000005" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Retryable</text>
+<text x="325.91999999999996" y="1209.1500000000005" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">The hub is rebooting.</text>
+<text x="24" y="1257.3500000000006" font-size="14" font-weight="700" fill="#005ead" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Examples</text>
+<rect x="24" y="1270.2500000000007" width="1152" height="32.2" fill="#005ead"/>
+<text x="34" y="1290.2500000000007" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Title</text>
+<text x="109.68" y="1290.2500000000007" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Role</text>
+<text x="185.36" y="1290.2500000000007" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Value</text>
+<rect x="24" y="1302.4500000000007" width="1152" height="32.2" fill="#ffffff" stroke="#8fb6d6" stroke-width="1"/>
+<text x="34" y="1322.4500000000007" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Request</text>
+<text x="109.68" y="1322.4500000000007" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">request</text>
+<text x="185.36" y="1322.4500000000007" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">GET /v1/gardens/g-1/sensors?limit=2</text>
+<rect x="24" y="1334.6500000000008" width="1152" height="161.8" fill="#f6fbff" stroke="#8fb6d6" stroke-width="1"/>
+<text x="34" y="1354.6500000000008" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Response</text>
+<text x="109.68" y="1354.6500000000008" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">response</text>
+<text x="185.36" y="1354.6500000000008" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">{</text>
+<text x="185.36" y="1370.8500000000008" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">  &quot;items&quot;: [</text>
+<text x="185.36" y="1387.0500000000009" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">    {</text>
+<text x="185.36" y="1403.250000000001" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">      &quot;id&quot;: &quot;s-1&quot;,</text>
+<text x="185.36" y="1419.450000000001" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">      &quot;kind&quot;: &quot;moisture&quot;</text>
+<text x="185.36" y="1435.650000000001" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">    }</text>
+<text x="185.36" y="1451.850000000001" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">  ],</text>
+<text x="185.36" y="1468.050000000001" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">  &quot;next&quot;: null</text>
+<text x="185.36" y="1484.2500000000011" font-size="12" font-weight="400" fill="#182230" font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">}</text>
+</svg>

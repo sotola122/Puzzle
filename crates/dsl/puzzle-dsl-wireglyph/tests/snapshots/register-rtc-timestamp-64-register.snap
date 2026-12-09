@@ -1,0 +1,40 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+alt: RTC timestamp
+pages: 1
+--- page 1 (604.724409448819 x 100.02633070866142 px)
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 198.4896" role="img" aria-label="RTC timestamp page 1" class="packet-diagram-svg" width="160mm" height="26.4653mm">
+<style><![CDATA[.packet-diagram-svg text{font-family:'Intel One Mono','Noto Sans Mono CJK JP',monospace;}]]></style>
+<defs>
+<marker id="pkt-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#a4a9b1"/>
+</marker>
+</defs>
+<rect x="20" y="12" width="1160" height="24" fill="#ffffff" stroke="#c4d0e2" stroke-width="1.2"/>
+<line x1="20" y1="12" x2="20" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="310" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">63:32</text>
+<line x1="600" y1="12" x2="600" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="745" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">31:16</text>
+<line x1="890" y1="12" x2="890" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="962.5" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">15:8</text>
+<line x1="1035" y1="12" x2="1035" y2="36" stroke="#a0b3d0" stroke-width="1.2"/>
+<text x="1107.5" y="27" font-size="19.8437" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">7:0</text>
+<rect x="20" y="36" width="580" height="130.489625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="310" y="72.1354" font-size="25.1354" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">UnixSeconds</text>
+<text x="310" y="110.58595" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">32 bits</text>
+<text x="310" y="149.117225" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x68F21A10</text>
+<rect x="600" y="36" width="290" height="130.489625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="745" y="72.1354" font-size="25.1354" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Subsecond</text>
+<text x="745" y="110.58595" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">16 bits</text>
+<text x="745" y="149.117225" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0xA17C</text>
+<rect x="890" y="36" width="145" height="130.489625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="962.5" y="71.92150000000001" font-size="24.9215" font-weight="700" fill="#223b60" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">TZQuarter</text>
+<text x="962.5" y="110.31857500000001" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">8 bits</text>
+<text x="962.5" y="148.84985" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x09</text>
+<rect x="1035" y="36" width="145" height="130.489625" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2"/>
+<text x="1107.5" y="69.0588" font-size="22.0588" font-weight="700" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">StatusFlags</text>
+<text x="1107.5" y="106.7402" font-size="21.1667" fill="#5f6570" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">8 bits</text>
+<text x="1107.5" y="145.271475" font-size="22.4896" fill="#16181d" text-anchor="middle" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0xA1</text>
+</svg>

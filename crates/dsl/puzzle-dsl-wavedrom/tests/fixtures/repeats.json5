@@ -1,0 +1,10 @@
+// A repeated 0 or 1 is a glitch, a repeated x one hatched area, a repeated = a new box;
+// H and L mark an edge even when the level stays.
+{
+  signal: [
+    { name: "low", wave: "0001111" },
+    { name: "hatch", wave: "xxxx..." },
+    { name: "data", wave: "====...", data: ["a", "b", "c", "d"] },
+    { name: "marked", wave: "hHHlLLL" },
+  ],
+}

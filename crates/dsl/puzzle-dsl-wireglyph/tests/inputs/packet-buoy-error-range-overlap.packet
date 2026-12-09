@@ -1,0 +1,8 @@
+title: Buoy frame with overlapping fields
+cols: 10
+wrap: none
+ruler: byte
+
+B1-4: Position @data role=pos
+B4-7: Heading @data role=head
+B8-10: Checksum @fixed role=crc

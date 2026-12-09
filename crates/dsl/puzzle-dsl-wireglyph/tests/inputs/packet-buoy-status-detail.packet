@@ -1,0 +1,25 @@
+title: Buoy status word
+meta: Sensor health flags and mooring state as a bit detail panel
+cols: 12
+wrap: none
+ruler: field
+diagramRenderer: svg-parity
+
+B1-2: Frame Type = 0x0C02 @fixed role=type
+B3: Sensor Health = 0x2D @accent role=health
+  bitsView: detail
+  detailPlacement: below
+  detailRange: B1-6
+  bitsColumns: 3
+  connector: dotted
+  bits:
+    b0: ThermistorOk = 1 @data role=flag
+    b1: AnemometerOk = 0 @warn role=flag
+    b2: WaveGaugeOk = 1 @data role=flag
+    b3: GpsLock = 1 @accent role=flag
+    b5-b4: ModemState = 2 @note role=modem
+    b7-b6: Spare = 0 @muted role=rsvd
+B4-5: Uptime Hours = 0x01F4 @data role=uptime
+B6: Mooring Tension = 0x58 @note role=tension
+B7-10: Position Lat @data role=lat
+B11-12: Position Lon Hi @data role=lon

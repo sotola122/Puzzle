@@ -1,0 +1,40 @@
+version: 1
+rules:
+  - expected: ウェブ
+    pattern: Web
+    prh: 表記をウェブに統一する
+  - expected: サーバー
+    pattern: /サーバ(?!ー)/
+  - expected: ユーザー
+    patterns:
+      - /ユーザ(?![ー])/
+      - ユーザァ
+  - expected: JavaScript
+    options:
+      wordBoundary: true
+  - expected: $1ソフトウェア
+    pattern: /(広義の|狭義の)?ソフトウエア/
+  - expected: 作成
+    pattern: /(?:作製|作性)/
+    specs:
+      - from: 資料を作製する
+        to: 資料を作成する
+  - expected: 行う
+    pattern: /行なう/
+  - expected: 記事
+    pattern: /(記|大)事/
+    regexpMustEmpty: $1
+  - expected: Jquery
+    pattern: /jquery/i
+  - expected: ベンダー
+    pattern: /ベンダ(?!ー)/
+  - expected: 追記待ち
+    pattern: /^未記入\s*$/m
+  - expected: 設定
+    pattern: セッテイ
+  - expected: 設定項目
+    pattern: セッテイ項目
+imports:
+  - path: prh-imported.yml
+    ignoreRules:
+      - expected: 無視

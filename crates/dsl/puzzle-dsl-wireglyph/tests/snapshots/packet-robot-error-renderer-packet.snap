@@ -1,0 +1,6 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+failed
+[PKT_E301] error line 1: Invalid diagram renderer "vector-canvas" — must be "svg-parity" or omitted | diagramRenderer: vector-canvas

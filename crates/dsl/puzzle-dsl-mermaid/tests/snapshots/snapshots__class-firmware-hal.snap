@@ -1,0 +1,120 @@
+---
+source: crates/dsl/puzzle-dsl-mermaid/tests/snapshots.rs
+expression: svg
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794.9 560" width="794.9" height="560">
+<style>
+  text { font-family: 'Inter','Noto Sans CJK JP',sans-serif; }
+  .mono { font-family: 'Intel One Mono','Noto Sans Mono CJK JP',monospace; }
+</style>
+<defs>
+  <marker id="cls-inherit" markerWidth="12" markerHeight="10" refX="12" refY="5" orient="auto-start-reverse">
+    <polygon points="0 0, 12 5, 0 10" fill="#ffffff" stroke="#2b5797" stroke-width="1.5" />
+  </marker>
+  <marker id="cls-composition" markerWidth="12" markerHeight="10" refX="0" refY="5" orient="auto-start-reverse">
+    <polygon points="6 0, 12 5, 6 10, 0 5" fill="#2b5797" stroke="#2b5797" stroke-width="1" />
+  </marker>
+  <marker id="cls-aggregation" markerWidth="12" markerHeight="10" refX="0" refY="5" orient="auto-start-reverse">
+    <polygon points="6 0, 12 5, 6 10, 0 5" fill="#ffffff" stroke="#2b5797" stroke-width="1.5" />
+  </marker>
+  <marker id="cls-arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto-start-reverse">
+    <polyline points="0 0, 8 3, 0 6" fill="none" stroke="#2b5797" stroke-width="1.5" />
+  </marker>
+</defs>
+<polyline class="class-relationship" data-from="IBus" data-to="SpiBus" data-type="realization" data-marker-at="from" points="604.0666666666666,332 604.0666666666666,352 443.4,352 443.4,392" fill="none" stroke="#a4a9b1" stroke-width="1" stroke-dasharray="6 4" marker-start="url(#cls-inherit)" />
+<polyline class="class-relationship" data-from="IBus" data-to="I2cBus" data-type="realization" data-marker-at="from" points="664.4,332 664.4,392" fill="none" stroke="#a4a9b1" stroke-width="1" stroke-dasharray="6 4" marker-start="url(#cls-inherit)" />
+<polyline class="class-relationship" data-from="Sensor" data-to="Sht40" data-type="inheritance" data-marker-at="from" points="597.2333333333333,168 597.2333333333333,188 436.33333333333326,188 436.33333333333326,236" fill="none" stroke="#a4a9b1" stroke-width="1" marker-start="url(#cls-inherit)" />
+<polyline class="class-relationship" data-from="Sensor" data-to="Lis2dh" data-type="inheritance" data-marker-at="from" points="560.2333333333333,168 560.2333333333333,178 242.2,178 242.20000000000002,236" fill="none" stroke="#a4a9b1" stroke-width="1" marker-start="url(#cls-inherit)" />
+<polyline class="class-relationship" data-from="Sensor" data-to="IBus" data-type="aggregation" data-marker-at="from" points="634.2333333333333,168 634.2333333333333,228" fill="none" stroke="#a4a9b1" stroke-width="1" marker-start="url(#cls-aggregation)" />
+<polyline class="class-relationship" data-from="Sht40" data-to="Sample" data-type="association" data-marker-at="to" points="436.33333333333326,324 436.33333333333326,342 277.54999999999995,342 277.54999999999995,392" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#cls-arrow)" />
+<polyline class="class-relationship" data-from="Lis2dh" data-to="Sample" data-type="association" data-marker-at="to" points="242.20000000000002,324 242.2,392" fill="none" stroke="#a4a9b1" stroke-width="1" marker-end="url(#cls-arrow)" />
+<polyline class="class-relationship" data-from="DfuSession" data-to="Sample" data-type="dependency" data-marker-at="to" data-label="logs" points="133.8,168 133.8,342 206.84999999999997,342 206.85,392" fill="none" stroke="#a4a9b1" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#cls-arrow)" />
+<g class="class-node" data-id="IBus" data-label="IBus" data-annotation="interface">
+  <rect x="543.7333333333333" y="228" width="181" height="104" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="543.7333333333333" y="228" width="181" height="48" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="634.2333333333333" y="240" text-anchor="middle" dy="0.35em" font-size="10" font-weight="500" font-style="italic" fill="#5f6570">&lt;&lt;interface&gt;&gt;</text>
+  <text x="634.2333333333333" y="258" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">IBus</text>
+  <line x1="543.7333333333333" y1="276" x2="724.7333333333333" y2="276" stroke="#ccced1" stroke-width="0.75" />
+  <line x1="543.7333333333333" y1="284" x2="724.7333333333333" y2="284" stroke="#ccced1" stroke-width="0.75" />
+  <text x="551.7333333333333" y="298" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">+ </tspan><tspan fill="#5f6570">read(addr, len)</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">bytes</tspan></text>
+  <text x="551.7333333333333" y="318" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">+ </tspan><tspan fill="#5f6570">write(addr, data)</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">void</tspan></text>
+</g>
+<g class="class-node" data-id="SpiBus" data-label="SpiBus">
+  <rect x="352.9" y="392" width="181" height="128" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="352.9" y="392" width="181" height="32" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="443.4" y="408" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">SpiBus</text>
+  <line x1="352.9" y1="424" x2="533.9" y2="424" stroke="#ccced1" stroke-width="0.75" />
+  <text x="360.9" y="438" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">- </tspan><tspan fill="#5f6570">: Gpio</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">cs</tspan></text>
+  <text x="360.9" y="458" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">- </tspan><tspan fill="#5f6570">: SpiHw</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">spi</tspan></text>
+  <line x1="352.9" y1="472" x2="533.9" y2="472" stroke="#ccced1" stroke-width="0.75" />
+  <text x="360.9" y="486" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">+ </tspan><tspan fill="#5f6570">read(addr, len)</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">bytes</tspan></text>
+  <text x="360.9" y="506" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">+ </tspan><tspan fill="#5f6570">write(addr, data)</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">void</tspan></text>
+</g>
+<g class="class-node" data-id="I2cBus" data-label="I2cBus">
+  <rect x="573.9" y="392" width="181" height="108" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="573.9" y="392" width="181" height="32" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="664.4" y="408" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">I2cBus</text>
+  <line x1="573.9" y1="424" x2="754.9" y2="424" stroke="#ccced1" stroke-width="0.75" />
+  <text x="581.9" y="438" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">- </tspan><tspan fill="#5f6570">: uint8</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">addr7</tspan></text>
+  <line x1="573.9" y1="452" x2="754.9" y2="452" stroke="#ccced1" stroke-width="0.75" />
+  <text x="581.9" y="466" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">+ </tspan><tspan fill="#5f6570">read(addr, len)</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">bytes</tspan></text>
+  <text x="581.9" y="486" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">+ </tspan><tspan fill="#5f6570">write(addr, data)</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">void</tspan></text>
+</g>
+<g class="class-node" data-id="Sensor" data-label="Sensor" data-annotation="abstract">
+  <rect x="523.2333333333333" y="44" width="148" height="124" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="523.2333333333333" y="44" width="148" height="48" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="597.2333333333333" y="56" text-anchor="middle" dy="0.35em" font-size="10" font-weight="500" font-style="italic" fill="#5f6570">&lt;&lt;abstract&gt;&gt;</text>
+  <text x="597.2333333333333" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">Sensor</text>
+  <line x1="523.2333333333333" y1="92" x2="671.2333333333333" y2="92" stroke="#ccced1" stroke-width="0.75" />
+  <text x="531.2333333333333" y="106" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7"># </tspan><tspan fill="#5f6570">: IBus</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">bus</tspan></text>
+  <line x1="523.2333333333333" y1="120" x2="671.2333333333333" y2="120" stroke="#ccced1" stroke-width="0.75" />
+  <text x="531.2333333333333" y="134" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">+ </tspan><tspan fill="#5f6570">probe()</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">bool</tspan></text>
+  <text x="531.2333333333333" y="154" class="mono" dy="0.35em" font-size="11" font-weight="400" font-style="italic"><tspan fill="#c5c5c7">+ </tspan><tspan fill="#5f6570">sample()</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">* Sample</tspan></text>
+</g>
+<g class="class-node" data-id="Sht40" data-label="Sht40">
+  <rect x="368.9333333333333" y="236" width="134.8" height="88" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="368.9333333333333" y="236" width="134.8" height="32" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="436.33333333333326" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">Sht40</text>
+  <line x1="368.9333333333333" y1="268" x2="503.7333333333333" y2="268" stroke="#ccced1" stroke-width="0.75" />
+  <line x1="368.9333333333333" y1="276" x2="503.7333333333333" y2="276" stroke="#ccced1" stroke-width="0.75" />
+  <text x="376.9333333333333" y="290" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">+ </tspan><tspan fill="#5f6570">sample()</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">Sample</tspan></text>
+  <text x="376.9333333333333" y="310" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">+ </tspan><tspan fill="#5f6570">heater(on)</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">void</tspan></text>
+</g>
+<g class="class-node" data-id="Lis2dh" data-label="Lis2dh">
+  <rect x="174.8" y="236" width="134.8" height="88" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="174.8" y="236" width="134.8" height="32" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="242.20000000000002" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">Lis2dh</text>
+  <line x1="174.8" y1="268" x2="309.6" y2="268" stroke="#ccced1" stroke-width="0.75" />
+  <line x1="174.8" y1="276" x2="309.6" y2="276" stroke="#ccced1" stroke-width="0.75" />
+  <text x="182.8" y="290" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">+ </tspan><tspan fill="#5f6570">sample()</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">Sample</tspan></text>
+  <text x="182.8" y="310" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">+ </tspan><tspan fill="#5f6570">setOdr(hz)</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">void</tspan></text>
+</g>
+<g class="class-node" data-id="Sample" data-label="Sample">
+  <rect x="171.5" y="392" width="141.39999999999998" height="88" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="171.5" y="392" width="141.39999999999998" height="32" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="242.2" y="408" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">Sample</text>
+  <line x1="171.5" y1="424" x2="312.9" y2="424" stroke="#ccced1" stroke-width="0.75" />
+  <text x="179.5" y="438" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">+ </tspan><tspan fill="#5f6570">: uint64</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">ts</tspan></text>
+  <text x="179.5" y="458" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">+ </tspan><tspan fill="#5f6570">: float[]</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">values</tspan></text>
+  <line x1="171.5" y1="472" x2="312.9" y2="472" stroke="#ccced1" stroke-width="0.75" />
+</g>
+<g class="class-node" data-id="DfuSession" data-label="DfuSession">
+  <rect x="40" y="40" width="187.6" height="128" rx="0" ry="0" fill="#f4f6f9" stroke="#ccced1" stroke-width="1" />
+  <rect x="40" y="40" width="187.6" height="32" rx="0" ry="0" fill="#f3f3f4" stroke="#ccced1" stroke-width="1" />
+  <text x="133.8" y="56" text-anchor="middle" font-size="13" font-weight="700" fill="#16181d" dy="4.55">DfuSession</text>
+  <line x1="40" y1="72" x2="227.6" y2="72" stroke="#ccced1" stroke-width="0.75" />
+  <text x="48" y="86" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">- </tspan><tspan fill="#5f6570">: uint8</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">slot</tspan></text>
+  <line x1="40" y1="100" x2="227.6" y2="100" stroke="#ccced1" stroke-width="0.75" />
+  <text x="48" y="114" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">+ </tspan><tspan fill="#5f6570">start(size, crc)</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">Result</tspan></text>
+  <text x="48" y="134" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">+ </tspan><tspan fill="#5f6570">write(chunk)</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">Result</tspan></text>
+  <text x="48" y="154" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="#c5c5c7">+ </tspan><tspan fill="#5f6570">validate()</tspan><tspan fill="#c5c5c7">: </tspan><tspan fill="#5f6570">Result</tspan></text>
+</g>
+
+
+
+
+
+
+
+<text x="116.87700000000001" y="272" font-size="11" text-anchor="middle" font-weight="400" fill="#5f6570" dy="3.8499999999999996">logs</text>
+</svg>

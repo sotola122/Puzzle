@@ -1,0 +1,26 @@
+[package]
+name = "puzzle-lint"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+puzzle-diag.workspace = true
+fancy-regex = "0.16.2"
+markdown = "=1.0.0"
+regex = "1.13.2"
+serde_json = "1.0.154"
+serde-saphyr = "2.2.0"
+ruzstd = "0.9.1"
+unicode-normalization = "0.1.26"
+unicode-width = "0.2.3"
+vibrato = "=0.5.3"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[lints]
+workspace = true

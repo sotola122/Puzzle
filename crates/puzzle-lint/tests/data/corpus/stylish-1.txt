@@ -1,0 +1,120 @@
+
+@DIR@/spacing.md
+   8:17  ✓ error  インラインコードの前にスペースを入れません。                                    ja-spacing/ja-space-around-code
+   8:24  ✓ error  インラインコードの後にスペースを入れません。                                    ja-spacing/ja-space-around-code
+  10:4   ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  10:9   ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  10:31  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  10:33  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  12:4   ✓ error  原則として、全角文字どうしの間にスペースを入れません。                          ja-spacing/ja-no-space-between-full-width
+  14:5   error    カタカナ語間は中黒（・）または半角スペースを用いてカタカナ語を区切ります        ja-spacing/ja-nakaguro-or-halfwidth-space-between-katakana
+  14:10  error    カタカナ語間は中黒（・）または半角スペースを用いてカタカナ語を区切ります        ja-spacing/ja-nakaguro-or-halfwidth-space-between-katakana
+  14:32  error    カタカナ語間は中黒（・）または半角スペースを用いてカタカナ語を区切ります        ja-spacing/ja-nakaguro-or-halfwidth-space-between-katakana
+  16:7   ✓ error  かっこの外側、内側ともにスペースを入れません。                                  ja-spacing/ja-no-space-around-parentheses
+  16:9   ✓ error  かっこの外側、内側ともにスペースを入れません。                                  ja-spacing/ja-no-space-around-parentheses
+  16:15  ✓ error  かっこの外側、内側ともにスペースを入れません。                                  ja-spacing/ja-no-space-around-parentheses
+  16:17  ✓ error  かっこの外側、内側ともにスペースを入れません。                                  ja-spacing/ja-no-space-around-parentheses
+  16:23  ✓ error  かっこの外側、内側ともにスペースを入れません。                                  ja-spacing/ja-no-space-around-parentheses
+  16:28  ✓ error  かっこの外側、内側ともにスペースを入れません。                                  ja-spacing/ja-no-space-around-parentheses
+  16:33  ✓ error  かっこの外側、内側ともにスペースを入れません。                                  ja-spacing/ja-no-space-around-parentheses
+  16:37  ✓ error  かっこの外側、内側ともにスペースを入れません。                                  ja-spacing/ja-no-space-around-parentheses
+  16:47  ✓ error  かっこの外側、内側ともにスペースを入れません。                                  ja-spacing/ja-no-space-around-parentheses
+  16:49  ✓ error  かっこの外側、内側ともにスペースを入れません。                                  ja-spacing/ja-no-space-around-parentheses
+  16:51  ✓ error  かっこの外側、内側ともにスペースを入れません。                                  ja-spacing/ja-no-space-around-parentheses
+  16:54  ✓ error  かっこの外側、内側ともにスペースを入れません。                                  ja-spacing/ja-no-space-around-parentheses
+  16:56  ✓ error  かっこの外側、内側ともにスペースを入れません。                                  ja-spacing/ja-no-space-around-parentheses
+  18:5   ✓ error  文末に感嘆符を使用し、後に別の文が続く場合は、直後に全角スペースを挿入します。  ja-spacing/ja-space-after-exclamation
+  18:14  ✓ error  文末に疑問符を使用し、後に別の文が続く場合は、直後に全角スペースを挿入します。  ja-spacing/ja-space-after-question
+  22:24  ✓ error  インラインコードの後にスペースを入れません。                                    ja-spacing/ja-space-around-code
+  22:32  ✓ error  インラインコードの前にスペースを入れません。                                    ja-spacing/ja-space-around-code
+  24:15  ✓ error  強調の後にスペースを入れません。                                                ja-spacing/ja-space-around-emphasis
+  26:23  ✓ error  強い強調の後にスペースを入れません。                                            ja-spacing/ja-space-around-strong
+  30:59  ✓ error  リンクの後にスペースを入れません。                                              ja-spacing/ja-space-around-link
+  32:57  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  37:8   ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  37:13  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  40:8   ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  40:15  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  41:10  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  41:15  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  42:9   ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  42:14  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  44:8   ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  44:17  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  45:6   ✓ error  かっこの外側、内側ともにスペースを入れません。                                  ja-spacing/ja-no-space-around-parentheses
+  45:10  ✓ error  かっこの外側、内側ともにスペースを入れません。                                  ja-spacing/ja-no-space-around-parentheses
+  52:16  ✓ error  原則として、全角文字どうしの間にスペースを入れません。                          ja-spacing/ja-no-space-between-full-width
+  54:9   ✓ error  原則として、全角文字どうしの間にスペースを入れません。                          ja-spacing/ja-no-space-between-full-width
+  54:13  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  54:18  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  55:15  ✓ error  かっこの外側、内側ともにスペースを入れません。                                  ja-spacing/ja-no-space-around-parentheses
+  55:18  ✓ error  かっこの外側、内側ともにスペースを入れません。                                  ja-spacing/ja-no-space-around-parentheses
+  59:11  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  59:16  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  59:26  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  59:33  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  61:6   ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  61:27  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  76:24  ✓ error  原則として、全角文字どうしの間にスペースを入れません。                          ja-spacing/ja-no-space-between-full-width
+  83:5   ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  83:13  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+  96:5   ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。                      ja-spacing/ja-space-between-half-and-full-width
+
+@DIR@/prh.md
+   1:3   ✓ error  Web => ウェブ
+表記をウェブに統一する                                      prh
+   3:1   ✓ error  Web => ウェブ
+表記をウェブに統一する                                      prh
+   3:4   ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。  ja-spacing/ja-space-between-half-and-full-width
+   3:5   ✓ error  サーバ => サーバー                                          prh
+   3:9   ✓ error  ユーザ => ユーザー                                          prh
+   3:24  ✓ error  javascript => JavaScript                                    prh
+   3:38  ✓ error  広義のソフトウエア => 広義のソフトウェア                    prh
+   3:48  ✓ error  狭義のソフトウエア => 狭義のソフトウェア                    prh
+   3:61  ✓ error  ソフトウエア => ソフトウェア                                prh
+   5:4   ✓ error  作製 => 作成                                                prh
+   5:8   ✓ error  作性 => 作成                                                prh
+   5:13  ✓ error  ベンダ => ベンダー                                          prh
+   5:22  ✓ error  行なう => 行う                                              prh
+   7:9   ✓ error  jquery => Jquery                                            prh
+   7:15  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。  ja-spacing/ja-space-between-half-and-full-width
+   7:17  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。  ja-spacing/ja-space-between-half-and-full-width
+   7:18  ✓ error  JQuery => Jquery                                            prh
+   7:24  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。  ja-spacing/ja-space-between-half-and-full-width
+   7:26  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。  ja-spacing/ja-space-between-half-and-full-width
+   9:10  ✓ error  強調の後にスペースを入れません。                            ja-spacing/ja-space-around-emphasis
+   9:11  ✓ error  強い強調の前にスペースを入れません。                        ja-spacing/ja-space-around-strong
+   9:17  ✓ error  Web => ウェブ
+表記をウェブに統一する                                      prh
+   9:23  ✓ error  強い強調の後にスペースを入れません。                        ja-spacing/ja-space-around-strong
+   9:24  ✓ error  リンクの前にスペースを入れません。                          ja-spacing/ja-space-around-link
+   9:56  ✓ error  リンクの後にスペースを入れません。                          ja-spacing/ja-space-around-link
+   9:57  ✓ error  インラインコードの前にスペースを入れません。                ja-spacing/ja-space-around-code
+   9:64  ✓ error  インラインコードの後にスペースを入れません。                ja-spacing/ja-space-around-code
+  13:5   ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。  ja-spacing/ja-space-between-half-and-full-width
+  13:6   ✓ error  Web => ウェブ
+表記をウェブに統一する                                      prh
+  13:9   ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。  ja-spacing/ja-space-between-half-and-full-width
+  13:10  ✓ error  サーバ => サーバー                                          prh
+  14:5   ✓ error  原則として、全角文字どうしの間にスペースを入れません。      ja-spacing/ja-no-space-between-full-width
+  14:6   ✓ error  ユーザ => ユーザー                                          prh
+  16:5   ✓ error  Web => ウェブ
+表記をウェブに統一する                                      prh
+  16:11  ✓ error  サーバ => サーバー                                          prh
+  18:3   ✓ error  ユーザ => ユーザー                                          prh
+  20:1   ✓ error  セッテイ項目 => 設定項目                                    prh
+  20:8   ✓ error  セッテイ => 設定                                            prh
+  20:21  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。  ja-spacing/ja-space-between-half-and-full-width
+  24:16  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。  ja-spacing/ja-space-between-half-and-full-width
+  24:18  ✓ error  原則として、全角文字どうしの間にスペースを入れません。      ja-spacing/ja-no-space-between-full-width
+  24:20  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。  ja-spacing/ja-space-between-half-and-full-width
+  24:24  ✓ error  原則として、全角文字と半角文字の間にスペースを入れません。  ja-spacing/ja-space-between-half-and-full-width
+  26:1   ✓ error  Web => ウェブ
+表記をウェブに統一する                                      prh
+  26:30  ✓ error  サーバ => サーバー                                          prh
+  26:34  ✓ error  サーバ => サーバー                                          prh
+  28:1   ✓ error  未記入 => 追記待ち                                          prh
+
+✖ 106 problems (106 errors, 0 warnings, 0 infos)
+✓ 103 fixable problems.
+Try to run: $ puzzle lint --fix

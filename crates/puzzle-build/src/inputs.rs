@@ -1,0 +1,338 @@
+//! Turns the profile and a document's front matter into the values the
+//! renderers take: the precedence is front matter, then the profile
+//! (overlay over shared), then the theme.
+
+use puzzle_config::{BreakMode, NumberingStyle, PdfStandard as ConfigStandard, Profile};
+use puzzle_doc::{Break, Meta, Numbering, Page, RenderOptions, Tables, Toc};
+use puzzle_pdf::PdfStandard;
+use puzzle_theme::{FontFamilies, Revision, Rgb, TemplateInputs, Theme};
+
+/// `body_width_mm` is the text width of the theme's page.
+pub(crate) fn render_options(profile: &Profile, body_width_mm: f64) -> RenderOptions {
+    RenderOptions {
+        numbering: Numbering {
+            enabled: profile.numbering.enabled,
+            depth: profile.numbering.depth,
+            dotted: profile.numbering.style == NumberingStyle::Dotted,
+        },
+        toc: Toc {
+            enabled: profile.toc.enabled,
+            depth: profile.toc.depth,
+        },
+        tables: Tables {
+            default_break: match profile.tables.break_mode {
+                BreakMode::Auto => Break::Auto,
+                BreakMode::Keep => Break::Keep,
+            },
+            directives: profile.tables.directives,
+            wide_columns: profile.tables.wide_columns,
+            long_cell: profile.tables.long_cell,
+            multiline_cell: profile.tables.multiline_cell,
+        },
+        page: Page::a4(body_width_mm),
+    }
+}
+
+pub(crate) fn pdf_standard(profile: &Profile) -> Option<PdfStandard> {
+    profile.pdf.standard.map(|s| match s {
+        ConfigStandard::A2b => PdfStandard::A2b,
+        ConfigStandard::A3b => PdfStandard::A3b,
+    })
+}
+
+/// The font families the target needs: the profile's lists, or the theme's.
+pub(crate) fn font_families(profile: &Profile, theme: &Theme) -> FontFamilies {
+    let tokens = &theme.tokens().fonts;
+    FontFamilies {
+        body: profile
+            .fonts
+            .body
+            .clone()
+            .unwrap_or_else(|| tokens.body.clone()),
+        heading: profile
+            .fonts
+            .heading
+            .clone()
+            .unwrap_or_else(|| tokens.heading.clone()),
+        mono: profile
+            .fonts
+            .mono
+            .clone()
+            .unwrap_or_else(|| tokens.mono.clone()),
+    }
+}
+
+fn color(value: Option<&String>) -> Option<Rgb> {
+    // The profile was validated when it was loaded.
+    value.and_then(|v| v.parse().ok())
+}
+
+/// `body_toc` is `Body.toc`: whether the document qualifies for a table of
+/// contents.
+pub(crate) fn template_inputs(
+    theme: &Theme,
+    meta: &Meta,
+    profile: &Profile,
+    body_toc: bool,
+) -> TemplateInputs {
+    let mut inputs = TemplateInputs::from_theme(theme, meta.title.clone());
+    let document = &profile.document;
+
+    inputs.doc_id.clone_from(&meta.doc_id);
+    inputs.version.clone_from(&meta.version);
+    inputs.date.clone_from(&meta.date);
+    inputs.author = meta.author.clone().or_else(|| document.author.clone());
+
+    inputs.company.clone_from(&document.company);
+    inputs.department.clone_from(&document.department);
+    inputs.copyright_year = document.copyright_year;
+    inputs.logo = document.logo.as_ref().map(|logo| logo.replace('\\', "/"));
+    if let Some(rgb) = color(document.confidential_color.as_ref()) {
+        inputs.confidential_color = rgb;
+    }
+
+    inputs.confidential = meta
+        .confidential
+        .clone()
+        .or_else(|| document.confidential.clone());
+    inputs.watermark = meta
+        .watermark
+        .clone()
+        .or_else(|| document.watermark.clone());
+    inputs.stamps = meta
+        .stamps
+        .clone()
+        .unwrap_or_else(|| document.stamps.clone());
+
+    if let Some(name) = meta
+        .cover_theme
+        .clone()
+        .filter(|name| !name.is_empty())
+        .or_else(|| profile.cover.theme.clone())
+    {
+        inputs.cover_theme = name;
+    }
+    inputs.cover_seed = meta.cover_seed.unwrap_or(profile.cover.seed);
+    inputs.cover_ratio = profile.cover.ratio;
+
+    if let Some(rgb) = color(profile.theme.accent.as_ref()) {
+        inputs.accent = rgb;
+    }
+    if let Some(rgb) = color(profile.theme.accent2.as_ref()) {
+        inputs.accent2 = rgb;
+    }
+
+    inputs.revisions = meta
+        .revisions
+        .iter()
+        .map(|r| Revision {
+            version: r.version.clone(),
+            date: r.date.clone(),
+            note: r.note.clone(),
+        })
+        .collect();
+
+    inputs.toc_depth = if profile.toc.enabled && body_toc {
+        profile.toc.depth
+    } else {
+        0
+    };
+    inputs.number_depth = if profile.numbering.enabled {
+        profile.numbering.depth
+    } else {
+        0
+    };
+    inputs.fonts = font_families(profile, theme);
+    inputs
+}
+
+/// The options of the DSL renderers: the palette from the theme tokens (the
+/// profile's accents over them), the font lists, and the packet settings on
+/// the theme's body size.
+pub(crate) fn dsl_options(theme: &Theme, profile: &Profile) -> puzzle_dsl::Options {
+    use puzzle_dsl::{Color, Fonts, PacketFontSizes, PacketOptions, PacketWidth, Palette};
+
+    let colors = &theme.tokens().colors;
+    let accent = color(profile.theme.accent.as_ref()).unwrap_or(colors.accent);
+    let accent2 = color(profile.theme.accent2.as_ref()).unwrap_or(colors.accent2);
+    let paint = |c: Rgb| Color::rgb(c.0, c.1, c.2);
+
+    let families = font_families(profile, theme);
+    let defaults = PacketFontSizes::default();
+    let sizes = &profile.dsl.packet.font_sizes;
+    let page = theme.tokens().page;
+    puzzle_dsl::Options {
+        palette: Palette::from_tokens(
+            paint(colors.ink),
+            paint(colors.mute),
+            paint(colors.faint),
+            paint(accent),
+            paint(accent2),
+        ),
+        fonts: Fonts {
+            body: families.body,
+            mono: families.mono,
+        },
+        packet: PacketOptions {
+            body_width_mm: page.body_width_mm,
+            body_height_mm: page.body_height_mm,
+            width: match profile.dsl.packet.width {
+                puzzle_config::PacketWidth::Available => PacketWidth::Available,
+                puzzle_config::PacketWidth::Fixed => PacketWidth::Fixed,
+            },
+            font_sizes: PacketFontSizes {
+                ruler: sizes.ruler.unwrap_or(defaults.ruler),
+                label: sizes.label.unwrap_or(defaults.label),
+                size: sizes.size.unwrap_or(defaults.size),
+                value: sizes.value.unwrap_or(defaults.value),
+                detail_title: sizes.detail_title.unwrap_or(defaults.detail_title),
+                detail_body: sizes.detail_body.unwrap_or(defaults.detail_body),
+                detail_stack: sizes.detail_stack.unwrap_or(defaults.detail_stack),
+                badge: sizes.badge.unwrap_or(defaults.badge),
+            },
+            ..PacketOptions::default()
+        },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use puzzle_doc::Revision as DocRevision;
+
+    fn theme() -> Theme {
+        puzzle_theme::resolve("@puzzle/blueprint", std::path::Path::new(".")).unwrap()
+    }
+
+    fn meta() -> Meta {
+        Meta {
+            title: "Spec".to_owned(),
+            doc_id: None,
+            version: None,
+            date: None,
+            author: None,
+            confidential: None,
+            watermark: None,
+            stamps: None,
+            cover_theme: None,
+            cover_seed: None,
+            revisions: Vec::new(),
+        }
+    }
+
+    fn profile(text: &str) -> Profile {
+        let mut full = String::from("version = \"2\"\n");
+        full.push_str(text);
+        // Reuse the loader's types through a throwaway workspace.
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join("config")).unwrap();
+        std::fs::create_dir_all(dir.path().join("t/src")).unwrap();
+        std::fs::write(dir.path().join("t/src/index.md"), "# T\n").unwrap();
+        std::fs::write(dir.path().join("config/build-profile.toml"), full).unwrap();
+        std::fs::write(
+            dir.path().join("build-targets.toml"),
+            "[[targets]]\nid = \"t\"\nroot = \"t\"\n",
+        )
+        .unwrap();
+        let workspace = puzzle_config::load(dir.path(), &puzzle_config::Env::default()).unwrap();
+        workspace.targets[0].profile.clone()
+    }
+
+    #[test]
+    fn theme_values_are_the_floor() {
+        let theme = theme();
+        let inputs = template_inputs(&theme, &meta(), &profile(""), true);
+        let defaults = TemplateInputs::from_theme(&theme, "Spec");
+        assert_eq!(inputs.accent, defaults.accent);
+        assert_eq!(inputs.cover_theme, defaults.cover_theme);
+        assert_eq!(inputs.fonts, defaults.fonts);
+        assert_eq!(inputs.toc_depth, 3);
+        assert_eq!(inputs.number_depth, 4);
+        assert_eq!(inputs.watermark, None);
+        assert_eq!(inputs.stamps, [] as [std::string::String; 0]);
+    }
+
+    #[test]
+    fn front_matter_beats_profile_beats_theme() {
+        let theme = theme();
+        let p = profile(
+            "[document]\nauthor = \"Profile\"\nwatermark = \"Profile mark\"\nconfidential = \"Profile conf\"\nstamps = [\"A\"]\ncompany = \"Co\"\n[cover]\ntheme = \"facet\"\nseed = 5\n",
+        );
+
+        let from_profile = template_inputs(&theme, &meta(), &p, true);
+        assert_eq!(from_profile.author.as_deref(), Some("Profile"));
+        assert_eq!(from_profile.watermark.as_deref(), Some("Profile mark"));
+        assert_eq!(from_profile.stamps, ["A"]);
+        assert_eq!(from_profile.cover_theme, "facet");
+        assert_eq!(from_profile.cover_seed, 5);
+        assert_eq!(from_profile.company.as_deref(), Some("Co"));
+
+        let mut m = meta();
+        m.author = Some("FM".into());
+        m.watermark = Some(String::new());
+        m.stamps = Some(Vec::new());
+        m.cover_theme = Some("mosaic".into());
+        m.cover_seed = Some(9);
+        m.confidential = Some("FM conf".into());
+        let from_fm = template_inputs(&theme, &m, &p, true);
+        assert_eq!(from_fm.author.as_deref(), Some("FM"));
+        // An empty front matter value switches the profile's value off.
+        assert_eq!(from_fm.watermark.as_deref(), Some(""));
+        assert_eq!(from_fm.stamps, [] as [std::string::String; 0]);
+        assert_eq!(from_fm.cover_theme, "mosaic");
+        assert_eq!(from_fm.cover_seed, 9);
+        assert_eq!(from_fm.confidential.as_deref(), Some("FM conf"));
+    }
+
+    #[test]
+    fn depths_follow_the_switches_and_the_document() {
+        let theme = theme();
+        let p = profile("[toc]\ndepth = 2\n[numbering]\ndepth = 3\n");
+        let on = template_inputs(&theme, &meta(), &p, true);
+        assert_eq!((on.toc_depth, on.number_depth), (2, 3));
+        // A document with nothing to list gets no table of contents.
+        let none = template_inputs(&theme, &meta(), &p, false);
+        assert_eq!(none.toc_depth, 0);
+
+        let off = profile("[toc]\nenabled = false\n[numbering]\nenabled = false\n");
+        let inputs = template_inputs(&theme, &meta(), &off, true);
+        assert_eq!((inputs.toc_depth, inputs.number_depth), (0, 0));
+    }
+
+    #[test]
+    fn accent_fonts_and_revisions() {
+        let theme = theme();
+        let p = profile(
+            "[theme]\naccent = \"#112233\"\n[fonts]\nbody = [\"Inter\"]\n[cover]\nratio = [1, 1]\n",
+        );
+        let mut m = meta();
+        m.revisions = vec![DocRevision {
+            version: "1.0".into(),
+            date: "2026-01-01".into(),
+            note: "First".into(),
+        }];
+        let inputs = template_inputs(&theme, &m, &p, true);
+        assert_eq!(inputs.accent, Rgb(0x11, 0x22, 0x33));
+        assert_eq!(
+            inputs.accent2,
+            TemplateInputs::from_theme(&theme, "").accent2
+        );
+        assert_eq!(inputs.fonts.body, ["Inter"]);
+        assert_eq!(inputs.fonts.mono, theme.tokens().fonts.mono);
+        assert_eq!(inputs.cover_ratio, (1.0, 1.0));
+        assert_eq!(inputs.revisions.len(), 1);
+        assert_eq!(inputs.revisions[0].note, "First");
+    }
+
+    #[test]
+    fn render_options_carry_the_table_settings() {
+        let p = profile("[tables]\nbreak = \"keep\"\nwide-columns = 5\n[toc]\ndepth = 2\n");
+        let options = render_options(&p, 160.0);
+        assert_eq!(options.page.landscape_width_mm, 247.0);
+        assert!(matches!(options.tables.default_break, Break::Keep));
+        assert_eq!(options.tables.wide_columns, 5);
+        assert_eq!(options.tables.long_cell, 80);
+        assert_eq!(options.toc.depth, 2);
+        assert!(options.numbering.enabled);
+    }
+}

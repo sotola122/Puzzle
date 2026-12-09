@@ -1,0 +1,95 @@
+---
+source: crates/puzzle-doc/tests/pipeline.rs
+expression: body.text
+---
+= 概要
+<overview>
+本書は、気象観測ノードとゲートウェイの間で用いる通信の仕様を定める。対象は、観測値の通知フレームと、#strong[ファームウェア更新]の手順である。 English words mixed with 日本語 also appear. 脚注の例#footnote[脚注の本文。]もある。
+
+#alert(kind: "note", title: "読み方")[
+各章の冒頭に要点を示す。
+
+詳細は後続の節を参照する。
+]
+
+= 通信方式
+<protocol>
+== 用語
+<terms>
+#table-block(compact: false, keep: false, landscape: false)[
+#table(
+  columns: (37.8%, 62.2%),
+  align: (auto,auto,),
+  table.header([用語], [意味],),
+  table.hline(),
+  [ノード], [観測値を送信する装置],
+  [ゲートウェイ], [観測値を集約する装置],
+)
+]
+
+#table-block(compact: true, keep: true, landscape: false)[
+#table(
+  columns: (37.44%, 22.62%, 39.94%),
+  align: (auto,auto,auto,),
+  table.header([項目], [値], [単位],),
+  table.hline(),
+  [周期], [10], [秒],
+  [最大長], [64], [バイト],
+)
+]
+
+== 通知フレーム
+#label("22-通知フレーム")
+#figure(
+  image("/target/assets/generated/frame.svg", alt: "通知フレームの構造"),
+  kind: image,
+  caption: [通知フレームの構造],
+)
+
+#figure(
+  image("/gen/diagram-1.svg", alt: "通知の流れ"),
+  kind: image,
+  caption: [通知の流れ],
+)
+
+```bash
+./notify --period 10 --verbose
+```
+
+#overline[RESET] は、論理が反転した信号を表す。温度は 25#super[℃] 付近で校正する。
+
+#table-block(compact: false, keep: false, landscape: false)[
+#table(
+  columns: (46.54%, 53.46%),
+  align: (auto,auto,),
+  table.header([区分], [内容],),
+  table.hline(),
+  table.cell(rowspan: 2)[#strong[制御]], [開始],
+  [停止],
+)
+]
+
+#pagebreak()
+
+= 付録
+#label("3-付録")
+== 変更の手順
+#label("31-変更の手順")
++ 仕様を更新する。
++ 版数を上げる。
+
+#table-block(compact: false, keep: false, landscape: false)[
+#table(
+  columns: (100%,),
+  align: (auto,),
+  [HTML の表],
+)
+]
+
+```text
+include の例: [include](./not-expanded.md)
+```
+
+= 関連資料
+#label("4-関連資料")
+詳しくは#link(<terms>)[用語]と存在しない節を参照する。キー入力は \<kbd\>Ctrl\</kbd\> で示す。

@@ -1,0 +1,128 @@
+apiVersion: interface-spec/v1
+info:
+  id: garden-hub
+  title: Garden Hub REST API
+  version: 1.2.0
+  description: |
+    Reads soil sensors and records watering events.
+    Fictional example.
+operations:
+  - id: sensors.list
+    title: List sensors
+    summary: Returns the sensors of one garden.
+    interfaceType: api
+    transport: http
+    pattern: requestResponse
+    tags: [sensor, read]
+    auth: [bearer]
+    address:
+      kind: path
+      method: GET
+      value: /v1/gardens/{gardenId}/sensors
+    parameters:
+      path:
+        gardenId:
+          type: string
+          required: true
+          description: Garden identifier
+      query:
+        limit:
+          type: integer
+          description: Page size
+          example: 25
+        kind:
+          type: string
+          enum: [moisture, temperature, light]
+    responses:
+      "404":
+        description: Garden not found
+      "200":
+        description: Sensor page
+        contentType: application/json
+        schema: SensorPage
+    errors:
+      - code: GARDEN_UNKNOWN
+        status: 404
+        retryable: false
+        description: The garden does not exist.
+      - code: HUB_BUSY
+        status: 503
+        retryable: true
+        description: The hub is rebooting.
+    examples:
+      - title: Request
+        role: request
+        value: "GET /v1/gardens/g-1/sensors?limit=2"
+      - title: Response
+        role: response
+        value:
+          items:
+            - id: s-1
+              kind: moisture
+          next: null
+  - id: readings.create
+    title: Record a reading
+    interfaceType: api
+    transport: http
+    pattern: requestResponse
+    address:
+      kind: path
+      method: POST
+      value: /v1/sensors/{sensorId}/readings
+    parameters:
+      path:
+        sensorId:
+          type: string
+          required: true
+    request:
+      contentType: application/json
+      schema:
+        type: object
+        fields:
+          value:
+            type: number
+            required: true
+            unit: percent
+          takenAt:
+            type: string
+            format: date-time
+          tags:
+            type: array
+            items:
+              type: object
+              fields:
+                name:
+                  type: string
+    response:
+      title: Stored reading
+      contentType: application/json
+      schema: Reading
+    delivery:
+      mode: atLeastOnce
+    retry:
+      maxAttempts: 3
+      backoff: exponential
+components:
+  schemas:
+    SensorPage:
+      type: object
+      fields:
+        items:
+          type: array
+          items: Sensor
+        next:
+          type: string
+    Sensor:
+      type: object
+      fields:
+        id:
+          type: string
+        kind:
+          type: string
+    Reading:
+      type: object
+      fields:
+        id:
+          type: string
+        value:
+          type: number

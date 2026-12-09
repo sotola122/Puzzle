@@ -1,0 +1,24 @@
+title: Toy robot drive command
+meta: Motor selects and speed steps stacked per bit, most significant bit first
+cols: 10
+wrap: none
+ruler: byte
+diagramRenderer: svg-parity
+
+B1: Command = 0x5A @fixed role=cmd
+B2: Drive Mode = 0xA6 @accent role=mode
+  bitsView: stack
+  detailPlacement: below
+  detailRange: B1-5
+  connector: dotted
+  bitOrder: msb0
+  bits:
+    bit[7-6]: Gait = 2 @data role=gait
+    bit[5]: Lights = 1 @accent role=lights
+    bit[4]: Buzzer = 0 @muted role=buzzer
+    bit[3-0]: Speed Step = 6 @note role=speed
+B3-4: Left Motor = 0x0120 @data role=motor
+B5-6: Right Motor = 0xFEE0 @data role=motor
+B7: Duration = 25 @note role=time
+B8: Sequence = 3 @data role=seq
+B9-10: CRC = 0x91D3 @fixed role=crc

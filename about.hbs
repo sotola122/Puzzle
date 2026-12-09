@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Puzzle third-party licences</title>
+<style>
+  body { font-family: sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; color: #16181d; }
+  h1, h2 { color: #2B5797; }
+  pre { white-space: pre-wrap; background: #f4f5f7; padding: 1rem; font-size: 0.85rem; }
+  ul.used { columns: 2; }
+</style>
+</head>
+<body>
+<h1>Third-party licences</h1>
+<p>Puzzle is licensed under the Apache License, Version 2.0 (see LICENSE-APACHE). The binary
+statically links the Rust crates listed below. Notices for ported and vendored code are in NOTICE.
+The full text of the EPL-2.0 is in EPL-2.0.txt, next to this file in release archives (licenses/EPL-2.0.txt in the source tree).</p>
+
+<h2>Overview of licences</h2>
+<ul>
+{{#each overview}}
+  <li><a href="#{{id}}">{{name}}</a> ({{count}})</li>
+{{/each}}
+</ul>
+
+<h2>All licences</h2>
+{{#each licenses}}
+<section id="{{id}}">
+  <h3>{{name}}</h3>
+  <h4>Used by</h4>
+  <ul class="used">
+  {{#each used_by}}
+    <li><a href="{{#if crate.repository}}{{crate.repository}}{{else}}https://crates.io/crates/{{crate.name}}{{/if}}">{{crate.name}} {{crate.version}}</a></li>
+  {{/each}}
+  </ul>
+  <pre>{{text}}</pre>
+</section>
+{{/each}}
+</body>
+</html>

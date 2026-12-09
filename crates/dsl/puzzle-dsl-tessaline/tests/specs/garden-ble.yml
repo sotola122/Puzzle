@@ -1,0 +1,46 @@
+apiVersion: interface-spec/v1
+info:
+  id: garden-probe
+  title: Garden Probe GATT
+  version: 0.3.0
+operations:
+  - id: probe.environment
+    title: Environment service
+    summary: Soil readings of the probe.
+    interfaceType: device
+    transport: ble-gatt
+    pattern: attributeAccess
+    address:
+      kind: gattService
+      value: 181A
+    bindings:
+      ble-gatt:
+        role: gattServer
+        service:
+          name: Environmental Sensing
+          uuid: 181A
+          type: primary
+        characteristics:
+          - id: moisture
+            name: Soil moisture
+            uuid: 2A6F
+            properties: [read, notify]
+            permissions:
+              read: [encrypted, authenticated]
+            value:
+              schema:
+                type: integer
+                unit: percent
+              format: uint8
+            descriptors:
+              - name: Client Characteristic Configuration
+                uuid: "0x2902"
+                permissions:
+                  write: open
+                value:
+                  schema:
+                    type: integer
+        procedures:
+          - name: calibrate
+            characteristic: moisture
+            description: Write 1 to start calibration.

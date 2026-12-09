@@ -1,0 +1,6 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+failed
+[WG_E_DIPSW_SWITCH] error line 2: switch range SW1-SW3 has 3 switches, width is 4

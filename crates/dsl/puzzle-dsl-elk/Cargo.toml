@@ -1,0 +1,18 @@
+[package]
+name = "puzzle-dsl-elk"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+# Puzzle's own code in this crate stays Apache-2.0; the only EPL-2.0
+# component is the dependency `elk-layout` (see NOTICE and ADR 0005).
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+# EPL-2.0 OR GPL-3.0-or-later; Puzzle takes it under EPL-2.0.
+elk-layout = "=0.12.5"
+serde_json = "1.0.154"
+
+[lints]
+workspace = true

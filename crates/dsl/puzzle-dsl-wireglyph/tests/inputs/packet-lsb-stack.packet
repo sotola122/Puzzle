@@ -1,0 +1,13 @@
+title: Wide register-like packet
+cols: 16
+wrap: none
+ruler: byte
+
+B1-2: Flags @note role=flags
+  bitsView: stack
+  bitOrder: lsb0
+  bits:
+    b3-b0: Mode @data role=mode
+    b7-b4: Speed @data role=speed
+    B1.b7: Top @muted role=rsvd
+B3-16: Data @data role=data

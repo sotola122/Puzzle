@@ -1,0 +1,28 @@
+title: Irrigation zone schedule
+meta: Dashed connectors tie a bit panel to its byte
+cols: 10
+wrap: none
+ruler: byte
+diagramRenderer: svg-parity
+
+B1: Zone = 4 @data role=zone
+B2: Weekdays = 0x55 @accent role=days
+  bitsView: detail
+  detailPlacement: below
+  detailRange: B1-6
+  bitsColumns: 4
+  connector: dashed
+  bitOrder: lsb0
+  bits:
+    b0: Mon = 1 @data role=day
+    b1: Tue = 0 @muted role=day
+    b2: Wed = 1 @data role=day
+    b3: Thu = 0 @muted role=day
+    b4: Fri = 1 @data role=day
+    b5: Sat = 0 @muted role=day
+    b6: Sun = 1 @data role=day
+    b7: Holiday = 0 @muted role=day
+B3-4: Start Minute = 0x0186 @note role=start
+B5-6: Run Seconds = 900 @data role=run
+B7: Flow Limit = 0x32 @warn role=flow
+B8-10: Reserved @muted role=rsvd

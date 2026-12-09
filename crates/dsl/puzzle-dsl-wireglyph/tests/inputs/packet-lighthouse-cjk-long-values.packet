@@ -1,0 +1,14 @@
+title: 灯台ビーコン信号フレーム
+meta: 日本語の項目名と長い値を含む 14 バイトの試験用フレーム
+cols: 14
+wrap: none
+ruler: byte
+diagramRenderer: svg-parity
+
+B1: 同期 = 0xA7 @fixed role=sync
+B2-3: 点滅周期（ミリ秒） = 0x0BB8 @accent role=period
+B4-5: 光達距離 = 0x0016 @data role=range
+B6-9: 霧信号の吹鳴パターン = 0xAAAA5555F0F0 @note role=fog
+B10-11: Lamp Hours = 0x7FFFFFFFFFFFFFFFFFFFFFFF @data role=lamp
+B12: 状態 @warn role=state
+B13-14: 検査 @fixed role=crc

@@ -1,0 +1,71 @@
+---
+source: crates/dsl/puzzle-dsl-wireglyph/tests/snapshots.rs
+expression: "render(&path, &options)"
+---
+alt: Cortex-M4 memory map
+pages: 1
+--- page 1 (604.724409448819 x 344.69291338582684 px)
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 684" role="img" aria-label="Cortex-M4 memory map" class="memory-map-svg" width="160mm" height="91.2mm">
+<style><![CDATA[.memory-map-svg text{font-family:'Intel One Mono','Noto Sans Mono CJK JP',monospace;}]]></style>
+<text x="34" y="28" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">address axis vertical · high address up · not to scale</text>
+<rect x="20" y="44" width="1160" height="56" rx="3" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2" data-memory-region="Vendor"/>
+<text x="32" y="64" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0xFFFFFFFF</text>
+<text x="32" y="90" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0xE0100000</text>
+<text x="188" y="66" font-size="25.1354" font-weight="700" fill="#16181d" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Vendor</text>
+<text x="1168" y="68" font-size="21.1667" fill="#5f6570" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">511 MiB</text>
+<text x="1168" y="86" font-size="21.1667" fill="#223b60" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">vendor</text>
+<rect x="20" y="106" width="1160" height="56" rx="3" fill="#f6ecec" stroke="#c4d0e2" stroke-width="1.2" data-memory-region="PPB / NVIC / SCB"/>
+<text x="32" y="126" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0xE00FFFFF</text>
+<text x="32" y="152" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0xE0000000</text>
+<text x="188" y="128" font-size="25.1354" font-weight="700" fill="#16181d" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">PPB / NVIC / SCB</text>
+<text x="1168" y="130" font-size="21.1667" fill="#5f6570" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">1 MiB</text>
+<text x="1168" y="148" font-size="21.1667" fill="#223b60" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">sys</text>
+<rect x="20" y="168" width="1160" height="56" rx="3" fill="#f7f1e8" stroke="#c4d0e2" stroke-width="1.2" data-memory-region="External Device"/>
+<text x="32" y="188" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0xDFFFFFFF</text>
+<text x="32" y="214" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0xA0000000</text>
+<text x="188" y="190" font-size="25.1354" font-weight="700" fill="#16181d" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">External Device</text>
+<text x="1168" y="192" font-size="21.1667" fill="#5f6570" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">1024 MiB</text>
+<text x="1168" y="210" font-size="21.1667" fill="#223b60" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">ext</text>
+<rect x="20" y="230" width="1160" height="56" rx="3" fill="#eaeef5" stroke="#c4d0e2" stroke-width="1.2" data-memory-region="External RAM"/>
+<text x="32" y="250" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x9FFFFFFF</text>
+<text x="32" y="276" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x60000000</text>
+<text x="188" y="252" font-size="25.1354" font-weight="700" fill="#16181d" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">External RAM</text>
+<text x="1168" y="254" font-size="21.1667" fill="#5f6570" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">1024 MiB</text>
+<text x="1168" y="272" font-size="21.1667" fill="#223b60" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">ext</text>
+<rect x="20" y="292" width="1160" height="56" rx="3" fill="#fafafa" stroke="#c4d0e2" stroke-width="1.2" data-memory-region="Reserved Periph"/>
+<text x="32" y="312" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x5FFFFFFF</text>
+<text x="32" y="338" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x40100000</text>
+<text x="188" y="314" font-size="25.1354" font-weight="700" fill="#16181d" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Reserved Periph</text>
+<text x="1168" y="316" font-size="21.1667" fill="#5f6570" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">511 MiB</text>
+<text x="1168" y="334" font-size="21.1667" fill="#223b60" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">rsvd</text>
+<rect x="20" y="354" width="1160" height="56" rx="3" fill="#f4f5f7" stroke="#c4d0e2" stroke-width="1.2" data-memory-region="APB/AHB Periph"/>
+<text x="32" y="374" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x400FFFFF</text>
+<text x="32" y="400" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x40000000</text>
+<text x="188" y="376" font-size="25.1354" font-weight="700" fill="#16181d" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">APB/AHB Periph</text>
+<text x="1168" y="378" font-size="21.1667" fill="#5f6570" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">1 MiB</text>
+<text x="1168" y="396" font-size="21.1667" fill="#223b60" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">mmio</text>
+<rect x="20" y="416" width="1160" height="56" rx="3" fill="#fafafa" stroke="#c4d0e2" stroke-width="1.2" data-memory-region="Reserved SRAM"/>
+<text x="32" y="436" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x3FFFFFFF</text>
+<text x="32" y="462" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x20020000</text>
+<text x="188" y="438" font-size="25.1354" font-weight="700" fill="#16181d" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Reserved SRAM</text>
+<text x="1168" y="440" font-size="21.1667" fill="#5f6570" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">524160 KiB</text>
+<text x="1168" y="458" font-size="21.1667" fill="#223b60" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">rsvd</text>
+<rect x="20" y="478" width="1160" height="56" rx="3" fill="#e8eaef" stroke="#c4d0e2" stroke-width="1.2" data-memory-region="SRAM"/>
+<text x="32" y="498" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x2001FFFF</text>
+<text x="32" y="524" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x20000000</text>
+<text x="188" y="500" font-size="25.1354" font-weight="700" fill="#16181d" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">SRAM</text>
+<text x="1168" y="502" font-size="21.1667" fill="#5f6570" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">128 KiB</text>
+<text x="1168" y="520" font-size="21.1667" fill="#223b60" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">ram</text>
+<rect x="20" y="540" width="1160" height="56" rx="3" fill="#fafafa" stroke="#c4d0e2" stroke-width="1.2" data-memory-region="Reserved Code"/>
+<text x="32" y="560" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x1FFFFFFF</text>
+<text x="32" y="586" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x00040000</text>
+<text x="188" y="562" font-size="25.1354" font-weight="700" fill="#16181d" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">Reserved Code</text>
+<text x="1168" y="564" font-size="21.1667" fill="#5f6570" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">524032 KiB</text>
+<text x="1168" y="582" font-size="21.1667" fill="#223b60" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">rsvd</text>
+<rect x="20" y="602" width="1160" height="56" rx="3" fill="#eceef2" stroke="#c4d0e2" stroke-width="1.2" data-memory-region="ITCM / Flash"/>
+<text x="32" y="622" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x0003FFFF</text>
+<text x="32" y="648" font-size="21.1667" fill="#5f6570" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">0x00000000</text>
+<text x="188" y="624" font-size="25.1354" font-weight="700" fill="#16181d" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">ITCM / Flash</text>
+<text x="1168" y="626" font-size="21.1667" fill="#5f6570" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">256 KiB</text>
+<text x="1168" y="644" font-size="21.1667" fill="#223b60" text-anchor="end" font-family="'Intel One Mono','Noto Sans Mono CJK JP',monospace">rom</text>
+</svg>

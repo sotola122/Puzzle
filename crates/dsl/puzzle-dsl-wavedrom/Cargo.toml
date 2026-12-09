@@ -1,0 +1,30 @@
+[package]
+name = "puzzle-dsl-wavedrom"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "WaveDrom timing diagrams for Puzzle: vendored wavedrom-rs with CJK-aware text widths"
+
+[dependencies]
+puzzle-diag.workspace = true
+puzzle-dsl-core = { path = "../puzzle-dsl-core" }
+json5 = "0.4.1"
+serde = { version = "1.0.229", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1.49.0"
+usvg = { version = "0.47.0", default-features = false }
+
+[lib]
+doctest = false
+
+[lints]
+workspace = true
+
+[package.metadata.cargo-machete]
+# False positive: `serde` is used by the vendored wavedrom-rs, which lib.rs compiles in through
+# `#[path = "../vendor/wavedrom/src/lib.rs"]`; cargo-machete reports it unused.
+ignored = ["serde"]

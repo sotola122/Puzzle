@@ -1,0 +1,23 @@
+[package]
+name = "puzzle-config"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+puzzle-diag.workspace = true
+serde = { version = "1", features = ["derive"] }
+toml = "1"
+toml_edit = "0.25"
+schemars = "1"
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"
+jsonschema = { version = "0.64", default-features = false }
+
+[lints]
+workspace = true

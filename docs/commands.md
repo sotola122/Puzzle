@@ -180,16 +180,16 @@ puzzle theme show <ID>
 puzzle theme use [<ID>] [--cover <NAME>]
 ```
 
-`list` prints the bundled themes with their cover patterns. `show` prints one theme's colours, fonts, page area and cover patterns. `<ID>` is `@puzzle/<id>`, or just `<id>` for a bundled theme.
+`list` prints the two bundled themes (`@puzzle/blueprint` and `@puzzle/formal`) with their cover themes. `show` prints one theme's colours, fonts, page area and cover themes. `<ID>` is `@puzzle/<id>`, or just `<id>` for a bundled theme.
 
 `use` edits `config/build-profile.toml`, keeping its comments and layout:
 
 | Call | Effect |
 | --- | --- |
-| `use <ID>` | Sets `[theme] id`. `[cover] theme` is kept, and the command fails with `E_COVER_UNKNOWN` when the new theme has no such pattern |
+| `use <ID>` | Sets `[theme] id`. `[cover] theme` is kept, and the command fails with `E_COVER_UNKNOWN` when the new theme has no cover theme of that name. Without a `[cover] theme` in the profile, the id alone switches the theme |
 | `use <ID> --cover <NAME>` | Sets both |
-| `use --cover <NAME>` | Sets the cover pattern within the current theme |
-| `use` | Asks for a theme and a cover pattern in a terminal; without a terminal it is `E_USAGE` |
+| `use --cover <NAME>` | Sets the cover theme within the current theme |
+| `use` | Asks for a theme and a cover theme in a terminal; without a terminal it is `E_USAGE` |
 
 See [Themes](themes.md).
 

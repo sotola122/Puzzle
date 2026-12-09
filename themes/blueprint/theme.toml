@@ -2,6 +2,8 @@ id = "blueprint"
 name = "Blueprint"
 cover-themes = ["geometric", "facet", "mosaic", "hexagon", "isometric", "wireframe", "bauhaus"]
 default-cover = "mosaic"
+# Folders of themes/_shared/ this theme mounts at the same path.
+shared = ["fonts/Inter", "fonts/IntelOneMono", "icons", "typst/text-kit.typ"]
 
 [page]
 body-width-mm = 160

@@ -11,6 +11,8 @@ pub struct Revision {
     pub version: String,
     pub date: String,
     pub note: String,
+    /// Who made the revision; `None` or empty leaves it out.
+    pub author: Option<String>,
 }
 
 /// The variables the Typst template receives, after the document, overlay, profile and theme
@@ -82,14 +84,21 @@ impl TemplateInputs {
     pub fn check(&self, theme: &Theme) -> Result<(), Diagnostics> {
         let mut found = Diagnostics::new();
         if !theme.cover_themes().contains(&self.cover_theme) {
-            found.push(Diagnostic::new(
-                codes::E_COVER_UNKNOWN,
-                format!(
-                    "unknown cover theme {:?}; available: {}",
-                    self.cover_theme,
-                    theme.cover_themes().join(", ")
+            found.push(
+                Diagnostic::new(
+                    codes::E_COVER_UNKNOWN,
+                    format!(
+                        "unknown cover theme {:?} in {}; available: {}",
+                        self.cover_theme,
+                        theme.id(),
+                        theme.cover_themes().join(", ")
+                    ),
+                )
+                .with_hint(
+                    "cover themes belong to a theme: remove `[cover] theme` (and `cover-theme` \
+                     in the front matter) to use the theme's own title page, or choose one it has",
                 ),
-            ));
+            );
         }
         let (a, b) = self.cover_ratio;
         if !(a.is_finite() && b.is_finite() && a >= 0.0 && b >= 0.0 && a + b > 0.0) {
@@ -151,6 +160,27 @@ mod tests {
         let d = err.iter().next().unwrap();
         assert_eq!(d.code, codes::E_COVER_UNKNOWN);
         assert!(d.message.contains("nope") && d.message.contains("bauhaus"));
+    }
+
+    #[test]
+    fn the_defaults_of_every_bundled_theme_are_valid_and_a_pattern_of_another_theme_is_not() {
+        for id in crate::builtin_ids() {
+            let theme = resolve(&format!("@puzzle/{id}"), Path::new(".")).unwrap();
+            let mut inputs = TemplateInputs::from_theme(&theme, "Doc");
+            assert_eq!(inputs.cover_theme, theme.tokens().default_cover, "{id}");
+            assert!(inputs.check(&theme).is_ok(), "{id}");
+            // `mosaic` is a pattern of the blueprint theme only.
+            inputs.cover_theme = "mosaic".into();
+            let wrong = inputs.check(&theme).is_err();
+            assert_eq!(wrong, *id != "blueprint", "{id}");
+        }
+        let formal = resolve("@puzzle/formal", Path::new(".")).unwrap();
+        let mut inputs = TemplateInputs::from_theme(&formal, "Doc");
+        inputs.cover_theme = "mosaic".into();
+        let err = inputs.check(&formal).unwrap_err();
+        let d = err.iter().next().unwrap();
+        assert!(d.message.contains("@puzzle/formal") && d.message.contains("standard"));
+        assert!(d.hint.as_ref().unwrap().contains("remove `[cover] theme`"));
     }
 
     #[test]

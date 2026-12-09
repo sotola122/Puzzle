@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -7,17 +8,19 @@ use serde::Deserialize;
 
 use crate::tokens::{ColorTokens, FontFamilies, PageTokens, Rgb, Tokens};
 
+/// Every file under `themes/`: one folder per bundled theme, and `_shared/` with the files
+/// that several themes mount (fonts, alert icons).
 #[derive(RustEmbed)]
-#[folder = "../../themes/blueprint/"]
+#[folder = "../../themes/"]
 #[exclude = "*.md"]
-struct Blueprint;
+struct Themes;
 
-const BUILTIN_IDS: &[&str] = &["blueprint"];
+/// The bundled themes, `@puzzle/blueprint` first (it is the default).
+const BUILTIN_IDS: &[&str] = &["blueprint", "formal"];
 const BUNDLE_PREFIX: &str = "@puzzle/";
+const SHARED_DIR: &str = "_shared";
 const REQUIRED_FILES: &[&str] = &[
     "typst/template.typ",
-    "typst/cover.typ",
-    "typst/cover-kit.typ",
     "highlight.tmTheme",
     "icons/alert-note.svg",
     "icons/alert-tip.svg",
@@ -129,13 +132,23 @@ pub fn resolve(reference: &str, _workspace_root: &Path) -> Result<Theme, Diagnos
     if !is_valid_id(id) || !BUILTIN_IDS.contains(&id) {
         return Err(unknown());
     }
+    let prefix = format!("{id}/");
     let mut files = BTreeMap::new();
-    for path in Blueprint::iter() {
-        if let Some(file) = Blueprint::get(&path) {
-            files.insert(path.to_string(), file.data.into_owned());
+    let mut shared = BTreeMap::new();
+    for path in Themes::iter() {
+        let Some(file) = Themes::get(&path) else {
+            continue;
+        };
+        if let Some(rest) = path.strip_prefix(&prefix) {
+            files.insert(rest.to_string(), file.data.into_owned());
+        } else if let Some(rest) = path
+            .strip_prefix(SHARED_DIR)
+            .and_then(|r| r.strip_prefix('/'))
+        {
+            shared.insert(rest.to_string(), file.data);
         }
     }
-    Theme::from_files(reference, id, &files)
+    Theme::from_files(reference, id, files, &shared)
 }
 
 /// `^[a-z0-9]+(?:-[a-z0-9]+)*$`, at most 63 characters.
@@ -156,6 +169,8 @@ struct RawTheme {
     name: String,
     cover_themes: Vec<String>,
     default_cover: String,
+    #[serde(default)]
+    shared: Vec<String>,
     page: RawPage,
     colors: RawColors,
     fonts: RawFonts,
@@ -187,12 +202,18 @@ struct RawFonts {
     mono: Vec<String>,
 }
 
+/// The files of `themes/_shared/`, by path relative to it.
+type Shared = BTreeMap<String, Cow<'static, [u8]>>;
+
 impl Theme {
-    /// Builds a theme from its files (paths relative to the theme root, `/`-separated).
+    /// Builds a theme from its own files (paths relative to the theme root, `/`-separated)
+    /// and the shared files its `theme.toml` mounts. A theme's own file wins over a shared
+    /// file of the same path.
     fn from_files(
         reference: &str,
         id: &str,
-        files: &BTreeMap<String, Vec<u8>>,
+        mut files: BTreeMap<String, Vec<u8>>,
+        shared: &Shared,
     ) -> Result<Theme, Diagnostics> {
         let invalid = |why: String| {
             Diagnostics::from(Diagnostic::new(
@@ -215,6 +236,8 @@ impl Theme {
                 raw.id
             )));
         }
+        mount_shared(&raw.shared, shared, &mut files).map_err(invalid)?;
+        let files = &files;
         for required in REQUIRED_FILES {
             if !files.contains_key(*required) {
                 return Err(invalid(format!("{required} is missing")));
@@ -341,14 +364,69 @@ impl Theme {
     }
 }
 
+/// Copies the shared files under each `mounts` path (a file, or a folder and everything below
+/// it) into `files`, at the same path.
+fn mount_shared(
+    mounts: &[String],
+    shared: &Shared,
+    files: &mut BTreeMap<String, Vec<u8>>,
+) -> Result<(), String> {
+    for mount in mounts {
+        let well_formed = !mount.is_empty()
+            && !mount.starts_with('/')
+            && !mount.ends_with('/')
+            && !mount.contains('\\')
+            && mount
+                .split('/')
+                .all(|part| !part.is_empty() && part != "." && part != "..");
+        if !well_formed {
+            return Err(format!(
+                "shared path {mount:?} must be relative and use `/`"
+            ));
+        }
+        let folder = format!("{mount}/");
+        let mut found = false;
+        for (path, data) in shared {
+            if path == mount || path.starts_with(&folder) {
+                found = true;
+                files.entry(path.clone()).or_insert_with(|| data.to_vec());
+            }
+        }
+        if !found {
+            return Err(format!("shared path {mount:?} matches no shared file"));
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn embedded() -> BTreeMap<String, Vec<u8>> {
-        Blueprint::iter()
-            .map(|p| (p.to_string(), Blueprint::get(&p).unwrap().data.into_owned()))
+    /// The own files of a bundled theme.
+    fn own_files(id: &str) -> BTreeMap<String, Vec<u8>> {
+        let prefix = format!("{id}/");
+        Themes::iter()
+            .filter_map(|p| {
+                let rest = p.strip_prefix(&prefix)?.to_string();
+                Some((rest, Themes::get(&p).unwrap().data.into_owned()))
+            })
             .collect()
+    }
+
+    fn shared_files() -> Shared {
+        let prefix = format!("{SHARED_DIR}/");
+        Themes::iter()
+            .filter_map(|p| {
+                let rest = p.strip_prefix(&prefix)?.to_string();
+                Some((rest, Themes::get(&p).unwrap().data))
+            })
+            .collect()
+    }
+
+    /// The `blueprint` files, to be edited and built again.
+    fn embedded() -> BTreeMap<String, Vec<u8>> {
+        own_files("blueprint")
     }
 
     #[allow(
@@ -356,7 +434,7 @@ mod tests {
         reason = "the signature is fixed by the From trait"
     )]
     fn from(files: BTreeMap<String, Vec<u8>>) -> Result<Theme, Diagnostics> {
-        Theme::from_files("@puzzle/blueprint", "blueprint", &files)
+        Theme::from_files("@puzzle/blueprint", "blueprint", files, &shared_files())
     }
 
     fn code_of(r: Result<Theme, Diagnostics>) -> &'static str {
@@ -368,6 +446,70 @@ mod tests {
         let text = String::from_utf8(files["theme.toml"].clone()).unwrap();
         files.insert("theme.toml".into(), f(&text).into_bytes());
         files
+    }
+
+    fn bundled() -> Vec<Theme> {
+        BUILTIN_IDS
+            .iter()
+            .map(|id| resolve(&format!("{BUNDLE_PREFIX}{id}"), Path::new(".")).unwrap())
+            .collect()
+    }
+
+    #[test]
+    fn every_theme_folder_is_listed_and_every_listed_theme_has_a_folder() {
+        let mut folders: Vec<String> = Themes::iter()
+            .filter_map(|p| Some(p.split_once('/')?.0.to_string()))
+            .filter(|dir| dir != SHARED_DIR)
+            .collect();
+        folders.sort();
+        folders.dedup();
+        let mut listed: Vec<String> = BUILTIN_IDS.iter().map(ToString::to_string).collect();
+        listed.sort();
+        assert_eq!(folders, listed);
+        assert_eq!(builtin_ids(), ["blueprint", "formal"]);
+    }
+
+    #[test]
+    fn every_bundled_theme_resolves_with_its_own_id() {
+        for (id, theme) in BUILTIN_IDS.iter().zip(bundled()) {
+            assert_eq!(theme.id(), format!("@puzzle/{id}"));
+            assert!(!theme.tokens().name.is_empty());
+            assert!(!theme.cover_themes().is_empty());
+            assert!(
+                theme.cover_themes().contains(&theme.tokens().default_cover),
+                "{id}"
+            );
+            assert_ne!(theme.highlight(), [], "{id}");
+            assert!(!theme.css().is_empty(), "{id}");
+            assert!(
+                theme
+                    .typst_files()
+                    .iter()
+                    .all(|(p, _)| p.starts_with("typst")),
+                "{id}"
+            );
+            // The body a template draws is the same for every theme: the five alert icons.
+            for kind in ["note", "tip", "important", "warning", "caution"] {
+                let svg = theme.alert_icon(kind).unwrap();
+                assert!(svg.starts_with("<svg "), "{id} {kind}");
+                assert!(svg.contains("fill=\"currentColor\""), "{id} {kind}");
+            }
+        }
+    }
+
+    #[test]
+    fn every_theme_has_the_files_of_its_cover_themes() {
+        for theme in bundled() {
+            let paths: Vec<_> = theme.typst_files().iter().map(|(p, _)| p.clone()).collect();
+            let mut sorted = paths.clone();
+            sorted.sort();
+            assert_eq!(paths, sorted);
+            for name in theme.cover_themes() {
+                let want = PathBuf::from(format!("typst/cover-themes/{name}.typ"));
+                assert!(paths.contains(&want), "{} {want:?}", theme.id());
+            }
+            assert!(paths.contains(&PathBuf::from("typst/template.typ")));
+        }
     }
 
     #[test]
@@ -386,39 +528,29 @@ mod tests {
     }
 
     #[test]
-    fn resolves_the_bundled_theme() {
+    fn resolves_the_blueprint_theme() {
         let theme = resolve("@puzzle/blueprint", Path::new(".")).unwrap();
-        assert_eq!(theme.id(), "@puzzle/blueprint");
         assert_eq!(theme.tokens().name, "Blueprint");
         assert_eq!(theme.tokens().default_cover, "mosaic");
         assert_eq!(theme.tokens().page.body_width_mm, 160.0);
         assert_eq!(theme.tokens().colors.accent, Rgb(0x2b, 0x57, 0x97));
         assert_eq!(theme.cover_themes().len(), 7);
-        assert_eq!(builtin_ids(), ["blueprint"]);
-        assert_ne!(theme.highlight(), []);
         assert!(theme.css().contains("var(--accent)"));
         assert_eq!(theme.html_files(), []);
+    }
 
-        let paths: Vec<_> = theme.typst_files().iter().map(|(p, _)| p.clone()).collect();
-        let mut sorted = paths.clone();
-        sorted.sort();
-        assert_eq!(paths, sorted);
-        for name in theme.cover_themes() {
-            let want = PathBuf::from(format!("typst/cover-themes/{name}.typ"));
-            assert!(paths.contains(&want), "{want:?}");
-        }
-        assert!(paths.contains(&PathBuf::from("typst/template.typ")));
-        assert!(paths.iter().all(|p| p.starts_with("typst")));
+    #[test]
+    fn the_formal_theme_has_one_fixed_title_page() {
+        let formal = resolve("@puzzle/formal", Path::new(".")).unwrap();
+        assert_eq!(formal.cover_themes(), ["standard"]);
+        assert_eq!(formal.tokens().default_cover, "standard");
+        assert_eq!(formal.tokens().fonts.body, ["Noto Serif CJK JP"]);
+        assert_eq!(formal.tokens().fonts.heading, ["Noto Sans CJK JP"]);
     }
 
     #[test]
     fn bundled_alert_icons_are_single_colour_svgs() {
         let theme = resolve("@puzzle/blueprint", Path::new(".")).unwrap();
-        for kind in ["note", "tip", "important", "warning", "caution"] {
-            let svg = theme.alert_icon(kind).unwrap();
-            assert!(svg.starts_with("<svg "), "{kind}");
-            assert!(svg.contains("fill=\"currentColor\""), "{kind}");
-        }
         assert_eq!(theme.alert_icon("bogus"), None);
         let paths: Vec<_> = theme.icons().iter().map(|(p, _)| p.clone()).collect();
         assert!(paths.iter().all(|p| p.starts_with("icons")), "{paths:?}");
@@ -433,10 +565,52 @@ mod tests {
     }
 
     #[test]
-    fn bundled_fonts_are_embedded() {
-        let theme = resolve("@puzzle/blueprint", Path::new(".")).unwrap();
-        assert_eq!(theme.fonts().len(), 4);
-        assert!(theme.fonts().iter().all(|f| f.len() > 100_000));
+    fn bundled_fonts_come_from_the_shared_folder() {
+        let blueprint = resolve("@puzzle/blueprint", Path::new(".")).unwrap();
+        assert_eq!(blueprint.fonts().len(), 4);
+        assert!(blueprint.fonts().iter().all(|f| f.len() > 100_000));
+        // A theme gets only the fonts it mounts: the formal theme uses system fonts.
+        let formal = resolve("@puzzle/formal", Path::new(".")).unwrap();
+        assert!(formal.fonts().len() <= blueprint.fonts().len());
+        for theme in bundled() {
+            assert!(
+                theme.fonts().iter().all(|f| f.len() > 100_000),
+                "{}",
+                theme.id()
+            );
+        }
+    }
+
+    #[test]
+    fn a_theme_file_wins_over_a_shared_one_and_shared_paths_are_checked() {
+        let mut files = embedded();
+        files.insert(
+            "icons/alert-note.svg".into(),
+            b"<svg fill=\"currentColor\"/>".to_vec(),
+        );
+        let theme = from(files).unwrap();
+        assert_eq!(
+            theme.alert_icon("note"),
+            Some("<svg fill=\"currentColor\"/>")
+        );
+        assert!(theme.alert_icon("tip").unwrap().starts_with("<svg "));
+
+        for bad in [
+            "nowhere",
+            "/icons",
+            "icons/",
+            "fonts/../icons",
+            "a\\\\b",
+            "",
+        ] {
+            let files = edited_toml(|t| t.replace("shared = [", &format!("shared = [{bad:?}, ")));
+            assert_eq!(code_of(from(files)), codes::E_THEME_INVALID, "{bad:?}");
+        }
+
+        // Without the mounts the icons are missing.
+        let files = edited_toml(|t| t.replace("\"icons\", ", ""));
+        let err = from(files).unwrap_err();
+        assert!(err.iter().next().unwrap().message.contains("icons/alert-"));
     }
 
     #[test]
@@ -446,13 +620,17 @@ mod tests {
             "@puzzle/Blueprint",
             "@puzzle/",
             "@puzzle/-x",
+            "@puzzle/_shared",
             "@local/blueprint",
             "blueprint",
         ] {
             let err = resolve(reference, Path::new(".")).unwrap_err();
             let d = err.iter().next().unwrap();
             assert_eq!(d.code, codes::E_THEME_UNKNOWN, "{reference}");
-            assert!(d.hint.as_ref().unwrap().contains("@puzzle/blueprint"));
+            let hint = d.hint.as_ref().unwrap();
+            for id in BUILTIN_IDS {
+                assert!(hint.contains(&format!("@puzzle/{id}")), "{hint}");
+            }
         }
     }
 
@@ -492,8 +670,6 @@ mod tests {
         for file in [
             "typst/cover-themes/facet.typ",
             "typst/template.typ",
-            "typst/cover.typ",
-            "typst/cover-kit.typ",
             "highlight.tmTheme",
             "icons/alert-note.svg",
             "icons/alert-caution.svg",
@@ -501,7 +677,13 @@ mod tests {
         ] {
             let mut files = embedded();
             files.remove(file);
-            let err = from(files).unwrap_err();
+            // An icon is shared: take it away from the mounts too.
+            let shared: Shared = shared_files()
+                .into_iter()
+                .filter(|(p, _)| p != file)
+                .collect();
+            let err =
+                Theme::from_files("@puzzle/blueprint", "blueprint", files, &shared).unwrap_err();
             let d = err.iter().next().unwrap();
             assert_eq!(d.code, codes::E_THEME_INVALID, "{file}");
             assert!(d.message.contains(file), "{}", d.message);

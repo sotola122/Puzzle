@@ -77,10 +77,11 @@ pub(crate) fn compose(job: &PdfJob) -> String {
         .iter()
         .map(|r| {
             format!(
-                "({}, {}, {})",
+                "({}, {}, {}, {})",
                 string(&r.version),
                 string(&r.date),
-                string(&r.note)
+                string(&r.note),
+                optional(r.author.as_deref())
             )
         })
         .collect();
@@ -342,5 +343,43 @@ mod proofs {
         assert!(optional(Some("")) == "none");
         assert!(optional(Some("a")) == "\"a\"");
         assert!(optional(Some("\"")) == "\"\\\"\"");
+    }
+
+    #[test]
+    fn a_revision_is_a_quadruple_with_none_for_a_missing_author() {
+        use puzzle_theme::{Revision, Roots, TemplateInputs};
+        use std::path::Path;
+
+        let theme = puzzle_theme::resolve("@puzzle/blueprint", Path::new(".")).unwrap();
+        let fonts = crate::FontSet::load_isolated(&theme, &[], &[]).unwrap();
+        let mut inputs = TemplateInputs::from_theme(&theme, "");
+        let revision = |version: &str, author: Option<&str>| Revision {
+            version: version.into(),
+            date: "2026-12-06".into(),
+            note: "n".into(),
+            author: author.map(Into::into),
+        };
+        inputs.revisions = vec![revision("1", Some("A")), revision("2", None)];
+        let p = Path::new(".");
+        let job = PdfJob {
+            body: "",
+            inputs: &inputs,
+            theme: &theme,
+            fonts: &fonts,
+            roots: Roots {
+                target: p,
+                generated: p,
+                workspace: p,
+            },
+            standard: None,
+            timestamp: None,
+        };
+        let main = compose(&job);
+        assert!(
+            main.contains(
+                "revisions: ((\"1\", \"2026-12-06\", \"n\", \"A\"), (\"2\", \"2026-12-06\", \"n\", none)),"
+            ),
+            "{main}"
+        );
     }
 }

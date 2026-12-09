@@ -684,7 +684,7 @@ fn is_wide(c: char) -> bool {
 }
 
 /// The advance of the printable ASCII characters (U+0020 to U+007E) of Inter
-/// Regular, in thousandths of an em, read from `themes/blueprint/fonts/Inter-Regular.ttf`
+/// Regular, in thousandths of an em, read from `themes/_shared/fonts/Inter/Inter-Regular.ttf`
 /// with `ttf-parser`. Uppercase letters (0.65 em on average) and digits (0.59 em)
 /// are wider than lowercase letters (0.54 em), so IDs such as `QA-NET-001` are
 /// 0.59 em per character, not the 0.54 em of lowercase prose.

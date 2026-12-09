@@ -6,10 +6,7 @@ department = "開発本部"
 copyright-year = 2026
 confidential = "Strictly Confidential"
 watermark = "Draft"
-stamps = ["承認", "確認", "作成"]
-
-[cover]
-theme = "mosaic"
+stamps = ["作成", "確認", "承認"]
 
 [theme]
 id = "@puzzle/blueprint"

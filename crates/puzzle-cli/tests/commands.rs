@@ -1214,34 +1214,74 @@ mod theme {
     }
 
     #[test]
-    fn list_and_show_describe_the_bundled_theme() {
+    fn list_and_show_describe_every_bundled_theme() {
         let ws = Workspace::empty();
         let out = ws.run(&["theme", "list"]);
         assert_eq!(code(&out), 0, "{}", stderr(&out));
+        let listing = stdout(&out);
+        let lines: Vec<&str> = listing.lines().collect();
+        assert_eq!(lines.len(), 2, "{listing}");
+        for (line, (id, cover)) in lines.iter().zip([
+            ("@puzzle/blueprint", "mosaic"),
+            ("@puzzle/formal", "standard"),
+        ]) {
+            assert!(line.starts_with(id), "{line}");
+            assert!(line.contains(&format!("default: {cover}")), "{line}");
+        }
+
+        for id in ["blueprint", "formal"] {
+            for reference in [id.to_owned(), format!("@puzzle/{id}")] {
+                let out = ws.run(&["theme", "show", &reference]);
+                assert_eq!(code(&out), 0, "{}", stderr(&out));
+                let shown = stdout(&out);
+                assert!(shown.contains(&format!("id: @puzzle/{id}")), "{shown}");
+                assert!(shown.contains("cover themes:"), "{shown}");
+                assert!(shown.contains("fonts: body"), "{shown}");
+            }
+        }
+        let out = ws.run(&["theme", "show", "formal"]);
         assert!(
-            stdout(&out).contains("@puzzle/blueprint"),
+            stdout(&out).contains("fonts: body Noto Serif CJK JP; heading Noto Sans CJK JP"),
             "{}",
             stdout(&out)
         );
-        assert!(stdout(&out).contains("mosaic"), "{}", stdout(&out));
-
-        for id in ["blueprint", "@puzzle/blueprint"] {
-            let out = ws.run(&["theme", "show", id]);
-            assert_eq!(code(&out), 0, "{}", stderr(&out));
-            assert!(
-                stdout(&out).contains("id: @puzzle/blueprint"),
-                "{}",
-                stdout(&out)
-            );
-            assert!(stdout(&out).contains("cover themes:"), "{}", stdout(&out));
-        }
 
         let out = ws.run(&["theme", "show", "nope"]);
         assert_eq!(code(&out), 1);
+        let err = stderr(&out);
+        assert!(err.contains("[E_THEME_UNKNOWN]"), "{err}");
+        for id in ["blueprint", "formal"] {
+            assert!(err.contains(&format!("@puzzle/{id}")), "{err}");
+        }
+    }
+
+    #[test]
+    fn use_switches_the_theme_with_its_own_title_page() {
+        let ws = themed();
+        // The profile pins `mosaic`, a pattern of blueprint only: nothing changes.
+        let out = ws.run(&["theme", "use", "formal"]);
+        assert_eq!(code(&out), 1);
         assert!(
-            stderr(&out).contains("[E_THEME_UNKNOWN]"),
+            stderr(&out).contains("[E_COVER_UNKNOWN]"),
             "{}",
             stderr(&out)
+        );
+        assert!(stderr(&out).contains("standard"), "{}", stderr(&out));
+        assert_eq!(ws.read("config/build-profile.toml"), PROFILE);
+
+        let out = ws.run(&["theme", "use", "formal", "--cover", "standard"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        let profile = ws.read("config/build-profile.toml");
+        assert!(profile.contains("id = \"@puzzle/formal\""), "{profile}");
+        assert!(profile.contains("theme = \"standard\""), "{profile}");
+
+        // Without a pinned cover the id alone is enough.
+        let ws = Workspace::init();
+        let out = ws.run(&["theme", "use", "formal"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert!(
+            ws.read("config/build-profile.toml")
+                .contains("id = \"@puzzle/formal\"")
         );
     }
 
@@ -1333,6 +1373,15 @@ mod schema {
             assert_eq!(code(&out), 0, "{args:?}: {}", stderr(&out));
             let schema: serde_json::Value = serde_json::from_str(&stdout(&out)).unwrap();
             assert_eq!(schema["title"], title, "{args:?}");
+        }
+    }
+
+    #[test]
+    fn the_profile_schema_names_every_bundled_theme() {
+        let out = Workspace::empty().run(&["schema", "profile"]);
+        let schema = stdout(&out);
+        for id in ["blueprint", "formal"] {
+            assert!(schema.contains(&format!("@puzzle/{id}")), "{id}");
         }
     }
 
@@ -1516,6 +1565,75 @@ mod build {
         assert!(ws.exists("dist/docs/docs.pdf"));
         assert!(!ws.exists("dist/docs/docs.html"));
         assert_only_bundled_fonts(&ws.path("dist/docs/docs.pdf"));
+    }
+}
+
+mod themes {
+    use super::*;
+
+    /// Intel One Mono is the one face every bundled theme bundles (the formal theme has no
+    /// Inter), so a build needs no font from the system.
+    const MONO_ONLY: &str = "\n[fonts]\nbody = [\"Intel One Mono\"]\nheading = [\"Intel One Mono\"]\nmono = [\"Intel One Mono\"]\n";
+
+    /// The public sample, built in `theme` with the bundled mono face only: the sample's
+    /// Japanese text has no glyphs there, which a build accepts.
+    fn built_in(theme: &str) -> (Workspace, Vec<u8>, String) {
+        let ws = sample();
+        let profile = ws.read("config/build-profile.toml");
+        assert!(profile.contains("id = \"@puzzle/blueprint\""), "{profile}");
+        ws.write(
+            "config/build-profile.toml",
+            &format!(
+                "{}{MONO_ONLY}",
+                profile.replace("@puzzle/blueprint", &format!("@puzzle/{theme}"))
+            ),
+        );
+        let out = ws.run(&["build", "--format", "all"]);
+        assert_eq!(code(&out), 0, "{theme}: {}{}", stdout(&out), stderr(&out));
+        let pdf = fs::read(ws.path("dist/sample/sample.pdf")).unwrap();
+        let html = ws.read("dist/sample/sample.html");
+        (ws, pdf, html)
+    }
+
+    #[test]
+    fn the_sample_builds_in_every_theme_by_changing_the_id_alone() {
+        let mut outputs = Vec::new();
+        for theme in ["blueprint", "formal"] {
+            let (ws, pdf, html) = built_in(theme);
+            assert!(pdf.starts_with(b"%PDF"), "{theme}");
+            let document = lopdf::Document::load(ws.path("dist/sample/sample.pdf")).unwrap();
+            assert!(document.get_pages().len() >= 5, "{theme}");
+            assert!(html.contains("class=\"doc-title\""), "{theme}");
+            // The revision history names who made each revision.
+            assert!(html.contains("<th>担当</th>"), "{theme}");
+            outputs.push((theme, pdf, html));
+        }
+        // A theme changes both outputs.
+        for (i, (a, pdf_a, html_a)) in outputs.iter().enumerate() {
+            for (b, pdf_b, html_b) in &outputs[i + 1..] {
+                assert_ne!(pdf_a, pdf_b, "{a} and {b} made the same PDF");
+                assert_ne!(html_a, html_b, "{a} and {b} made the same HTML");
+            }
+        }
+    }
+
+    #[test]
+    fn a_cover_pinned_for_another_theme_fails_the_build_with_a_hint() {
+        let ws = sample();
+        let profile = ws.read("config/build-profile.toml");
+        ws.write(
+            "config/build-profile.toml",
+            &format!(
+                "{}\n[cover]\ntheme = \"mosaic\"\n{MONO_ONLY}",
+                profile.replace("@puzzle/blueprint", "@puzzle/formal")
+            ),
+        );
+        let out = ws.run(&["build", "--format", "pdf"]);
+        assert_eq!(code(&out), 1);
+        let err = stderr(&out);
+        assert!(err.contains("[E_COVER_UNKNOWN]"), "{err}");
+        assert!(err.contains("standard"), "{err}");
+        assert!(!ws.exists("dist/sample/sample.pdf"));
     }
 }
 

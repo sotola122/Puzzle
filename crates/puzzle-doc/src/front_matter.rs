@@ -30,6 +30,9 @@ pub struct Revision {
     pub version: String,
     pub date: String,
     pub note: String,
+    /// Who made the revision. Optional; a theme that has a column for it leaves the cell empty.
+    #[serde(default)]
+    pub author: Option<String>,
 }
 
 #[derive(Deserialize, Default)]
@@ -116,7 +119,7 @@ mod tests {
     #[test]
     fn scalars_are_kept_as_written() {
         let m = read(
-            "doc-id: SPEC-001\nversion: 1.0\ndate: 2026-12-06\nauthor: A. Writer\nconfidential: \"\"\nwatermark: DRAFT\nstamps: [承認, 作成]\ncover-theme: mosaic\ncover-seed: 3\nrevisions:\n  - version: 1.0\n    date: 2026-12-06\n    note: 初版\n  - {version: 1.1, date: 2026-12-07, note: 修正}\nbook:\n  title: x\n",
+            "doc-id: SPEC-001\nversion: 1.0\ndate: 2026-12-06\nauthor: A. Writer\nconfidential: \"\"\nwatermark: DRAFT\nstamps: [承認, 作成]\ncover-theme: mosaic\ncover-seed: 3\nrevisions:\n  - version: 1.0\n    date: 2026-12-06\n    note: 初版\n  - {version: 1.1, date: 2026-12-07, note: 修正, author: B. Reviewer}\nbook:\n  title: x\n",
         )
         .unwrap();
         assert_eq!(m.doc_id.as_deref(), Some("SPEC-001"));
@@ -130,6 +133,8 @@ mod tests {
         assert_eq!(m.revisions.len(), 2);
         assert_eq!(m.revisions[1].version, "1.1");
         assert_eq!(m.revisions[0].note, "初版");
+        assert_eq!(m.revisions[0].author, None);
+        assert_eq!(m.revisions[1].author.as_deref(), Some("B. Reviewer"));
     }
 
     #[test]

@@ -594,7 +594,9 @@ mod tests {
         let near = [0, 1, 2, u32::MAX - 2, u32::MAX - 1, u32::MAX];
         let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
         let (mut failed, mut passed) = (0, 0);
-        for _ in 0..4000 {
+        // Miri runs each case thousands of times slower; a few cases still check for undefined behaviour.
+        let cases = if cfg!(miri) { 40 } else { 4000 };
+        for _ in 0..cases {
             // Headings of any level (H1 is a chapter, H6 is not numbered),
             // with an include of a file with headings of its own in the middle.
             let before = rng.below(5);
@@ -632,7 +634,7 @@ mod tests {
         }
         // Both outcomes are common among the cases.
         assert!(
-            failed > 200 && passed > 200,
+            failed > cases / 20 && passed > cases / 20,
             "{failed} failed, {passed} passed"
         );
     }

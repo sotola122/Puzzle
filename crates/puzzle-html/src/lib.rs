@@ -3,8 +3,8 @@
 //! [`render`] takes the HTML body that `puzzle-doc` wrote (the table of contents, section and
 //! figure numbers are already in it) and returns one self-contained HTML file: the theme's
 //! stylesheet and the `[html] stylesheets` are inlined, images are `data:` URIs, `pre > code`
-//! blocks with a `language-*` class are coloured by `syntect` with the theme's
-//! `highlight.tmTheme`. There is no cover pattern, stamp or watermark.
+//! blocks with a `language-*` class are coloured by `syntect` with the highlight
+//! theme made from the document's colour theme. There is no cover pattern, stamp or watermark.
 
 mod assets;
 mod css;
@@ -42,7 +42,7 @@ pub fn render(job: &HtmlJob) -> Result<String, Diagnostics> {
     let mut diags = Diagnostics::new();
     let assets = Assets::new(job.roots, job.theme);
 
-    let highlighter = match Highlighter::new(job.theme.highlight()) {
+    let highlighter = match Highlighter::new(job.inputs.colors.highlight_theme().as_bytes()) {
         Ok(h) => Some(h),
         Err(message) => {
             diags.push(Diagnostic::new(

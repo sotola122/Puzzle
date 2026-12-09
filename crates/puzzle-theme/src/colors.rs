@@ -2,6 +2,8 @@
 //! component shapes of `themes/<id>/`). A palette gives a colour to every role the designs use;
 //! a design names the roles, never a colour, and says which palette it uses by default.
 
+use std::fmt::Write as _;
+
 use puzzle_diag::{Diagnostic, Diagnostics, codes};
 use serde::Deserialize;
 
@@ -46,9 +48,119 @@ pub struct ColorRoles {
     pub alert_important: Rgb,
     pub alert_warning: Rgb,
     pub alert_caution: Rgb,
+    /// The colours of syntax highlighting, readable on `code`.
+    pub syntax: SyntaxRoles,
+}
+
+/// The colours of the syntax roles. In the files they are `syntax-<role>`.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct SyntaxRoles {
+    pub comment: Rgb,
+    /// Keywords and storage (`fn`, `if`, `int`, `const`).
+    pub keyword: Rgb,
+    pub string: Rgb,
+    /// Numbers, character constants and language constants (`true`, `NULL`).
+    pub number: Rgb,
+    pub function: Rgb,
+    /// Type and class names.
+    pub type_name: Rgb,
+    /// Parameters, other variables and tag names.
+    pub variable: Rgb,
+    pub attribute: Rgb,
+    /// Operators (`+`, `==`, `->`).
+    pub operator: Rgb,
+    /// What the syntax does not accept.
+    pub invalid: Rgb,
+}
+
+impl SyntaxRoles {
+    /// Every syntax role with its kebab-case name (without `syntax-`), in display order.
+    pub fn named(&self) -> [(&'static str, Rgb); 10] {
+        [
+            ("comment", self.comment),
+            ("keyword", self.keyword),
+            ("string", self.string),
+            ("number", self.number),
+            ("function", self.function),
+            ("type", self.type_name),
+            ("variable", self.variable),
+            ("attribute", self.attribute),
+            ("operator", self.operator),
+            ("invalid", self.invalid),
+        ]
+    }
 }
 
 impl ColorRoles {
+    /// The highlight theme (a `TextMate` `.tmTheme` file) both back ends colour code with: Typst's
+    /// `raw` reads it as `/theme/highlight.tmTheme`, and the HTML output hands it to `syntect`.
+    /// It is made from the roles, so a colour theme recolours the code: `ink` on `code` is the
+    /// base, and each syntax role colours the scopes below.
+    pub fn highlight_theme(&self) -> String {
+        const SCOPES: [(&str, &str); 10] = [
+            ("comment", "comment, punctuation.definition.comment"),
+            (
+                "keyword",
+                "keyword, storage, storage.type, storage.modifier",
+            ),
+            (
+                "string",
+                "string, string.quoted, punctuation.definition.string",
+            ),
+            (
+                "number",
+                "constant.numeric, constant.language, constant.character, support.constant",
+            ),
+            (
+                "function",
+                "entity.name.function, support.function, meta.function-call",
+            ),
+            (
+                "type",
+                "entity.name.type, entity.name.class, support.type, support.class",
+            ),
+            (
+                "variable",
+                "variable.parameter, variable.other, entity.name.tag",
+            ),
+            ("attribute", "entity.other.attribute-name"),
+            ("operator", "keyword.operator"),
+            ("invalid", "invalid"),
+        ];
+        let mut out = String::from(concat!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n",
+            "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" ",
+            "\"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n",
+            "<plist version=\"1.0\">\n<dict>\n<key>name</key>\n<string>puzzle</string>\n",
+            "<key>settings</key>\n<array>\n"
+        ));
+        let _ = write!(
+            out,
+            "<dict>\n<key>settings</key>\n<dict>\n<key>foreground</key>\n<string>{ink}</string>\n\
+             <key>background</key>\n<string>{code}</string>\n<key>caret</key>\n<string>{ink}</string>\n\
+             <key>selection</key>\n<string>{rule}</string>\n<key>lineHighlight</key>\n<string>{surface}</string>\n\
+             </dict>\n</dict>\n",
+            ink = self.ink,
+            code = self.code,
+            rule = self.rule,
+            surface = self.surface
+        );
+        let syntax = self.syntax.named();
+        for (role, scope) in SCOPES {
+            let color = syntax
+                .iter()
+                .find(|(name, _)| *name == role)
+                .map_or(self.ink, |(_, c)| *c);
+            let _ = write!(
+                out,
+                "<dict>\n<key>scope</key>\n<string>{scope}</string>\n<key>settings</key>\n<dict>\n\
+                 <key>foreground</key>\n<string>{color}</string>\n</dict>\n</dict>\n"
+            );
+        }
+        out.push_str("</array>\n</dict>\n</plist>\n");
+        out
+    }
+
     /// Every role with its kebab-case name, in display order.
     pub fn named(&self) -> [(&'static str, Rgb); 16] {
         [
@@ -118,6 +230,16 @@ struct RawColors {
     alert_important: String,
     alert_warning: String,
     alert_caution: String,
+    syntax_comment: String,
+    syntax_keyword: String,
+    syntax_string: String,
+    syntax_number: String,
+    syntax_function: String,
+    syntax_type: String,
+    syntax_variable: String,
+    syntax_attribute: String,
+    syntax_operator: String,
+    syntax_invalid: String,
 }
 
 /// Resolves a colour theme by id (`blue`, `mono`, …). An unknown id is `E_THEME_COLORS_UNKNOWN`
@@ -173,6 +295,18 @@ pub fn resolve_colors(id: &str) -> Result<ColorTheme, Diagnostics> {
             alert_important: role("alert-important", &raw.alert_important)?,
             alert_warning: role("alert-warning", &raw.alert_warning)?,
             alert_caution: role("alert-caution", &raw.alert_caution)?,
+            syntax: SyntaxRoles {
+                comment: role("syntax-comment", &raw.syntax_comment)?,
+                keyword: role("syntax-keyword", &raw.syntax_keyword)?,
+                string: role("syntax-string", &raw.syntax_string)?,
+                number: role("syntax-number", &raw.syntax_number)?,
+                function: role("syntax-function", &raw.syntax_function)?,
+                type_name: role("syntax-type", &raw.syntax_type)?,
+                variable: role("syntax-variable", &raw.syntax_variable)?,
+                attribute: role("syntax-attribute", &raw.syntax_attribute)?,
+                operator: role("syntax-operator", &raw.syntax_operator)?,
+                invalid: role("syntax-invalid", &raw.syntax_invalid)?,
+            },
         },
     })
 }
@@ -265,5 +399,169 @@ mod tests {
         assert!(resolve_colors("").is_err());
         assert!(resolve_colors("../blue").is_err());
         assert!(resolve_colors("Blue").is_err());
+    }
+
+    /// The luminance of a colour, 0 (black) to 1 (white).
+    fn luminance(c: Rgb) -> f64 {
+        let lin = |v: u8| {
+            let v = f64::from(v) / 255.0;
+            if v <= 0.039_28 {
+                v / 12.92
+            } else {
+                ((v + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        0.2126 * lin(c.0) + 0.7152 * lin(c.1) + 0.0722 * lin(c.2)
+    }
+
+    /// The contrast ratio of two colours, 1 to 21.
+    fn contrast(a: Rgb, b: Rgb) -> f64 {
+        let (a, b) = (luminance(a), luminance(b));
+        (a.max(b) + 0.05) / (a.min(b) + 0.05)
+    }
+
+    #[test]
+    fn every_syntax_role_is_readable_on_the_code_fill_of_every_palette() {
+        // At least 4.5:1 for every role, comments included: a comment is text people read, so
+        // it gets no lower threshold.
+        for id in color_theme_ids() {
+            let r = resolve_colors(id).unwrap().roles;
+            for (name, c) in r.syntax.named() {
+                let ratio = contrast(c, r.code);
+                assert!(
+                    ratio >= 4.5,
+                    "{id} syntax-{name} {c} on {}: {ratio:.2}",
+                    r.code
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_mono_palette_stays_greyscale_in_its_syntax_colours_too() {
+        let r = resolve_colors("mono").unwrap().roles;
+        for (name, c) in r.syntax.named() {
+            assert!(c.0 == c.1 && c.1 == c.2, "syntax-{name} {c}");
+        }
+        // And the roles are not all one grey: the tones tell the scopes apart.
+        let mut tones: Vec<_> = r.syntax.named().iter().map(|(_, c)| c.0).collect();
+        tones.sort_unstable();
+        tones.dedup();
+        assert!(tones.len() >= 7, "{tones:?}");
+    }
+
+    #[test]
+    fn the_highlight_theme_is_made_from_the_palette() {
+        let blue = resolve_colors("blue").unwrap().roles;
+        let theme = blue.highlight_theme();
+        assert!(theme.starts_with("<?xml"));
+        // The base is ink on the code fill; every syntax role colours its scopes.
+        assert!(theme.contains(&format!(
+            "<key>background</key>\n<string>{}</string>",
+            blue.code
+        )));
+        assert!(theme.contains(&format!(
+            "<key>foreground</key>\n<string>{}</string>",
+            blue.ink
+        )));
+        for (name, c) in blue.syntax.named() {
+            assert!(theme.contains(&format!("<string>{c}</string>")), "{name}");
+        }
+        assert!(theme.contains("<string>keyword.operator</string>"));
+        // Another palette gives another theme, with none of the first one's syntax colours.
+        let teal = resolve_colors("teal").unwrap().roles;
+        let other = teal.highlight_theme();
+        assert_ne!(theme, other);
+        assert!(other.contains(&format!("<string>{}</string>", teal.syntax.keyword)));
+        assert!(!other.contains(&format!("<string>{}</string>", blue.syntax.keyword)));
+        // Every palette gives a different theme.
+        let mut all: Vec<String> = color_theme_ids()
+            .iter()
+            .map(|id| resolve_colors(id).unwrap().roles.highlight_theme())
+            .collect();
+        all.sort();
+        all.dedup();
+        assert_eq!(all.len(), color_theme_ids().len());
+    }
+
+    #[test]
+    fn a_design_with_its_default_palette_keeps_the_highlight_it_had() {
+        use crate::resolve;
+        // The highlight.tmTheme colours of each design before the syntax colours became roles:
+        // comment, keyword, string, number, function, type, variable, attribute, invalid.
+        // Operators had no colour of their own: `keyword.operator` took the keyword colour.
+        let before: [(&str, [&str; 9]); 5] = [
+            (
+                "blueprint",
+                [
+                    "#6a737d", "#d73a49", "#032f62", "#005cc5", "#6f42c1", "#6f42c1", "#22863a",
+                    "#6f42c1", "#b31d28",
+                ],
+            ),
+            (
+                "formal",
+                [
+                    "#5c5c5c", "#1c2b4a", "#3f4a5f", "#1c2b4a", "#111111", "#2a3b5e", "#222222",
+                    "#333333", "#7a1f1f",
+                ],
+            ),
+            (
+                "datasheet",
+                [
+                    "#5c6670", "#0b6b4f", "#7a4b00", "#8a3b12", "#1b1f23", "#0b5a68", "#1b1f23",
+                    "#0b5a68", "#b3261e",
+                ],
+            ),
+            (
+                "report",
+                [
+                    "#7a7f87", "#c2501f", "#2f6f58", "#a1481b", "#23262b", "#3d4a8a", "#23262b",
+                    "#3d4a8a", "#b3261e",
+                ],
+            ),
+            (
+                "classic",
+                [
+                    "#5c5c5c", "#141414", "#3f3f3f", "#141414", "#2a2a2a", "#333333", "#222222",
+                    "#383838", "#7a1f1f",
+                ],
+            ),
+        ];
+        // The differences, each with the reason: a colour moved to reach 4.5:1 on the code fill,
+        // or classic's red `invalid` became grey because its palette is greyscale, and its `number`
+        // is the `mono` palette's #1f1f1f (it was #141414, the keyword's colour).
+        let changed: [(&str, &str, &str); 7] = [
+            ("blueprint", "comment", "#656e78"),
+            ("blueprint", "keyword", "#c53443"),
+            ("blueprint", "variable", "#1e7a34"),
+            ("report", "comment", "#666a71"),
+            ("report", "keyword", "#b2481b"),
+            ("classic", "number", "#1f1f1f"),
+            ("classic", "invalid", "#1a1a1a"),
+        ];
+        let roles = [
+            "comment",
+            "keyword",
+            "string",
+            "number",
+            "function",
+            "type",
+            "variable",
+            "attribute",
+            "invalid",
+        ];
+        for (design, old) in before {
+            let theme = resolve(&format!("@puzzle/{design}"), std::path::Path::new(".")).unwrap();
+            let now = theme.default_colors().roles.syntax.named();
+            for (role, was) in roles.iter().zip(old) {
+                let got = now.iter().find(|(n, _)| n == role).unwrap().1.to_string();
+                match changed.iter().find(|(d, r, _)| d == &design && r == role) {
+                    Some((_, _, new)) if *new != was => {
+                        assert_eq!(&got, new, "{design} {role} (was {was})");
+                    }
+                    _ => assert_eq!(got, was, "{design} {role}"),
+                }
+            }
+        }
     }
 }

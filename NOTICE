@@ -67,18 +67,18 @@ Any modification of elk-layout made for Puzzle is kept in crates/dsl/puzzle-dsl-
 under EPL-2.0. The full text of the EPL-2.0 accompanies binary distributions.
 
 --------------------------------------------------------------------------------
-Inter 4.1 (bundled in themes/blueprint/fonts)
-License: SIL Open Font License 1.1 (themes/blueprint/fonts/OFL-Inter.txt)
+Inter 4.1 (bundled in themes/_shared/fonts/Inter, used by the blueprint and plain themes)
+License: SIL Open Font License 1.1 (themes/_shared/fonts/Inter/OFL-Inter.txt)
 Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
 
 --------------------------------------------------------------------------------
-Intel One Mono 1.5.0 (bundled in themes/blueprint/fonts)
-License: SIL Open Font License 1.1 (themes/blueprint/fonts/OFL-IntelOneMono.txt)
+Intel One Mono 1.5.0 (bundled in themes/_shared/fonts/IntelOneMono, used by every theme)
+License: SIL Open Font License 1.1 (themes/_shared/fonts/IntelOneMono/OFL-IntelOneMono.txt)
 Copyright 2023-2026 The Intel One Mono Project Authors (https://github.com/intel/intel-one-mono), with Reserved Font Name 'Intel'
 
 --------------------------------------------------------------------------------
-Primer Octicons (alert icons in themes/blueprint/icons)
-License: MIT (themes/blueprint/icons/LICENSE-Octicons.txt, and the permission notice above)
+Primer Octicons (alert icons in themes/_shared/icons, used by every theme)
+License: MIT (themes/_shared/icons/LICENSE-Octicons.txt, and the permission notice above)
 Copyright (c) 2026 GitHub Inc.
 Source: https://github.com/primer/octicons
 Used: info-16, light-bulb-16, report-16, alert-16 and stop-16, with `fill="currentColor"`

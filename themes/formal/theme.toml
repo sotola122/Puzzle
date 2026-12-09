@@ -1,0 +1,25 @@
+id = "formal"
+name = "Formal"
+# A single fixed title page, no patterns.
+cover-themes = ["standard"]
+default-cover = "standard"
+# Folders and files of themes/_shared/ this theme mounts at the same path. The body and
+# heading fonts are Japanese system fonts, so only the monospace face is bundled.
+shared = ["fonts/IntelOneMono", "icons", "typst/text-kit.typ"]
+
+[page]                      # A4, margins 25 mm left and right, 30 mm top, 28 mm bottom
+body-width-mm = 160
+body-height-mm = 239
+
+[colors]
+ink = "#111111"
+mute = "#444444"
+faint = "#8a8a8a"
+accent = "#1c2b4a"          # deep navy: links and nothing else
+accent2 = "#4d5561"         # dark grey: the second colour of diagrams
+confidential = "#111111"
+
+[fonts]
+body = ["Noto Serif CJK JP"]
+heading = ["Noto Sans CJK JP"]
+mono = ["Intel One Mono", "Noto Sans Mono CJK JP"]

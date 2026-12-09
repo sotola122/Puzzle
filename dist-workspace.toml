@@ -17,9 +17,9 @@ dist = true
 include = [
     "NOTICE",
     "licenses/EPL-2.0.txt",
-    "themes/blueprint/fonts/OFL-Inter.txt",
-    "themes/blueprint/fonts/OFL-IntelOneMono.txt",
-    "themes/blueprint/icons/LICENSE-Octicons.txt",
+    "themes/_shared/fonts/Inter/OFL-Inter.txt",
+    "themes/_shared/fonts/IntelOneMono/OFL-IntelOneMono.txt",
+    "themes/_shared/icons/LICENSE-Octicons.txt",
     "THIRD-PARTY.html",
 ]
 github-build-setup = "../build-setup.yml"

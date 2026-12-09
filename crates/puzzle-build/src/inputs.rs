@@ -129,6 +129,7 @@ pub(crate) fn template_inputs(
             version: r.version.clone(),
             date: r.date.clone(),
             note: r.note.clone(),
+            author: r.author.clone(),
         })
         .collect();
 
@@ -310,6 +311,7 @@ mod tests {
             version: "1.0".into(),
             date: "2026-01-01".into(),
             note: "First".into(),
+            author: Some("A. Writer".into()),
         }];
         let inputs = template_inputs(&theme, &m, &p, true);
         assert_eq!(inputs.accent, Rgb(0x11, 0x22, 0x33));
@@ -322,6 +324,7 @@ mod tests {
         assert_eq!(inputs.cover_ratio, (1.0, 1.0));
         assert_eq!(inputs.revisions.len(), 1);
         assert_eq!(inputs.revisions[0].note, "First");
+        assert_eq!(inputs.revisions[0].author.as_deref(), Some("A. Writer"));
     }
 
     #[test]

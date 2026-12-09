@@ -141,6 +141,7 @@ fn writes_the_header_block_with_escaped_values() {
         version: "1.0".into(),
         date: "2026-12-06".into(),
         note: "初版 <draft>".into(),
+        author: None,
     }];
     let html = fx.render("");
     assert!(html.contains("<title>A &lt;b&gt;&amp;&quot;title&quot;</title>"));
@@ -159,6 +160,29 @@ fn writes_the_header_block_with_escaped_values() {
     assert!(at("文書番号") < at("版数") && at("版数") < at("作成日"));
     assert!(at("作成日") < at("作成者") && at("作成者") < at("会社名"));
     assert!(!html.contains("<b>&"));
+}
+
+#[test]
+fn the_revision_table_has_a_column_for_authors_only_when_one_is_named() {
+    let mut fx = Fx::new();
+    fx.inputs.revisions = vec![
+        Revision {
+            version: "1.0".into(),
+            date: "2026-12-06".into(),
+            note: "初版".into(),
+            author: Some("Ann & Bob".into()),
+        },
+        Revision {
+            version: "1.1".into(),
+            date: "2026-12-07".into(),
+            note: "修正".into(),
+            author: None,
+        },
+    ];
+    let html = fx.render("");
+    assert!(html.contains("<th>版</th><th>日付</th><th>内容</th><th>担当</th>"));
+    assert!(html.contains("<td>初版</td><td>Ann &amp; Bob</td></tr>"));
+    assert!(html.contains("<td>修正</td><td></td></tr>"));
 }
 
 #[test]

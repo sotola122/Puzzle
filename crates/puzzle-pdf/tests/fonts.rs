@@ -60,7 +60,7 @@ fn a_directory_of_fonts_adds_to_the_bundled_ones() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let source = manifest.join("../../themes/blueprint/fonts/IntelOneMono-Regular.otf");
+    let source = manifest.join("../../themes/_shared/fonts/IntelOneMono/IntelOneMono-Regular.otf");
     // The same file again under another name: one more face, same family.
     std::fs::copy(&source, dir.join("copy.otf")).unwrap();
     let set = FontSet::load_isolated(&theme, &[dir], &common::bundled_families()).unwrap();

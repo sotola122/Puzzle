@@ -26,6 +26,7 @@ revisions:
   - version: "1.0"
     date: 2026-12-07
     note: First version
+    author: Example Writer
 ---
 ```
 
@@ -37,10 +38,10 @@ revisions:
 | `author` | text | Author on the cover. Overrides `[document] author` |
 | `confidential` | text | Confidentiality mark at the top of each page. Overrides `[document] confidential`; an empty string removes it |
 | `watermark` | text | Diagonal text behind every page. Overrides `[document] watermark`; an empty string removes it |
-| `stamps` | list of text | Headings of the stamp boxes on the cover. Overrides `[document] stamps` |
-| `cover-theme` | text | Cover pattern. Overrides `[cover] theme` |
+| `stamps` | list of text | Headings of the stamp boxes or the document control table on the title page. Overrides `[document] stamps` |
+| `cover-theme` | text | Cover theme: a pattern of `@puzzle/blueprint`, or the title page of another theme. Overrides `[cover] theme` |
 | `cover-seed` | integer | Seed of the cover pattern. Overrides `[cover] seed` |
-| `revisions` | list | Revision history. Each entry needs `version`, `date` and `note`, all text |
+| `revisions` | list | Revision history. Each entry needs `version`, `date` and `note`, all text, and may have an `author` (who made the revision), shown in a 担当 column |
 
 Scalars are read as written, not by YAML type: `version: 1.0` shows `1.0` and `date: 2026-12-07` shows `2026-12-07`. A value of the wrong type is an `E_DOC_FRONT_MATTER` error. Keys that Puzzle does not know are ignored.
 

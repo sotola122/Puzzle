@@ -7,12 +7,15 @@ revisions:
   - version: "1.0.0"
     date: "2026-09-01"
     note: 初版
+    author: 山田
   - version: "1.1.0"
     date: "2026-10-20"
     note: OTA 更新の手順を追加
+    author: 佐藤
   - version: "1.2.0"
     date: "2026-12-06"
     note: 状態フラグを追加
+    author: 山田
 ---
 
 # 通信仕様書

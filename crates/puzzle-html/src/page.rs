@@ -49,18 +49,31 @@ fn header(inputs: &TemplateInputs) -> String {
         out.push_str("</tbody>\n</table>\n");
     }
     if !inputs.revisions.is_empty() {
+        // The column for who made a revision appears only when a revision names someone.
+        let with_author = inputs
+            .revisions
+            .iter()
+            .any(|r| present(r.author.as_ref()).is_some());
         out.push_str(
             "<p class=\"doc-revisions-title\">改訂履歴</p>\n<table class=\"doc-revisions\">\n\
-             <thead><tr><th>版</th><th>発行日</th><th>内容</th></tr></thead>\n<tbody>\n",
+             <thead><tr><th>版</th><th>日付</th><th>内容</th>",
         );
+        if with_author {
+            out.push_str("<th>担当</th>");
+        }
+        out.push_str("</tr></thead>\n<tbody>\n");
         for r in &inputs.revisions {
-            let _ = writeln!(
+            let _ = write!(
                 out,
-                "<tr><td>{}</td><td>{}</td><td>{}</td></tr>",
+                "<tr><td>{}</td><td>{}</td><td>{}</td>",
                 esc(&r.version),
                 esc(&r.date),
                 esc(&r.note)
             );
+            if with_author {
+                let _ = write!(out, "<td>{}</td>", esc(r.author.as_deref().unwrap_or("")));
+            }
+            out.push_str("</tr>\n");
         }
         out.push_str("</tbody>\n</table>\n");
     }

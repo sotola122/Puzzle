@@ -7,6 +7,7 @@
 // Spacing scale: 2 / 4 / 6 / 8 / 12 mm.
 
 #import "cover.typ": cover, corner-pattern, hair, mark, mark-band
+#import "text-kit.typ": code-breaks, code-run, ltrim, soft-break-points, soft-breaks
 
 #let ink = rgb("#16181d")
 #let mute = rgb("#5f6570")
@@ -16,67 +17,6 @@
 #let red = rgb("#c8102e")
 // A neutral tint of `ink`: it stays a light grey in greyscale print.
 #let code-fill = color.mix((ink, 4%), (rgb("#ffffff"), 96%))
-
-
-// Typst breaks a line only where Unicode allows it, so a token such as
-// `MODE=0x10/0x20` or `radio_tx_queue` is one unbreakable word and spills out of
-// a narrow table cell. Table text gets a zero-width space after `/ _ = . -`, and
-// inside every ASCII run of 20 or more letters and digits (hashes, long
-// identifiers); a break there is taken only when the line is full. Japanese text
-// breaks between any two characters, which cuts katakana words such as
-// ターゲット in two; a word joiner between the characters of a katakana run of
-// 2 to 6 characters keeps it whole. (The column widths of a table are sized by
-// the same rule: crates/puzzle-doc/src/render/table_width.rs.)
-#let soft-break-points = regex("[A-Za-z0-9]{20,}|[/_=.\\-]|[\u{30A1}-\u{30FA}\u{30FC}]{2,6}")
-#let katakana-word = regex("^[\u{30A1}-\u{30FA}\u{30FC}]+$")
-#let soft-breaks(m) = if m.text.match(katakana-word) != none {
-  m.text.clusters().join("\u{2060}")
-} else if m.text.len() > 1 {
-  m.text.clusters().join("\u{200B}")
-} else {
-  m.text + "\u{200B}"
-}
-
-// Inline code cannot break inside an identifier, so a long one is moved to the
-// next line and the Japanese before it is stretched. Allow a break after
-// `_ . / - :` that follows a letter or digit and before the capital of a
-// camelCase hump. The break is a zero-width box, not a zero-width space, so the
-// text layer keeps the identifier intact when it is copied or searched.
-#let code-run = regex("[A-Za-z0-9_./:\\-]{3,}")
-#let code-delimiters = "_./:-"
-#let code-breaks(m) = {
-  let out = ()
-  let word = ""
-  let prev = none
-  let after-word = false
-  for c in m.text.clusters() {
-    let delimiter = code-delimiters.contains(c)
-    let hump = prev != none and c.contains(regex("[A-Z]")) and prev.contains(regex("[a-z0-9]"))
-    if (not delimiter and after-word) or hump {
-      out.push(word)
-      out.push(box(width: 0pt))
-      word = ""
-    }
-    word += c
-    if delimiter {
-      if prev != none and not code-delimiters.contains(prev) { after-word = true }
-    } else {
-      after-word = false
-    }
-    prev = c
-  }
-  out.push(word)
-  out.join()
-}
-
-// Drops the blank spaces a `[\n ... \n]` body starts and ends with.
-#let ltrim(c) = {
-  if not c.has("children") { return c }
-  let ch = c.children
-  while ch.len() > 0 and ch.first() == [ ] { ch = ch.slice(1) }
-  while ch.len() > 0 and ch.last() == [ ] { ch = ch.slice(0, -1) }
-  ch.join()
-}
 
 #let alert-styles = (
   note: (label: "Note", color: blue),
@@ -444,13 +384,20 @@
     outline(title: none, depth: toc-depth)
   }
   if revisions.len() > 0 {
+    // The column for who made a revision appears only when a revision names someone.
+    let with-author = revisions.any(r => r.at(3) != none)
     block(width: 100%, above: 12mm, breakable: false, {
       block(below: 3mm, text(size: 11.5pt, weight: "bold")[改訂履歴])
       table(
-        columns: (20mm, 30mm, 1fr),
-        table.header([版], [発行日], [内容]),
+        columns: if with-author { (20mm, 30mm, 1fr, 30mm) } else { (20mm, 30mm, 1fr) },
+        table.header([版], [日付], [内容], ..if with-author { ([担当],) }),
         table.hline(),
-        ..revisions.map(r => (text(font: mono, size: 8.5pt, r.at(0)), text(font: mono, size: 8.5pt, r.at(1)), r.at(2))).flatten(),
+        ..revisions.map(r => (
+          text(font: mono, size: 8.5pt, r.at(0)),
+          text(font: mono, size: 8.5pt, r.at(1)),
+          r.at(2),
+          ..if with-author { (if r.at(3) != none { r.at(3) } else { [] },) },
+        )).flatten(),
       )
     })
   }

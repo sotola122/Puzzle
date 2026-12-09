@@ -2,6 +2,19 @@
 
 All notable changes to Puzzle are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, a minor version may change behaviour.
 
+## Unreleased
+
+### Added
+
+- Two more bundled themes next to `@puzzle/blueprint`. `@puzzle/formal` is the conservative style of a Japanese design document: a title page with a document control table (one column per `stamps` entry, with rows for the name, the date and a seal box), the confidentiality mark and the watermark, a revision history table (版 / 日付 / 内容 / 担当) on its own page, a table of contents with dotted leaders, numbered headings with a rule under each chapter title, a running header and a `page / total` footer, full-grid tables with a light header shade, bordered code and alert boxes, and black and one dark navy ink only, so it prints well in black and white. Its text is Noto Serif CJK JP with Noto Sans CJK JP headings, both read from the system. `@puzzle/plain` is minimal: sans-serif throughout, a title block at the top of the first page instead of a cover page, light tables without a header band, and one teal accent colour. Each theme has its own HTML stylesheet in the same style. Change `[theme] id` to switch; `puzzle theme list` and `puzzle theme show` list all three.
+- A theme can have one fixed title page instead of patterns. `@puzzle/formal` has `standard` and `@puzzle/plain` has `titleblock`; `[cover] theme` accepts that name. The cover themes of a profile belong to its theme, so a profile that pins `mosaic` fails with `E_COVER_UNKNOWN` and a hint once `[theme] id` names another theme.
+- A revision in the front matter may have an `author`. A 担当 column of the revision history shows it: always in `@puzzle/formal`, and in the other themes and in HTML only when some revision has one.
+
+### Changed
+
+- The revision history of every theme is headed 版 / 日付 / 内容 (it was 発行日 in `@puzzle/blueprint`).
+- The fonts and the alert icons the bundled themes share moved from `themes/blueprint/` to `themes/_shared/`; a theme's `theme.toml` lists what it mounts in `shared`. `typst/cover.typ` and `typst/cover-kit.typ` are no longer required of a theme.
+
 ## 0.1.5 - 2026-12-08
 
 ### Fixed

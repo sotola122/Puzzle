@@ -161,6 +161,7 @@ fn a_fully_filled_input_compiles() {
         version: "1.0.0".into(),
         date: "2026-12-06".into(),
         note: "line 1\nline 2 \"q\" # $".into(),
+        author: Some("A \"q\"".into()),
     }];
     i.toc_depth = 0;
     i.number_depth = 2;
@@ -176,7 +177,7 @@ fn a_fully_filled_input_compiles() {
     .unwrap_or_else(|e| panic!("{:?}", e.iter().collect::<Vec<_>>()));
     assert!(
         pdf.main.contains(
-            "revisions: ((\"1.0.0\", \"2026-12-06\", \"line 1\\nline 2 \\\"q\\\" # $\"),),"
+            "revisions: ((\"1.0.0\", \"2026-12-06\", \"line 1\\nline 2 \\\"q\\\" # $\", \"A \\\"q\\\"\"),),"
         )
     );
     assert!(pdf.main.contains("cover-ratio: (3.5, 1),"));

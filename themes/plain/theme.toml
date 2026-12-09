@@ -1,0 +1,23 @@
+id = "plain"
+name = "Plain"
+# No cover page: the title block at the top of the first page.
+cover-themes = ["titleblock"]
+default-cover = "titleblock"
+shared = ["fonts/Inter", "fonts/IntelOneMono", "icons", "typst/text-kit.typ"]
+
+[page]                      # A4, margins 30 mm left and right, 28 mm top, 26 mm bottom
+body-width-mm = 150
+body-height-mm = 243
+
+[colors]
+ink = "#1f2328"
+mute = "#59636e"
+faint = "#9aa4af"
+accent = "#0f766e"          # teal: the one accent
+accent2 = "#64748b"         # slate: the second colour of diagrams
+confidential = "#b42318"
+
+[fonts]
+body = ["Inter", "Noto Sans CJK JP"]
+heading = ["Inter", "Noto Sans CJK JP"]
+mono = ["Intel One Mono", "Noto Sans Mono CJK JP"]

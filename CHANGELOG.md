@@ -2,6 +2,13 @@
 
 All notable changes to Puzzle are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, a minor version may change behaviour.
 
+## Unreleased
+
+### Added
+
+- `puzzle --skill` prints a skill for coding agents: a complete `SKILL.md` with the workspace layout, the work loop (`format`, `lint`, `build`, `verify`), the gotchas no command reveals, and pointers to `puzzle --help`, `puzzle schema` and `puzzle theme`. It works anywhere, needs no workspace, and names the version that wrote it, so a copy saved with `puzzle --skill > .agents/skills/puzzle/SKILL.md` shows when it is stale.
+- `puzzle --skill <topic>` prints one reference page: `getting-started`, `writing`, `diagrams`, `configuration`, `commands`, `themes`, `lint` or `migrating`. The pages are the documentation in `docs/`, embedded in the binary and adapted for an agent: links to other pages become pointers to `puzzle --skill <topic>`, and images become their descriptions. An unknown topic, or `--skill` with a subcommand, is `E_USAGE`.
+
 ## 0.1.7 - 2026-12-10
 
 ### Added

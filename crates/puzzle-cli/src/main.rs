@@ -11,13 +11,14 @@ mod ctx;
 mod display;
 mod files;
 mod printer;
+mod skill;
 
-use std::io::IsTerminal;
+use std::io::{IsTerminal, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use clap::Parser;
 use clap::error::ErrorKind;
+use clap::{CommandFactory, Parser};
 use puzzle_diag::{Diagnostics, codes};
 
 use args::{Cli, Command};
@@ -25,11 +26,42 @@ use ctx::{Ctx, Environment, parse_epoch};
 use printer::{EXIT_USAGE, Printer};
 
 fn main() -> ExitCode {
-    let cli = match Cli::try_parse() {
+    let mut cli = match Cli::try_parse() {
         Ok(cli) => cli,
         Err(error) => return usage_exit(&error),
     };
-    run(cli, Environment::from_process())
+    match (cli.skill.take(), cli.command.take()) {
+        (Some(topic), None) => print_skill(topic.as_deref()),
+        (Some(_), Some(_)) => usage_exit(&Cli::command().error(
+            ErrorKind::ArgumentConflict,
+            "the argument '--skill' cannot be used with a subcommand",
+        )),
+        (None, None) => usage_exit(&Cli::command().error(
+            ErrorKind::MissingSubcommand,
+            "a subcommand or '--skill' is required",
+        )),
+        (None, Some(command)) => run(&cli, command, Environment::from_process()),
+    }
+}
+
+/// Prints the skill, or one of its reference pages, to standard output.
+fn print_skill(topic: Option<&str>) -> ExitCode {
+    let Some(text) = skill::render(topic, env!("CARGO_PKG_VERSION")) else {
+        let topics: Vec<_> = skill::TOPICS.iter().map(|topic| topic.name).collect();
+        return usage_exit(&Cli::command().error(
+            ErrorKind::InvalidValue,
+            format!("unknown topic; the topics are {}", topics.join(", ")),
+        ));
+    };
+    match std::io::stdout().lock().write_all(text.as_bytes()) {
+        Ok(()) => ExitCode::SUCCESS,
+        // `puzzle --skill | head`
+        Err(error) if error.kind() == std::io::ErrorKind::BrokenPipe => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("[{}] cannot write the skill: {error}", codes::E_IO);
+            ExitCode::FAILURE
+        }
+    }
 }
 
 /// Prints a clap error, or help and version text, and returns the exit code.
@@ -55,7 +87,7 @@ fn usage_exit(error: &clap::Error) -> ExitCode {
     }
 }
 
-fn run(cli: Cli, environment: Environment) -> ExitCode {
+fn run(cli: &Cli, command: Command, environment: Environment) -> ExitCode {
     let color = |is_terminal| display::use_color(cli.color, environment.no_color, is_terminal);
     let dir = cli.cwd.clone().unwrap_or_else(|| PathBuf::from("."));
     let base = std::path::absolute(&dir).unwrap_or_else(|_| PathBuf::from("."));
@@ -78,7 +110,7 @@ fn run(cli: Cli, environment: Environment) -> ExitCode {
         epoch,
         verbose: cli.verbose,
     };
-    dispatch(&ctx, cli.command)
+    dispatch(&ctx, command)
 }
 
 fn dispatch(ctx: &Ctx, command: Command) -> ExitCode {

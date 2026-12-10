@@ -3763,7 +3763,7 @@ dependencies = [
 
 [[package]]
 name = "puzzle-build"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "puzzle-config",
  "puzzle-diag",
@@ -3781,7 +3781,7 @@ dependencies = [
 
 [[package]]
 name = "puzzle-cli"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "assert_cmd",
  "clap",
@@ -3807,7 +3807,7 @@ dependencies = [
 
 [[package]]
 name = "puzzle-config"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "jsonschema",
  "puzzle-diag",
@@ -3821,11 +3821,11 @@ dependencies = [
 
 [[package]]
 name = "puzzle-diag"
-version = "0.1.7"
+version = "0.1.8"
 
 [[package]]
 name = "puzzle-doc"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "insta",
  "puzzle-diag",
@@ -3843,7 +3843,7 @@ dependencies = [
 
 [[package]]
 name = "puzzle-dsl"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "puzzle-diag",
  "puzzle-dsl-core",
@@ -3855,7 +3855,7 @@ dependencies = [
 
 [[package]]
 name = "puzzle-dsl-core"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "puzzle-diag",
  "regex",
@@ -3865,7 +3865,7 @@ dependencies = [
 
 [[package]]
 name = "puzzle-dsl-elk"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "elk-layout",
  "serde_json",
@@ -3873,7 +3873,7 @@ dependencies = [
 
 [[package]]
 name = "puzzle-dsl-mermaid"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "indexmap",
  "insta",
@@ -3886,7 +3886,7 @@ dependencies = [
 
 [[package]]
 name = "puzzle-dsl-tessaline"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "indexmap",
  "insta",
@@ -3900,7 +3900,7 @@ dependencies = [
 
 [[package]]
 name = "puzzle-dsl-wavedrom"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "insta",
  "json5",
@@ -3912,7 +3912,7 @@ dependencies = [
 
 [[package]]
 name = "puzzle-dsl-wireglyph"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "insta",
  "puzzle-diag",
@@ -3923,7 +3923,7 @@ dependencies = [
 
 [[package]]
 name = "puzzle-fmt"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "dprint-plugin-markdown",
  "markdown",
@@ -3931,7 +3931,7 @@ dependencies = [
 
 [[package]]
 name = "puzzle-html"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "base64 0.22.1",
  "insta",
@@ -3947,7 +3947,7 @@ dependencies = [
 
 [[package]]
 name = "puzzle-lint"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "fancy-regex 0.16.2",
  "markdown",
@@ -3964,7 +3964,7 @@ dependencies = [
 
 [[package]]
 name = "puzzle-pdf"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "comemo",
  "lopdf",
@@ -3980,7 +3980,7 @@ dependencies = [
 
 [[package]]
 name = "puzzle-preview"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "axum",
  "http-body-util",
@@ -3996,7 +3996,7 @@ dependencies = [
 
 [[package]]
 name = "puzzle-theme"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "puzzle-diag",
  "rust-embed",
@@ -4006,7 +4006,7 @@ dependencies = [
 
 [[package]]
 name = "puzzle-verify"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "hayro 0.9.0",
  "lopdf",

@@ -20,7 +20,7 @@ powershell -ExecutionPolicy Bypass -c "irm https://github.com/sotola122/Puzzle/r
 
 Both scripts download the archive for your platform from the release, check it, and put `puzzle` in `$CARGO_HOME/bin` (`~/.cargo/bin` by default). They add that directory to `PATH` if needed; set `PUZZLE_CLI_NO_MODIFY_PATH=1` (shell) or pass `-NoModifyPath` (PowerShell) to skip that. Set `PUZZLE_CLI_INSTALL_DIR` to install somewhere else.
 
-To pin a version, replace `latest/download` with `download/v<version>`, for example `download/v0.1.7`.
+To pin a version, replace `latest/download` with `download/v<version>`, for example `download/v0.1.8`.
 
 ## mise
 
@@ -28,11 +28,11 @@ To pin a version, replace `latest/download` with `download/v<version>`, for exam
 mise use github:sotola122/Puzzle
 ```
 
-Pin a version with `mise use github:sotola122/Puzzle@0.1.7`. In a `mise.toml`:
+Pin a version with `mise use github:sotola122/Puzzle@0.1.8`. In a `mise.toml`:
 
 ```toml
 [tools]
-"github:sotola122/Puzzle" = "0.1.7"
+"github:sotola122/Puzzle" = "0.1.8"
 ```
 
 ## Manual download

@@ -20,7 +20,8 @@ pub use colors::{
     resolve_colors,
 };
 pub use components::{
-    AlertStyle, CodeStyle, ComponentChoice, ComponentStyles, LineNumbers, TableStyle,
+    AlertStyle, CaptionPosition, CaptionStyle, CodeStyle, ComponentChoice, ComponentStyles,
+    HeadingStyle, LineNumbers, ListStyle, QuoteStyle, TableStyle,
 };
 pub use inputs::{Revision, Roots, TemplateInputs};
 pub use theme::{Theme, builtin_ids, resolve};

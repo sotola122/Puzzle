@@ -90,8 +90,9 @@ pub(crate) fn color_theme(
     }
 }
 
-/// The styles of alerts, code blocks and tables: the profile's `[theme.alert]`, `[theme.code]`
-/// and `[theme.table]` over the design's defaults. An unknown style name is
+/// The styles of the components: the profile's `[theme.alert]`, `[theme.code]`, `[theme.table]`,
+/// `[theme.heading]`, `[theme.caption]`, `[theme.quote]` and `[theme.list]` over the design's
+/// defaults. An unknown style name is
 /// `E_THEME_STYLE_UNKNOWN`.
 pub(crate) fn component_styles(
     theme: &Theme,
@@ -102,6 +103,12 @@ pub(crate) fn component_styles(
         alert: t.alert.style.as_deref(),
         code: t.code.style.as_deref(),
         table: t.table.style.as_deref(),
+        heading: t.heading.style.as_deref(),
+        chapter_break: t.heading.chapter_break,
+        caption: t.caption.style.as_deref(),
+        caption_position: t.caption.position.as_deref(),
+        quote: t.quote.style.as_deref(),
+        list: t.list.style.as_deref(),
         line_numbers: t.code.line_numbers,
         language_label: t.code.language_label,
     })
@@ -258,6 +265,42 @@ mod tests {
 
     fn theme() -> Theme {
         puzzle_theme::resolve("@puzzle/blueprint", std::path::Path::new(".")).unwrap()
+    }
+
+    #[test]
+    fn a_profile_without_the_style_keys_takes_every_design_s_own_styles() {
+        for id in puzzle_theme::builtin_ids() {
+            let theme =
+                puzzle_theme::resolve(&format!("@puzzle/{id}"), std::path::Path::new(".")).unwrap();
+            assert_eq!(
+                component_styles(&theme, &Profile::default()).unwrap(),
+                theme.component_defaults(),
+                "{id}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_style_keys_of_every_family_reach_the_styles() {
+        let mut profile = Profile::default();
+        profile.theme.heading.style = Some("block".into());
+        profile.theme.heading.chapter_break = Some(false);
+        profile.theme.caption.style = Some("strip".into());
+        profile.theme.caption.position = Some("above".into());
+        profile.theme.quote.style = Some("box".into());
+        profile.theme.list.style = Some("square".into());
+        let styles = component_styles(&theme(), &profile).unwrap();
+        assert_eq!(styles.heading.name(), "block");
+        assert!(!styles.chapter_break);
+        assert_eq!(styles.caption.name(), "strip");
+        assert_eq!(styles.caption_position.name(), "above");
+        assert_eq!(styles.quote.name(), "box");
+        assert_eq!(styles.list.name(), "square");
+        // An unknown name is refused, and so is an unknown position.
+        profile.theme.list.style = Some("bullets".into());
+        profile.theme.caption.position = Some("beside".into());
+        let err = component_styles(&theme(), &profile).unwrap_err();
+        assert_eq!(err.iter().count(), 2);
     }
 
     fn meta() -> Meta {

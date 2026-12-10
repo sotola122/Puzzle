@@ -45,13 +45,17 @@ pub fn set_theme(
     Ok(doc.to_string())
 }
 
-/// The component styles `puzzle theme use` writes: `[theme.alert] style`, `[theme.code] style`
-/// and `[theme.table] style`. A `None` leaves that key alone.
+/// The component styles `puzzle theme use` writes: `[theme.<family>] style` for each family. A
+/// `None` leaves that key alone.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ComponentEdit<'a> {
     pub alert: Option<&'a str>,
     pub code: Option<&'a str>,
     pub table: Option<&'a str>,
+    pub heading: Option<&'a str>,
+    pub caption: Option<&'a str>,
+    pub quote: Option<&'a str>,
+    pub list: Option<&'a str>,
 }
 
 /// Sets the component styles in the text of `config/build-profile.toml`, keeping comments,
@@ -62,6 +66,10 @@ pub fn set_components(profile_text: &str, edit: &ComponentEdit) -> Result<String
         ("alert", "alert style", edit.alert),
         ("code", "code style", edit.code),
         ("table", "table style", edit.table),
+        ("heading", "heading style", edit.heading),
+        ("caption", "caption style", edit.caption),
+        ("quote", "quote style", edit.quote),
+        ("list", "list style", edit.list),
     ];
     for (_, what, value) in writes {
         if value.is_some_and(str::is_empty) {

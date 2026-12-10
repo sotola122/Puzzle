@@ -353,7 +353,7 @@ fn apply_overlay(base: &Base, path: &Path, root: &Path) -> Result<Profile, Diagn
             && first.message.contains("unknown field")
         {
             let hint = format!(
-                "an overlay may contain only these sections: {} ([theme] may hold only the component styles alert, code and table)",
+                "an overlay may contain only these sections: {} ([theme] may hold only the component styles alert, code, table, heading, caption, quote and list)",
                 OVERLAY_SECTIONS.map(|s| format!("[{s}]")).join(", ")
             );
             d = Diagnostics::from(first.with_hint(hint));

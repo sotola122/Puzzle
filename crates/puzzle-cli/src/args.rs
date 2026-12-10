@@ -191,19 +191,43 @@ pub enum ThemeCommand {
         #[arg(long, value_name = "NAME")]
         colors: Option<String>,
 
-        /// Alert style (`bar`, `box`, `strip`, `tint`, `tab`, `card`, `minimal`), independent
-        /// of the design and the colour theme
-        #[arg(long, value_name = "NAME")]
-        alert: Option<String>,
-
-        /// Code block style (`box`, `bar`, `soft`, `plain`, `header`, `dark`)
-        #[arg(long, value_name = "NAME")]
-        code: Option<String>,
-
-        /// Table style (`rule`, `grid`, `zebra`, `band`)
-        #[arg(long, value_name = "NAME")]
-        table: Option<String>,
+        #[command(flatten)]
+        styles: Box<StyleArgs>,
     },
+}
+
+/// The component style options of `theme use`.
+#[derive(Debug, Args)]
+pub struct StyleArgs {
+    /// Alert style (`bar`, `box`, `strip`, `tint`, `tab`, `card`, `minimal`), independent
+    /// of the design and the colour theme
+    #[arg(long, value_name = "NAME")]
+    pub alert: Option<String>,
+
+    /// Code block style (`box`, `bar`, `soft`, `plain`, `header`, `dark`)
+    #[arg(long, value_name = "NAME")]
+    pub code: Option<String>,
+
+    /// Table style (`rule`, `grid`, `zebra`, `band`)
+    #[arg(long, value_name = "NAME")]
+    pub table: Option<String>,
+
+    /// Heading style (`rule`, `underline`, `panel`, `number`, `chapter`, `block`, `side`,
+    /// `plain`)
+    #[arg(long, value_name = "NAME")]
+    pub heading: Option<String>,
+
+    /// Figure caption style (`label`, `plain`, `left`, `strip`)
+    #[arg(long, value_name = "NAME")]
+    pub caption: Option<String>,
+
+    /// Block quote style (`native`, `bar`, `indent`, `mark`, `box`)
+    #[arg(long, value_name = "NAME")]
+    pub quote: Option<String>,
+
+    /// List style (`native`, `dot`, `dash`, `square`, `plain`)
+    #[arg(long, value_name = "NAME")]
+    pub list: Option<String>,
 }
 
 #[derive(Debug, Args)]

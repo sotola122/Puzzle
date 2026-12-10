@@ -4,9 +4,14 @@
 #import "components/alert.typ": alert, alert-setup
 #import "components/code.typ": code-look
 #import "components/table.typ": table-block, table-look
+#import "components/heading.typ": chapter-prefix-width, heading-look
+#import "components/caption.typ": caption-look
+#import "components/quote.typ": quote-look
+#import "components/list.typ": list-look
 
-// The alert, code and table styles (`[theme.alert]`, `[theme.code]`, `[theme.table]` of the
-// profile) are drawn by components/; this file gives them the sizes and spacing of the design.
+// The styles of the components (`[theme.alert]`, `[theme.code]`, `[theme.table]`, `[theme.heading]`,
+// `[theme.caption]`, `[theme.quote]`, `[theme.list]` of the profile) are drawn by components/; this
+// file gives them the sizes and spacing of the design.
 // Its own alerts (`tint`) put every kind in the accent: the icon and the label tell them apart.
 
 #let template(
@@ -15,7 +20,7 @@
   watermark: none, cover-theme: "dark", cover-ratio: (7, 3), cover-seed: 0, stamps: (),
   accent: none, accent2: none, revisions: (), features: (), colors: none, toc-depth: 3, number-depth: 4,
   fonts: (body: ("Inter",), heading: ("Inter",), mono: ("Intel One Mono",)),
-  components: (alert: "tint", code: (style: "soft", line-numbers: false, language-label: false), table: "band"), // see components/
+  components: (alert: "tint", code: (style: "soft", line-numbers: false, language-label: false), table: "band", heading: (style: "number", chapter-break: true), caption: (style: "label", position: "below"), quote: "native", list: "native"), // see components/
   body,
 ) = {
   alert-setup(components.alert, colors, (
@@ -66,42 +71,46 @@
 
   // Chapters: a big number over the title, on a new page. Sections: the number hangs in the margin
   // beside a thin accent rule.
-  set heading(numbering: if number-depth > 0 { (..n) => if n.pos().len() <= number-depth { numbering("1.1", ..n) } } else { none })
-  let numbered(it) = it.numbering != none and it.level <= number-depth
-  let hang(it, size, gap) = block(above: gap.at(0), below: gap.at(1), sticky: true, {
-    if numbered(it) {
-      place(left, dx: -24mm, box(width: 19mm, align(right, text(size: size * 0.95, weight: "bold", fill: accent, context counter(heading).display("1.1")))))
-      place(left, dx: -3.5mm, dy: 0.1em, line(angle: 90deg, length: size * 1.15, stroke: 0.6pt + accent))
-    }
-    text(size: size, weight: "bold", it.body)
-  })
-  show heading: set text(font: fonts.heading)
-  show heading: set par(justify: false, leading: 0.5em)
-  show heading.where(level: 1): it => {
-    pagebreak(weak: true)
-    counter(figure.where(kind: image)).update(0)
-    block(width: 100%, above: 24mm, below: 12mm, sticky: true, {
-      if numbered(it) { text(size: 64pt, weight: "bold", fill: accent, tracking: -0.02em, context counter(heading).display("01")) }
-      v(-2mm)
-      line(length: 18mm, stroke: 2.5pt + ink)
-      v(3mm)
-      text(size: 24pt, weight: "bold", it.body)
-    })
-  }
-  show heading.where(level: 2): it => hang(it, 14pt, (10mm, 4mm))
-  show heading.where(level: 3): it => hang(it, 11.5pt, (8mm, 3mm))
-  show heading.where(level: 4): it => block(above: 6mm, below: 2.5mm, sticky: true, text(size: 10pt, weight: "bold", fill: mute, it.body))
-  show heading.where(level: 5): it => block(above: 6mm, below: 2.5mm, sticky: true, text(size: 10pt, weight: "bold", fill: mute, it.body))
+  show: heading-look.with(
+    style: components.heading.style,
+    chapter-break: components.heading.chapter-break,
+    number-depth: number-depth,
+    colors: colors,
+    accent: accent,
+    tokens: (
+      font: fonts.heading,
+      sizes: (24pt, 14pt, 11.5pt, 10pt, 10pt),
+      above: (none, 10mm, 8mm, 6mm, 6mm),
+      below: (12mm, 4mm, 3mm, 2.5mm, 2.5mm),
+      gap: (5mm, 4mm, 3mm, 2.5mm, 2.5mm),
+      chapter-top: 24mm,
+      chapter-gap: 24mm,
+      number-max: 3,
+      muted-from: 4,
+      leading: 0.5em,
+      margin-left: 32mm,
+    ),
+  )
 
   show outline.entry: it => link(it.element.location(), block(above: if it.level == 1 { 4mm } else { 1.8mm }, below: 0pt, {
     set par(justify: false); set text(size: if it.level == 1 { 10pt } else { 9pt }, weight: if it.level == 1 { "bold" } else { "regular" }, fill: if it.level == 1 { ink } else { mute })
-    h((it.level - 1) * 8mm); box(width: 10mm, text(fill: accent, it.prefix())); it.body(); h(1fr); it.page()
+    h((it.level - 1) * 8mm); box(width: if it.level == 1 { chapter-prefix-width(components.heading.style, 10mm) } else { 10mm }, text(fill: accent, it.prefix())); it.body(); h(1fr); it.page()
   }))
 
-  set figure(gap: 3mm, numbering: (..n) => context [#counter(heading).get().first()-#n.pos().first()])
+  set figure(numbering: (..n) => context [#counter(heading).get().first()-#n.pos().first()])
   show figure.where(kind: image): set figure(supplement: [Figure])
-  show figure: set block(width: 100%, above: 8mm, below: 8mm)
-  show figure.caption: it => block(width: 100%, { set par(justify: false); set align(left); set text(size: 8.5pt, fill: mute); text(weight: "bold", fill: accent, [#it.supplement #context it.counter.display(it.numbering)]); h(3mm); ltrim(it.body) })
+  show: caption-look.with(style: components.caption.style, position: components.caption.position, colors: colors, accent: accent, tokens: (
+    gap: 3mm,
+    number-gap: 3mm,
+    above: 8mm,
+    below: 8mm,
+    size: 8.5pt,
+    align: left,
+    justify: false,
+    number-color: accent,
+    number-font: none,
+    title-color: mute,
+  ))
 
   show: table-look.with(style: components.table, colors: colors, tokens: (
     inset: (x: 6pt, y: 5.5pt),
@@ -124,8 +133,10 @@
   )
   show raw.where(block: false): it => context { show code-run: code-breaks; set text(size: text.size * 0.9 / 0.8); highlight(fill: code-fill, radius: 1.5pt, extent: 1.2pt, top-edge: "ascender", bottom-edge: "descender", it) }
 
-  set list(marker: text(fill: accent)[■], indent: 1mm, body-indent: 3mm)
-  set enum(numbering: n => text(fill: accent, weight: "bold")[#n], indent: 1mm, body-indent: 3mm)
+  set list(marker: text(fill: accent)[■], indent: 1mm, body-indent: 3mm) if components.list == "native"
+  set enum(numbering: n => text(fill: accent, weight: "bold")[#n], indent: 1mm, body-indent: 3mm) if components.list == "native"
+  show: list-look.with(style: components.list, colors: colors, accent: accent, tokens: (indent: 1mm, body-indent: 3mm))
+  show: quote-look.with(style: components.quote, colors: colors, accent: accent, font: fonts.heading)
   show link: it => if type(it.dest) == str { text(fill: accent, it) } else { it }
   show footnote.entry: set text(size: 8.5pt, fill: mute)
 

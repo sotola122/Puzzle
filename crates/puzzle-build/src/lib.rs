@@ -313,7 +313,7 @@ struct Context<'a> {
     dsl: &'a puzzle_dsl::Options,
     /// The colour theme of the document.
     palette: &'a puzzle_theme::ColorTheme,
-    /// How alerts, code blocks and tables are drawn.
+    /// How headings, captions, alerts, quotes, lists, code blocks and tables are drawn.
     styles: puzzle_theme::ComponentStyles,
     /// `.puzzle/<id>`
     work: &'a Path,

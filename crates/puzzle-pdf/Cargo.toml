@@ -19,6 +19,7 @@ time = "0.3"
 
 [dev-dependencies]
 pdf_oxide = "=0.3.78"
+lopdf = "=0.48.0"
 
 [lints]
 workspace = true

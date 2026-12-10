@@ -256,71 +256,32 @@ body {
 }
 
 
-/* ---- 5. headings ----------------------------------------------------------------- */
-
-/* A chapter is an h2, a section an h3 and so on: the document title is the h1 of the header.
-   Numbers are in the heading's own ink. */
-h2,
-h3,
-h4,
-h5,
-h6 {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  line-height: 1.4;
-  break-after: avoid;
-  scroll-margin-top: 6mm;
-}
-
-.sec-num {
-  font-variant-numeric: tabular-nums;
-}
-
-h2 {
-  margin: 16mm 0 8mm;
-  padding-bottom: 3mm;
-  border-bottom: 0.7pt solid var(--ink);
-  font-size: 1.7em;
-}
-
-h2 .sec-num {
-  margin-right: 5mm;
-}
-
-h3 {
-  margin: 9mm 0 4mm;
-  padding-bottom: 2mm;
-  border-bottom: 0.3pt solid var(--hair);
-  font-size: 1.25em;
-}
-
-h3 .sec-num {
-  margin-right: 4mm;
-}
-
-h4 {
-  margin: 7mm 0 3mm;
-  font-size: 1.1em;
-}
-
-h4 .sec-num {
-  margin-right: 3mm;
-}
-
-h5 {
-  margin: 5mm 0 2mm;
-  font-size: 1.05em;
-}
-
-h6 {
-  margin: 5mm 0 2mm;
-  font-size: 1em;
-}
-
-h5 .sec-num,
-h6 .sec-num {
-  margin-right: 2.5mm;
+/* ---- 5. headings ------------------------------------------------------------ */
+/* The look of a heading is `[theme.heading] style`, drawn by the shared components.css; this
+   design's own is `underline`. Here are the values: the size of each level (a chapter is an h2), the space around
+   it, and the space after its number. */
+:root {
+  --heading-leading: 1.4;
+  --h2-size: 1.7em;
+  --h2-above: 16mm;
+  --h2-below: 8mm;
+  --h2-gap: 5mm;
+  --h3-size: 1.25em;
+  --h3-above: 9mm;
+  --h3-below: 4mm;
+  --h3-gap: 4mm;
+  --h4-size: 1.1em;
+  --h4-above: 7mm;
+  --h4-below: 3mm;
+  --h4-gap: 3mm;
+  --h5-size: 1.05em;
+  --h5-above: 5mm;
+  --h5-below: 2mm;
+  --h5-gap: 2.5mm;
+  --h6-size: 1em;
+  --h6-above: 5mm;
+  --h6-below: 2mm;
+  --h6-gap: 2.5mm;
 }
 
 
@@ -359,6 +320,10 @@ a {
 a[href^="#"] {
   color: inherit;
   text-decoration: none;
+}
+
+:root {
+  --quote-gap: 5mm;
 }
 
 blockquote {
@@ -564,6 +529,11 @@ code {
 /* ---- 11. figures ----------------------------------------------------------------- */
 
 /* The caption sits below, centred, with the number "図 1-1" in bold. */
+:root {
+  --caption-number-color: currentColor;
+  --caption-number-font: var(--font-heading);
+}
+
 figure {
   margin: 7mm 0;
   text-align: center;
@@ -585,12 +555,6 @@ figcaption {
   margin-top: 3mm;
   font-size: 0.9em;
   line-height: 1.5;
-}
-
-.fig-num {
-  margin-right: 3mm;
-  font-family: var(--font-heading);
-  font-weight: 700;
 }
 
 img {
@@ -671,11 +635,6 @@ a.footnote-back {
   .doc-header,
   .doc-body {
     max-width: none;
-  }
-
-  h2 {
-    margin-top: 0;
-    break-before: page;
   }
 
   .table-wrapper.table-landscape {

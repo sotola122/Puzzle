@@ -185,9 +185,23 @@ What follows the colour theme: the design (title page, headings, tables, alerts)
 
 ## Component styles
 
-How alerts, code blocks and tables look is a third choice, independent of the design and the colour theme. Every style works in every design and every colour theme: it is drawn from the colour roles and from the design's own sizes, spacing and fonts. A profile without the keys below looks as before, because each design names its own style for each component.
+How headings, figure captions, alerts, quotes, lists, code blocks and tables look is a third choice, independent of the design and the colour theme. Every style works in every design and every colour theme: it is drawn from the colour roles and from the design's own sizes, spacing and fonts. A profile without the keys below looks as before, because each design names its own style for each component.
 
 ```toml
+[theme.heading]
+style = "side"
+chapter-break = false
+
+[theme.caption]
+style = "strip"
+position = "above"
+
+[theme.quote]
+style = "bar"
+
+[theme.list]
+style = "dash"
+
 [theme.alert]
 style = "card"
 
@@ -200,7 +214,71 @@ language-label = true
 style = "zebra"
 ```
 
-The keys are valid in the profile and in a per-target [overlay](configuration.md#overlays); an overlay changes only the keys it writes. An unknown name is `E_THEME_STYLE_UNKNOWN`, and its hint lists the valid names. `puzzle theme list` shows every style and `puzzle theme use --alert card --code dark --table band` writes them.
+The keys are valid in the profile and in a per-target [overlay](configuration.md#overlays); an overlay changes only the keys it writes. An unknown name is `E_THEME_STYLE_UNKNOWN`, and its hint lists the valid names. `puzzle theme list` shows every style and `puzzle theme use --heading side --caption strip --quote bar --list dash --alert card --code dark --table band` writes them.
+
+### Headings
+
+A chapter is an H2 in the source (level 1 in the output), a section an H3, and so on. Every style keeps the numbers (`[numbering] depth` and `enabled`), the table of contents with its page numbers, the running header that shows the chapter, the PDF bookmarks, the anchors of the HTML headings, and a heading always stays on the page of the paragraph after it. A style changes only how a heading is drawn.
+
+![The eight heading styles](images/styles-heading.png)
+
+| Style | Look | Default of |
+| --- | --- | --- |
+| `rule` | A heavy rule under the chapter title, a hairline under a section title, accent numbers | `@puzzle/blueprint` |
+| `underline` | A thin rule under the chapter title, a hairline under a section title, numbers in ink | `@puzzle/formal` |
+| `panel` | The chapter title in a tinted panel with an accent bar at its left, an accent rule under a section title | `@puzzle/datasheet` |
+| `number` | A large chapter number over a short rule and the title; the number of a section hangs in the margin beside a thin rule | `@puzzle/report` |
+| `chapter` | 第N章 over the chapter title between two rules, a bar at the left of a section title | `@puzzle/classic` |
+| `block` | The chapter title in a solid accent block with white text, accent section titles | |
+| `side` | An accent bar at the left of every heading, thinner at each level | |
+| `plain` | Size and weight only: no rule, no colour | |
+
+The size of each level and the space around it are the design's. `chapter-break` says whether a chapter starts a new page, in the PDF and when the HTML is printed; it is `true` in every design but `@puzzle/datasheet`. A title that is not part of the contents (the contents and the revision history) always starts a page. In the `chapter` style the number of a chapter is 第1章 in the contents and in the bookmarks too. In the `number` style, a design whose left margin is narrower than 24 mm (`@puzzle/datasheet`) puts the number of a section before its title, with the thin rule between them, instead of in the margin.
+
+### Figure captions
+
+A figure is numbered `図 <chapter>-<n>` per chapter, and a figure without a title shows the number only. The style applies to images and to every kind of diagram.
+
+![The four caption styles, and a caption above its figure](images/styles-caption.png)
+
+| Style | Look | Default of |
+| --- | --- | --- |
+| `label` | The number in bold in the design's caption colour, then the title | every design |
+| `plain` | The number in bold and the title, both in ink | |
+| `left` | The `label` look, flush left whatever the design's alignment | |
+| `strip` | The caption in a tinted strip with an accent bar at its left | |
+
+Each design keeps its own size, alignment and colours for `label`: `@puzzle/report` sets its captions flush left in the PDF, `@puzzle/datasheet` and `@puzzle/report` set the title in the muted colour, `@puzzle/formal` and `@puzzle/classic` set the number in ink. `position = "above"` puts the caption above the figure, in the PDF and in the HTML (the default is `below`).
+
+### Quotes
+
+A plain `> ...` block, not an alert. A quote inside a quote is drawn again inside the first.
+
+![The five quote styles](images/styles-quote.png)
+
+| Style | Look | Default of |
+| --- | --- | --- |
+| `native` | The design's own: indented on both sides in the PDF, a muted rule at the left in the HTML | every design |
+| `bar` | A rule at the left in the accent colour, muted text | |
+| `indent` | Indented on both sides, muted text, no rule | |
+| `mark` | A large opening quotation mark in the accent colour, muted text | |
+| `box` | A faint fill with a hairline border | |
+
+The PDF and the HTML drew a quote differently before the styles existed, so `native` is the one name for both: it keeps each as it was. The other four look the same in both outputs.
+
+### Lists
+
+![The five list styles](images/styles-list.png)
+
+| Style | Look | Default of |
+| --- | --- | --- |
+| `native` | The design's own markers, as before: each design sets its own bullet in the PDF, and the HTML shows muted bullets and accent numbers in every design but `@puzzle/formal` | every design |
+| `dot` | Muted bullets (• ◦ ▪), accent numbers (1. a. i.) | |
+| `dash` | En-dash markers in the accent colour, accent numbers with a bracket (1) a) i)) | |
+| `square` | Accent squares (filled, hollow, small), bold accent numbers | |
+| `plain` | Ink bullets, ink numbers (1. a. i.) | |
+
+Every style but `native` has a marker for each of three levels and repeats them below that, and numbers a nested ordered list `1.`, `a.`, `i.` (`dash`: `1)`, `a)`, `i)`). A numbered list that starts at a number other than 1 keeps the plain `10.` marker of its first line in the PDF, as it did before. A task item (`- [ ]`) is a list item like the others, with the style's marker before its box.
 
 ### Alerts
 

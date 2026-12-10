@@ -97,11 +97,23 @@ fn main_open(inputs: &TemplateInputs) -> String {
     } else {
         ""
     };
+    let chapter_break = if c.chapter_break {
+        " data-chapter-break"
+    } else {
+        ""
+    };
     format!(
-        "<main class=\"doc-body\" data-alert=\"{}\" data-code=\"{}\"{numbers} data-table=\"{}\">\n",
+        "<main class=\"doc-body\" data-alert=\"{}\" data-code=\"{}\"{numbers} data-table=\"{}\" \
+         data-heading=\"{}\"{chapter_break} data-caption=\"{}\" data-caption-position=\"{}\" \
+         data-quote=\"{}\" data-list=\"{}\">\n",
         c.alert.name(),
         c.code.name(),
-        c.table.name()
+        c.table.name(),
+        c.heading.name(),
+        c.caption.name(),
+        c.caption_position.name(),
+        c.quote.name(),
+        c.list.name()
     )
 }
 

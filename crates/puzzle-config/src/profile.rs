@@ -149,6 +149,14 @@ pub struct ThemeSelection {
     pub code: CodeSettings,
     /// How tables are drawn: `[theme.table] style`.
     pub table: TableSettings,
+    /// How headings are drawn: `[theme.heading] style`, `chapter-break`.
+    pub heading: HeadingSettings,
+    /// How figure captions are drawn: `[theme.caption] style`, `position`.
+    pub caption: CaptionSettings,
+    /// How block quotes are drawn: `[theme.quote] style`.
+    pub quote: QuoteSettings,
+    /// How lists are drawn: `[theme.list] style`.
+    pub list: ListSettings,
 }
 
 impl Default for ThemeSelection {
@@ -161,6 +169,10 @@ impl Default for ThemeSelection {
             alert: AlertSettings::default(),
             code: CodeSettings::default(),
             table: TableSettings::default(),
+            heading: HeadingSettings::default(),
+            caption: CaptionSettings::default(),
+            quote: QuoteSettings::default(),
+            list: ListSettings::default(),
         }
     }
 }
@@ -173,6 +185,10 @@ pub(crate) struct ThemeOverlay {
     alert: Option<AlertSettings>,
     code: Option<CodeSettings>,
     table: Option<TableSettings>,
+    heading: Option<HeadingSettings>,
+    caption: Option<CaptionSettings>,
+    quote: Option<QuoteSettings>,
+    list: Option<ListSettings>,
 }
 
 /// The alert styles, by name. `puzzle theme list` shows what each looks like.
@@ -181,6 +197,25 @@ pub const ALERT_STYLES: [&str; 7] = ["bar", "box", "strip", "tint", "tab", "card
 pub const CODE_STYLES: [&str; 6] = ["box", "bar", "soft", "plain", "header", "dark"];
 /// The table styles, by name.
 pub const TABLE_STYLES: [&str; 4] = ["rule", "grid", "zebra", "band"];
+/// The heading styles, by name.
+pub const HEADING_STYLES: [&str; 8] = [
+    "rule",
+    "underline",
+    "panel",
+    "number",
+    "chapter",
+    "block",
+    "side",
+    "plain",
+];
+/// The figure caption styles, by name.
+pub const CAPTION_STYLES: [&str; 4] = ["label", "plain", "left", "strip"];
+/// Where a figure caption sits.
+pub const CAPTION_POSITIONS: [&str; 2] = ["below", "above"];
+/// The block quote styles, by name.
+pub const QUOTE_STYLES: [&str; 5] = ["native", "bar", "indent", "mark", "box"];
+/// The list styles, by name.
+pub const LIST_STYLES: [&str; 5] = ["native", "dot", "dash", "square", "plain"];
 
 /// A string that is one of `names`, or null (the design's own style).
 fn style_schema(names: &[&str]) -> Schema {
@@ -199,6 +234,26 @@ fn code_style_schema(_: &mut SchemaGenerator) -> Schema {
 
 fn table_style_schema(_: &mut SchemaGenerator) -> Schema {
     style_schema(&TABLE_STYLES)
+}
+
+fn heading_style_schema(_: &mut SchemaGenerator) -> Schema {
+    style_schema(&HEADING_STYLES)
+}
+
+fn caption_style_schema(_: &mut SchemaGenerator) -> Schema {
+    style_schema(&CAPTION_STYLES)
+}
+
+fn caption_position_schema(_: &mut SchemaGenerator) -> Schema {
+    style_schema(&CAPTION_POSITIONS)
+}
+
+fn quote_style_schema(_: &mut SchemaGenerator) -> Schema {
+    style_schema(&QUOTE_STYLES)
+}
+
+fn list_style_schema(_: &mut SchemaGenerator) -> Schema {
+    style_schema(&LIST_STYLES)
 }
 
 /// `[theme.alert]`
@@ -229,6 +284,49 @@ pub struct CodeSettings {
 pub struct TableSettings {
     /// One of `rule`, `grid`, `zebra`, `band`. `None` takes the design's.
     #[schemars(schema_with = "table_style_schema")]
+    pub style: Option<String>,
+}
+
+/// `[theme.heading]`
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
+pub struct HeadingSettings {
+    /// One of `rule`, `underline`, `panel`, `number`, `chapter`, `block`, `side`, `plain`. `None`
+    /// takes the design's.
+    #[schemars(schema_with = "heading_style_schema")]
+    pub style: Option<String>,
+    /// Whether a chapter starts a new page (in the PDF, and when the HTML is printed). `None`
+    /// takes the design's.
+    pub chapter_break: Option<bool>,
+}
+
+/// `[theme.caption]`
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
+pub struct CaptionSettings {
+    /// One of `label`, `plain`, `left`, `strip`. `None` takes the design's.
+    #[schemars(schema_with = "caption_style_schema")]
+    pub style: Option<String>,
+    /// `below` (the default) or `above` the figure.
+    #[schemars(schema_with = "caption_position_schema")]
+    pub position: Option<String>,
+}
+
+/// `[theme.quote]`
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
+pub struct QuoteSettings {
+    /// One of `native`, `bar`, `indent`, `mark`, `box`. `None` takes the design's.
+    #[schemars(schema_with = "quote_style_schema")]
+    pub style: Option<String>,
+}
+
+/// `[theme.list]`
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
+pub struct ListSettings {
+    /// One of `native`, `dot`, `dash`, `square`, `plain`. `None` takes the design's.
+    #[schemars(schema_with = "list_style_schema")]
     pub style: Option<String>,
 }
 

@@ -8,7 +8,8 @@ use serde::Deserialize;
 
 use crate::colors::{ColorTheme, resolve_colors};
 use crate::components::{
-    AlertStyle, CodeStyle, ComponentChoice, ComponentStyles, LineNumbers, TableStyle,
+    AlertStyle, CaptionPosition, CaptionStyle, CodeStyle, ComponentChoice, ComponentStyles,
+    HeadingStyle, LineNumbers, ListStyle, QuoteStyle, TableStyle,
 };
 use crate::tokens::{FontFamilies, PageTokens, Tokens};
 
@@ -34,6 +35,10 @@ const REQUIRED_FILES: &[&str] = &[
     "typst/components/alert.typ",
     "typst/components/code.typ",
     "typst/components/table.typ",
+    "typst/components/heading.typ",
+    "typst/components/caption.typ",
+    "typst/components/quote.typ",
+    "typst/components/list.typ",
 ];
 
 /// A resolved theme: its tokens and the files the back ends read.
@@ -82,8 +87,8 @@ impl Theme {
         &self.css
     }
 
-    /// The styles of alerts, code blocks and tables the design uses when a profile names none
-    /// (`[components]` in `theme.toml`).
+    /// The styles of the components the design uses when a profile names none (`[components]`
+    /// in `theme.toml`).
     pub fn component_defaults(&self) -> ComponentStyles {
         self.components
     }
@@ -217,6 +222,11 @@ struct RawComponents {
     alert: String,
     code: String,
     table: String,
+    heading: String,
+    chapter_break: bool,
+    caption: String,
+    quote: String,
+    list: String,
     code_line_numbers: Vec<String>,
 }
 
@@ -243,6 +253,12 @@ impl RawComponents {
             alert: AlertStyle::parse(&self.alert).map_err(first)?,
             code: CodeStyle::parse(&self.code).map_err(first)?,
             table: TableStyle::parse(&self.table).map_err(first)?,
+            heading: HeadingStyle::parse(&self.heading).map_err(first)?,
+            chapter_break: self.chapter_break,
+            caption: CaptionStyle::parse(&self.caption).map_err(first)?,
+            caption_position: CaptionPosition::default(),
+            quote: QuoteStyle::parse(&self.quote).map_err(first)?,
+            list: ListStyle::parse(&self.list).map_err(first)?,
             line_numbers,
             language_label: false,
         })
@@ -673,6 +689,32 @@ mod tests {
             assert_eq!(styles.line_numbers.pdf, numbered, "{id}");
             assert!(!styles.line_numbers.html, "{id}");
             assert!(!styles.language_label, "{id}");
+        }
+    }
+
+    #[test]
+    fn every_design_names_the_headings_captions_quotes_and_lists_it_had() {
+        use crate::components::{
+            CaptionPosition, CaptionStyle, HeadingStyle as H, ListStyle, QuoteStyle,
+        };
+        // (design, heading, a chapter starts a page)
+        for (id, heading, chapter_break) in [
+            ("blueprint", H::Rule, true),
+            ("formal", H::Underline, true),
+            ("datasheet", H::Panel, false),
+            ("report", H::Number, true),
+            ("classic", H::Chapter, true),
+        ] {
+            let styles = resolve(&format!("@puzzle/{id}"), Path::new("."))
+                .unwrap()
+                .component_defaults();
+            assert_eq!(styles.heading, heading, "{id}");
+            assert_eq!(styles.chapter_break, chapter_break, "{id}");
+            // Captions, quotes and lists were drawn the same way in every design's own terms.
+            assert_eq!(styles.caption, CaptionStyle::Label, "{id}");
+            assert_eq!(styles.caption_position, CaptionPosition::Below, "{id}");
+            assert_eq!(styles.quote, QuoteStyle::Native, "{id}");
+            assert_eq!(styles.list, ListStyle::Native, "{id}");
         }
     }
 

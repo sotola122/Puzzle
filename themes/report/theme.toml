@@ -6,13 +6,18 @@ default-cover = "dark"
 default-colors = "charcoal"
 shared = ["fonts/Inter", "fonts/IntelOneMono", "icons", "typst/text-kit.typ", "typst/components", "html/components.css"]
 
-# The styles of alerts, code blocks and tables the design uses unless a profile names others
+# The styles of the components the design uses unless a profile names others
 # (`puzzle theme list` shows them). `code-line-numbers` lists the back ends that number the
 # lines of a code block by default.
 [components]
 alert = "tint"
 code = "soft"
 table = "band"
+heading = "number"
+chapter-break = true
+caption = "label"
+quote = "native"
+list = "native"
 code-line-numbers = []
 
 [page]

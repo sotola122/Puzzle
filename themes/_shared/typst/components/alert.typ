@@ -159,14 +159,16 @@
     )
   } else if style == "tab" {
     let content = {
+      // The tab sits on the box: its bottom edge on the box's top border, its left edge flush.
       block(
+        below: 0pt,
         stroke: (top: 0.7pt + color, left: 0.7pt + color, right: 0.7pt + color),
         fill: c.surface,
         inset: (x: 3mm, y: 1.3mm),
         sticky: true,
         tag(color),
       )
-      block(width: 100%, stroke: 0.7pt + color, inset: (x: 3.5mm, y: 2.6mm), text-of(body))
+      block(above: 0pt, width: 100%, stroke: 0.7pt + color, inset: (x: 3.5mm, y: 2.6mm), text-of(body))
     }
     block(
       width: 100%,
@@ -176,9 +178,8 @@
   } else if style == "card" {
     let content = {
       // The band sits directly on the body.
-      set block(spacing: 0pt)
-      block(width: 100%, fill: color, inset: (x: 3.5mm, y: 1.6mm), radius: (top: 2mm), sticky: true, tag(white))
-      block(width: 100%, inset: (x: 3.5mm, y: 2.2mm), text-of(body))
+      block(below: 0pt, width: 100%, fill: color, inset: (x: 3.5mm, y: 1.6mm), radius: (top: 2mm), sticky: true, tag(white))
+      block(above: 0pt, width: 100%, inset: (x: 3.5mm, y: 2.2mm), text-of(body))
     }
     block(
       width: 100%,

@@ -36,11 +36,21 @@
   show raw: set text(font: t.font)
   show raw.where(block: true): set text(size: t.size)
   show raw.where(block: true): it => {
+    // A token with no break point (a long string, a hash) is cut at the frame: after every 32
+    // characters there is a zero-width break, which a line takes only when it is full.
+    show regex("[^ \t]{32,}"): m => m.text.clusters().chunks(32).map(c => c.join()).join(box(width: 0pt))
     let lines = if line-numbers {
-      show raw.line: l => {
-        box(width: 1.6em, align(right, text(size: 7.5pt, fill: faint, str(l.number))))
-        h(1.2em)
-        l.body
+      // Each line is a number column and a code column, so that a wrapped line continues under
+      // the start of its code and never enters the number column. The distance between two
+      // lines is the leading of the code, less the height a row has beyond its text.
+      show raw.line: l => context {
+        block(above: 0pt, below: par.leading - 0.69em, grid(
+          columns: (1.6em, 1fr),
+          column-gutter: 1.2em,
+          align(right, text(size: 7.5pt, fill: faint, str(l.number))),
+          // An empty line keeps the height of a line of code.
+          [#box(width: 0pt, hide[0])#l.body],
+        ))
       }
       it
     } else { it }
@@ -70,9 +80,9 @@
     } else if style == "header" {
       frame(stroke: rule, radius: t.radius, {
         // The strip sits directly on the code.
-        set block(spacing: 0pt)
         if has-lang {
           block(
+            below: 0pt,
             width: 100%,
             fill: colors.surface,
             inset: (x: t.inset.x, y: 1.2mm),
@@ -82,7 +92,7 @@
             text(font: t.font, size: 7.5pt, weight: "bold", tracking: 0.04em, fill: colors.mute, it.lang),
           )
         }
-        block(width: 100%, inset: t.inset, fill: colors.code, radius: (bottom: t.radius), lines)
+        block(above: 0pt, width: 100%, inset: t.inset, fill: colors.code, radius: (bottom: t.radius), lines)
       })
     } else {
       set text(fill: dark.text)

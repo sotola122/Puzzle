@@ -276,3 +276,36 @@ fn main_typ_names_the_styles_and_only_the_dark_style_brings_colours() {
     );
     assert!(!main.contains("dark:"));
 }
+
+#[test]
+fn wrapped_and_unbreakable_code_lines_compile_in_every_style_with_and_without_numbers() {
+    // A line with spaces that wraps, a 200-character token with no break point, and an empty
+    // line. The layout (number column | code column, long tokens cut with zero-width breaks)
+    // must compile cleanly and take the same pages whether or not the lines are numbered.
+    let words = (0..60)
+        .map(|i| format!("word{i}"))
+        .collect::<Vec<_>>()
+        .join(" ");
+    let token = "A".repeat(200);
+    let body =
+        format!("= Chapter\n\n```c\nint a = 1;\n\n/* {words} */\nchar *s = \"{token}\";\n```\n");
+    for id in builtin_ids() {
+        let theme = theme(id);
+        let base = theme.component_defaults();
+        for code in CodeStyle::ALL {
+            let mut pages = Vec::new();
+            for numbers in [false, true] {
+                let mut styles = ComponentStyles {
+                    code: *code,
+                    ..base
+                };
+                styles.line_numbers.pdf = numbers;
+                let name = format!("w-{id}-{}-{numbers}", code.name());
+                let pdf = render(&theme, styles, &name, &body);
+                assert_clean(&pdf, &name);
+                pages.push(pdf.pages);
+            }
+            assert_eq!(pages[0], pages[1], "{id} {}", code.name());
+        }
+    }
+}

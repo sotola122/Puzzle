@@ -49,6 +49,17 @@ puzzle watch           # rebuilds on change, preview at http://127.0.0.1:8000/
 
 [Getting started](docs/getting-started.md) walks through the files `puzzle init` creates.
 
+## For coding agents
+
+`puzzle --skill` prints a skill for coding agents, written for the installed version. Save it where your agent reads skills:
+
+```sh
+mkdir -p .agents/skills/puzzle
+puzzle --skill > .agents/skills/puzzle/SKILL.md
+```
+
+`puzzle --skill <topic>` prints one reference page; the skill says when to read each.
+
 ## Documentation
 
 | Page | What it covers |

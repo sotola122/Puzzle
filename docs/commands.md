@@ -2,6 +2,7 @@
 
 ```text
 puzzle [OPTIONS] <COMMAND>
+puzzle --skill [TOPIC]
 ```
 
 | Command | Purpose |
@@ -202,3 +203,31 @@ puzzle schema [profile|targets]
 ```
 
 Prints the JSON Schema of `config/build-profile.toml` (the default) or `build-targets.toml` to standard output. See [Configuration](configuration.md#json-schema).
+
+## puzzle --skill
+
+```text
+puzzle --skill [TOPIC]
+```
+
+Prints a skill for coding agents: a `SKILL.md` that says how to work in a Puzzle workspace. It works in any directory and needs no workspace. The text carries the version of the binary that wrote it, so a saved copy shows when it is out of date:
+
+```sh
+mkdir -p .agents/skills/puzzle
+puzzle --skill > .agents/skills/puzzle/SKILL.md
+```
+
+The skill is short. It lists the workspace layout, the work loop, the mistakes that no command reveals, and where to look things up, and it points to the reference pages by topic. `puzzle --skill <TOPIC>` prints one of those pages: the pages of this documentation, with links to other pages rewritten as pointers to `puzzle --skill <topic>` and images reduced to their descriptions.
+
+| Topic | Page |
+| --- | --- |
+| `getting-started` | [Getting started](getting-started.md) |
+| `writing` | [Writing documents](writing.md) |
+| `diagrams` | [Diagrams](diagrams.md) |
+| `configuration` | [Configuration](configuration.md) |
+| `commands` | This page |
+| `themes` | [Themes](themes.md) |
+| `lint` | [Linting](lint.md) |
+| `migrating` | [Migrating](migrating.md) |
+
+An unknown topic is `E_USAGE`, with exit code 2, and the message lists the topics. The word after `--skill` is always read as a topic, so `puzzle --skill build` reports an unknown topic, and `puzzle --skill lint` prints the lint page and does not lint. `--skill` and a subcommand together are a usage error: `puzzle build --skill` (`--skill` is not an option of `build`) and `puzzle --skill diagrams build` (the topic is taken first, then the subcommand conflicts).

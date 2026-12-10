@@ -9,6 +9,7 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
     name = "puzzle",
     version,
     about = "Builds Markdown workspaces into technical documents",
+    override_usage = "puzzle [OPTIONS] <COMMAND>\n       puzzle --skill [TOPIC]",
     arg_required_else_help = true
 )]
 pub struct Cli {
@@ -28,8 +29,16 @@ pub struct Cli {
     #[arg(short, long, global = true)]
     pub quiet: bool,
 
+    /// Print the skill for coding agents, or one reference page of it
+    #[arg(long, value_name = "TOPIC", value_parser = crate::skill::topic_parser())]
+    #[allow(
+        clippy::option_option,
+        reason = "clap's shape for a flag whose value is optional: absent, bare, or given"
+    )]
+    pub skill: Option<Option<String>>,
+
     #[command(subcommand)]
-    pub command: Command,
+    pub command: Option<Command>,
 }
 
 #[derive(Debug, Subcommand)]
@@ -242,7 +251,7 @@ mod tests {
     #[test]
     fn build_defaults() {
         let cli = parse(&["build"]).unwrap();
-        let Command::Build(build) = cli.command else {
+        let Some(Command::Build(build)) = cli.command else {
             panic!("not build");
         };
         assert_eq!(build.targets, [] as [std::string::String; 0]);
@@ -260,7 +269,7 @@ mod tests {
             "never", "-vv", "-q",
         ])
         .unwrap();
-        let Command::Build(build) = cli.command else {
+        let Some(Command::Build(build)) = cli.command else {
             panic!("not build");
         };
         assert_eq!(build.targets, ["a", "b"]);
@@ -278,7 +287,7 @@ mod tests {
             ("all", FormatArg::All),
         ] {
             let cli = parse(&["build", "--format", text]).unwrap();
-            let Command::Build(build) = cli.command else {
+            let Some(Command::Build(build)) = cli.command else {
                 panic!("not build");
             };
             assert_eq!(build.format, format);
@@ -315,7 +324,7 @@ mod tests {
     fn watch_takes_one_target() {
         assert!(parse(&["watch", "--target", "a", "--target", "b"]).is_err());
         let cli = parse(&["watch", "--target", "a", "--port", "9000"]).unwrap();
-        let Command::Watch(watch) = cli.command else {
+        let Some(Command::Watch(watch)) = cli.command else {
             panic!("not watch");
         };
         assert_eq!(watch.target.as_deref(), Some("a"));
@@ -334,11 +343,11 @@ mod tests {
             "mono",
         ])
         .unwrap();
-        let Command::Theme(ThemeArgs {
+        let Some(Command::Theme(ThemeArgs {
             command: ThemeCommand::Use {
                 id, cover, colors, ..
             },
-        }) = cli.command
+        })) = cli.command
         else {
             panic!("not theme use");
         };
@@ -347,7 +356,7 @@ mod tests {
         assert_eq!(colors.as_deref(), Some("mono"));
 
         let cli = parse(&["schema"]).unwrap();
-        let Command::Schema(schema) = cli.command else {
+        let Some(Command::Schema(schema)) = cli.command else {
             panic!("not schema");
         };
         assert_eq!(schema.kind, SchemaArg::Profile);

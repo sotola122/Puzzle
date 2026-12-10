@@ -45,7 +45,7 @@ Leave out `--target` to take every enabled target.
 - `@` and `$` are plain text: there are no cross references and no math.
 - Diagrams are fences: `mermaid`, `packet`, `registermap`, `memorymap`, `dipsw` and `apidoc`; their aliases and the routing of `mermaid` fences are on the diagrams page. A fence that cannot be drawn stops the build with `E_DSL_RENDER`.
 - Japanese fonts come from the system or from `[fonts] dirs`. A missing font is `E_FONT_MISSING`.
-- `[theme] id` picks the design, `[theme] colors` the colour theme, and `[theme.alert]`, `[theme.code]` and `[theme.table]` the component styles. The three choices are independent.
+- `[theme] id` picks the design, `[theme] colors` the colour theme, and tables such as `[theme.heading]`, `[theme.list]` and `[theme.alert]` the component styles of headings, captions, quotes, lists, alerts, code blocks and tables (`puzzle theme list` shows every one). The three choices are independent.
 - Front matter holds the document's own values (`doc-id`, `version`, `date`, `revisions`, `features`) and overrides the profile for the settings both have (`author`, `confidential`, `watermark`, `stamps`, `cover-theme`, `cover-seed`, `color-theme`).
 
 ## Look it up

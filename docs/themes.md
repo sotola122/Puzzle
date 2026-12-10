@@ -183,6 +183,75 @@ The colour theme is the first of these that is set:
 
 What follows the colour theme: the design (title page, headings, tables, alerts), the code colours, and every diagram Puzzle draws (`mermaid`, `packet`, `registermap`, `memorymap`, `dipsw`, `apidoc` and WaveDrom, in the PDF and in the HTML; see [Diagrams](diagrams.md)). draw.io drawings and image files keep their own colours.
 
+## Component styles
+
+How alerts, code blocks and tables look is a third choice, independent of the design and the colour theme. Every style works in every design and every colour theme: it is drawn from the colour roles and from the design's own sizes, spacing and fonts. A profile without the keys below looks as before, because each design names its own style for each component.
+
+```toml
+[theme.alert]
+style = "card"
+
+[theme.code]
+style = "header"
+line-numbers = true
+language-label = true
+
+[theme.table]
+style = "zebra"
+```
+
+The keys are valid in the profile and in a per-target [overlay](configuration.md#overlays); an overlay changes only the keys it writes. An unknown name is `E_THEME_STYLE_UNKNOWN`, and its hint lists the valid names. `puzzle theme list` shows every style and `puzzle theme use --alert card --code dark --table band` writes them.
+
+### Alerts
+
+`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]`, with the custom title after the marker. Every style keeps the icon and the label of the kind, and an alert shorter than 100 mm stays on one page while a longer one flows across pages.
+
+![The seven alert styles](images/styles-alert.png)
+
+| Style | Look | Default of |
+| --- | --- | --- |
+| `bar` | A rule at the left, an icon and a label in the colour of the kind, no box | `@puzzle/blueprint` |
+| `box` | A thin border; the kinds also differ by the border (solid, dashed, heavy, double) | `@puzzle/formal` |
+| `strip` | A box in the colour of the kind with a solid label strip across the top | `@puzzle/datasheet` |
+| `tint` | A faint tint with a bar at the left | `@puzzle/report` |
+| `tab` | A box with the label in a tab at its top left, like a drawing note | `@puzzle/classic` |
+| `card` | Rounded, a hairline border, a solid label band, the body below | |
+| `minimal` | An icon and a bold label run into the text, no box | |
+
+A design decides how a kind gets its colour: `@puzzle/blueprint` and `@puzzle/datasheet` use the palette's alert colours, `@puzzle/formal` and `@puzzle/classic` draw every kind in ink, and `@puzzle/report` in the accent. The style follows that choice, so the kinds stay readable in the `mono` palette by their icon, label and, in `box`, their border.
+
+### Code blocks
+
+![The six code block styles](images/styles-code.png)
+
+| Style | Look | Default of |
+| --- | --- | --- |
+| `box` | A light fill with a hairline border | `@puzzle/blueprint`, `@puzzle/formal`, `@puzzle/classic` |
+| `bar` | A light fill with a bar in the accent colour at the left | `@puzzle/datasheet` |
+| `soft` | A light fill, no border | `@puzzle/report` |
+| `plain` | No fill, a rule above and below | |
+| `header` | A header strip with the name of the language above the light fill | |
+| `dark` | Light text on a dark ground | |
+
+`dark` uses the palette's `ink` as the ground and the `code` fill as the text. Each syntax role is lightened towards white, only as far as needed, until it reaches 4.5:1 against the ground, so the colours still follow the palette (the `mono` palette stays grey).
+
+`line-numbers` numbers the lines in both outputs, with every style. Without the key the PDF numbers the lines in `@puzzle/blueprint` and `@puzzle/formal`, as before, and the HTML never does. `language-label` puts the name of the language, when the block has one, on the top edge at the right; the `header` style always shows it in its strip. Inline code keeps one look per design.
+
+### Tables
+
+![The four table styles](images/styles-table.png)
+
+| Style | Look | Default of |
+| --- | --- | --- |
+| `rule` | Rules above and below, a medium rule under the header, hairlines between rows | `@puzzle/blueprint` |
+| `grid` | A full grid, a light shade behind the header row | `@puzzle/formal`, `@puzzle/classic` |
+| `zebra` | A header row in the accent colour, hairlines, a stripe on every other row | `@puzzle/datasheet` |
+| `band` | A header row in ink with white text, hairlines between rows | `@puzzle/report` |
+
+The column widths, the `pdf-table` directives (`compact`, `keep-together`, `landscape`) and the way a table breaks over pages do not depend on the style. The revision history in the front of a document is drawn in the same style.
+
+Since long alerts now follow one rule in every style, a `@puzzle/classic`, `@puzzle/datasheet` or `@puzzle/report` alert taller than 100 mm flows across pages, where it used to move to the next page whole.
+
 ## Cover themes
 
 `[cover] theme`, or `cover-theme` in the front matter, names a cover theme of the design in `[theme] id`. Cover themes belong to a design, and a design may have one fixed title page instead of patterns:

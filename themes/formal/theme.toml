@@ -7,7 +7,16 @@ default-cover = "standard"
 default-colors = "navy"
 # Folders and files of themes/_shared/ this theme mounts at the same path. The body and
 # heading fonts are Japanese system fonts, so only the monospace face is bundled.
-shared = ["fonts/IntelOneMono", "icons", "typst/text-kit.typ"]
+shared = ["fonts/IntelOneMono", "icons", "typst/text-kit.typ", "typst/components", "html/components.css"]
+
+# The styles of alerts, code blocks and tables the design uses unless a profile names others
+# (`puzzle theme list` shows them). `code-line-numbers` lists the back ends that number the
+# lines of a code block by default.
+[components]
+alert = "box"
+code = "box"
+table = "grid"
+code-line-numbers = ["pdf"]
 
 [page]                      # A4, margins 25 mm left and right, 30 mm top, 28 mm bottom
 body-width-mm = 160

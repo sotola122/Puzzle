@@ -353,7 +353,7 @@ fn apply_overlay(base: &Base, path: &Path, root: &Path) -> Result<Profile, Diagn
             && first.message.contains("unknown field")
         {
             let hint = format!(
-                "an overlay may contain only these sections: {}",
+                "an overlay may contain only these sections: {} ([theme] may hold only the component styles alert, code and table)",
                 OVERLAY_SECTIONS.map(|s| format!("[{s}]")).join(", ")
             );
             d = Diagnostics::from(first.with_hint(hint));
@@ -370,7 +370,7 @@ fn apply_overlay(base: &Base, path: &Path, root: &Path) -> Result<Profile, Diagn
             .entry(section)
             .or_insert_with(|| toml::Value::Table(toml::Table::new()))
         {
-            toml::Value::Table(target) => target.extend(keys),
+            toml::Value::Table(target) => merge_keys(target, keys),
             _ => unreachable!("the shared profile was validated to have table sections"),
         }
     }
@@ -390,6 +390,21 @@ fn apply_overlay(base: &Base, path: &Path, root: &Path) -> Result<Profile, Diagn
     }
     resolve_paths(&mut profile, root);
     Ok(profile)
+}
+
+/// Writes `from` into `into` key by key; a table written on both sides is merged the same way,
+/// so an overlay's `[theme.code] style` leaves the profile's `[theme.code] line-numbers` alone.
+fn merge_keys(into: &mut toml::Table, from: toml::Table) {
+    for (key, value) in from {
+        match (into.get_mut(&key), value) {
+            (Some(toml::Value::Table(existing)), toml::Value::Table(incoming)) => {
+                merge_keys(existing, incoming);
+            }
+            (_, value) => {
+                into.insert(key, value);
+            }
+        }
+    }
 }
 
 #[cfg(test)]

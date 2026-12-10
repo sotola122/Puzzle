@@ -168,3 +168,47 @@ fn an_invalid_source_date_epoch_is_a_usage_error() {
     assert_eq!(output.status.code(), Some(2));
     assert!(stderr(&output).contains("[E_USAGE]"));
 }
+
+#[test]
+fn theme_list_shows_the_component_styles_in_groups_and_theme_show_the_design_defaults() {
+    let out = stdout(&run(&["theme", "list"]));
+    for heading in ["alert styles", "code styles", "table styles"] {
+        assert!(out.contains(heading), "{out}");
+    }
+    for name in ["minimal", "dark", "zebra"] {
+        assert!(out.contains(&format!("  {name}  ")), "{out}");
+    }
+    let shown = stdout(&run(&["theme", "show", "datasheet"]));
+    assert!(shown.contains("default alert style: strip"), "{shown}");
+    assert!(shown.contains("default code style: bar"), "{shown}");
+    assert!(shown.contains("default table style: zebra"), "{shown}");
+}
+
+#[test]
+fn theme_use_writes_component_styles_and_refuses_unknown_ones() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::create_dir_all(dir.path().join("config")).unwrap();
+    let profile = dir.path().join("config/build-profile.toml");
+    fs::write(&profile, "version = \"2\"\n").unwrap();
+    let cwd = dir.path().to_str().unwrap();
+
+    let out = run(&["--cwd", cwd, "theme", "use", "--alert", "fancy"]);
+    assert_eq!(out.status.code(), Some(1));
+    let err = stderr(&out);
+    assert!(err.contains("E_THEME_STYLE_UNKNOWN"), "{err}");
+    assert!(err.contains("bar, box, strip"), "{err}");
+    assert_eq!(fs::read_to_string(&profile).unwrap(), "version = \"2\"\n");
+
+    let out = run(&[
+        "--cwd", cwd, "theme", "use", "--alert", "card", "--code", "dark", "--table", "band",
+    ]);
+    assert!(out.status.success(), "{}", stderr(&out));
+    let text = fs::read_to_string(&profile).unwrap();
+    for want in [
+        "[theme.alert]\nstyle = \"card\"",
+        "[theme.code]\nstyle = \"dark\"",
+        "[theme.table]\nstyle = \"band\"",
+    ] {
+        assert!(text.contains(want), "{text}");
+    }
+}

@@ -100,6 +100,13 @@ Values for the cover and the page footer.
 | `id` | text | `@puzzle/blueprint` | The design: `@puzzle/blueprint`, `@puzzle/formal`, `@puzzle/datasheet`, `@puzzle/report` or `@puzzle/classic` ([Themes](themes.md)) |
 | `colors` | text | the design's default | The colour theme: `blue`, `navy`, `teal`, `green`, `orange`, `charcoal`, `burgundy` or `mono`. A front matter `color-theme` overrides it. An unknown name is `E_THEME_COLORS_UNKNOWN` |
 | `accent`, `accent2` | `#rrggbb` | the colour theme's | Replace the two accent colours of the colour theme |
+| `alert.style` | text | the design's | The alert style: `bar`, `box`, `strip`, `tint`, `tab`, `card` or `minimal` |
+| `code.style` | text | the design's | The code block style: `box`, `bar`, `soft`, `plain`, `header` or `dark` |
+| `code.line-numbers` | true or false | the design's | Number the lines of a code block, in the PDF and the HTML |
+| `code.language-label` | true or false | `false` | Show the language of a code block in a corner of it |
+| `table.style` | text | the design's | The table style: `rule`, `grid`, `zebra` or `band` |
+
+The last five are written as the tables `[theme.alert]`, `[theme.code]` and `[theme.table]` and are described in [Themes](themes.md#component-styles). An unknown style is `E_THEME_STYLE_UNKNOWN`. They are the only part of `[theme]` an [overlay](#overlays) may contain, and an overlay writes them key by key.
 
 ### `[fonts]`
 

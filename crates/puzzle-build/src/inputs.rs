@@ -6,7 +6,10 @@ use puzzle_config::{BreakMode, NumberingStyle, PdfStandard as ConfigStandard, Pr
 use puzzle_diag::Diagnostics;
 use puzzle_doc::{Break, Meta, Numbering, Page, RenderOptions, Tables, Toc};
 use puzzle_pdf::PdfStandard;
-use puzzle_theme::{ColorTheme, FontFamilies, Revision, Rgb, TemplateInputs, Theme};
+use puzzle_theme::{
+    ColorTheme, ComponentChoice, ComponentStyles, FontFamilies, Revision, Rgb, TemplateInputs,
+    Theme,
+};
 
 /// `body_width_mm` is the text width of the theme's page.
 pub(crate) fn render_options(profile: &Profile, body_width_mm: f64) -> RenderOptions {
@@ -85,6 +88,23 @@ pub(crate) fn color_theme(
     } else {
         puzzle_theme::resolve_colors(id)
     }
+}
+
+/// The styles of alerts, code blocks and tables: the profile's `[theme.alert]`, `[theme.code]`
+/// and `[theme.table]` over the design's defaults. An unknown style name is
+/// `E_THEME_STYLE_UNKNOWN`.
+pub(crate) fn component_styles(
+    theme: &Theme,
+    profile: &Profile,
+) -> Result<ComponentStyles, Diagnostics> {
+    let t = &profile.theme;
+    theme.components(&ComponentChoice {
+        alert: t.alert.style.as_deref(),
+        code: t.code.style.as_deref(),
+        table: t.table.style.as_deref(),
+        line_numbers: t.code.line_numbers,
+        language_label: t.code.language_label,
+    })
 }
 
 /// `body_toc` is `Body.toc`: whether the document qualifies for a table of

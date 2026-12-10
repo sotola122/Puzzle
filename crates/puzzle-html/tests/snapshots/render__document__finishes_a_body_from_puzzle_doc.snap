@@ -16,7 +16,7 @@ expression: page
 </tbody>
 </table>
 </header>
-<main class="doc-body">
+<main class="doc-body" data-alert="bar" data-code="box" data-table="rule">
 <nav id="toc" role="doc-toc">
 <p class="toc-title">目次</p>
 <ul><li><a href="#概要">1 概要</a></li><li><a href="#詳細">2 詳細</a><ul><li><a href="#手順">2.1 手順</a></li></ul></li></ul>

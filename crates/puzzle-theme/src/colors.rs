@@ -73,6 +73,91 @@ pub struct SyntaxRoles {
     pub invalid: Rgb,
 }
 
+/// The least contrast of the `dark` code style's text and syntax colours against its ground.
+pub const DARK_CODE_CONTRAST: f64 = 4.5;
+
+/// The colours of the `dark` code style.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct DarkCode {
+    /// The fill of the block.
+    pub ground: Rgb,
+    /// Plain code and punctuation.
+    pub text: Rgb,
+    /// Line numbers and the language label.
+    pub faint: Rgb,
+    /// The dividing line of the header strip.
+    pub rule: Rgb,
+    pub syntax: SyntaxRoles,
+}
+
+/// The `.tmTheme` text: `foreground` on `background`, and the syntax roles on the scopes.
+fn tm_theme(
+    foreground: Rgb,
+    background: Rgb,
+    rule: Rgb,
+    line: Rgb,
+    syntax: &SyntaxRoles,
+) -> String {
+    const SCOPES: [(&str, &str); 10] = [
+        ("comment", "comment, punctuation.definition.comment"),
+        (
+            "keyword",
+            "keyword, storage, storage.type, storage.modifier",
+        ),
+        (
+            "string",
+            "string, string.quoted, punctuation.definition.string",
+        ),
+        (
+            "number",
+            "constant.numeric, constant.language, constant.character, support.constant",
+        ),
+        (
+            "function",
+            "entity.name.function, support.function, meta.function-call",
+        ),
+        (
+            "type",
+            "entity.name.type, entity.name.class, support.type, support.class",
+        ),
+        (
+            "variable",
+            "variable.parameter, variable.other, entity.name.tag",
+        ),
+        ("attribute", "entity.other.attribute-name"),
+        ("operator", "keyword.operator"),
+        ("invalid", "invalid"),
+    ];
+    let mut out = String::from(concat!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n",
+        "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" ",
+        "\"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n",
+        "<plist version=\"1.0\">\n<dict>\n<key>name</key>\n<string>puzzle</string>\n",
+        "<key>settings</key>\n<array>\n"
+    ));
+    let _ = write!(
+        out,
+        "<dict>\n<key>settings</key>\n<dict>\n<key>foreground</key>\n<string>{foreground}</string>\n\
+         <key>background</key>\n<string>{background}</string>\n<key>caret</key>\n<string>{foreground}</string>\n\
+         <key>selection</key>\n<string>{rule}</string>\n<key>lineHighlight</key>\n<string>{line}</string>\n\
+         </dict>\n</dict>\n",
+    );
+    let syntax = syntax.named();
+    for (role, scope) in SCOPES {
+        let color = syntax
+            .iter()
+            .find(|(name, _)| *name == role)
+            .map_or(foreground, |(_, c)| *c);
+        let _ = write!(
+            out,
+            "<dict>\n<key>scope</key>\n<string>{scope}</string>\n<key>settings</key>\n<dict>\n\
+             <key>foreground</key>\n<string>{color}</string>\n</dict>\n</dict>\n"
+        );
+    }
+    out.push_str("</array>\n</dict>\n</plist>\n");
+    out
+}
+
 impl SyntaxRoles {
     /// Every syntax role with its kebab-case name (without `syntax-`), in display order.
     pub fn named(&self) -> [(&'static str, Rgb); 10] {
@@ -97,68 +182,41 @@ impl ColorRoles {
     /// It is made from the roles, so a colour theme recolours the code: `ink` on `code` is the
     /// base, and each syntax role colours the scopes below.
     pub fn highlight_theme(&self) -> String {
-        const SCOPES: [(&str, &str); 10] = [
-            ("comment", "comment, punctuation.definition.comment"),
-            (
-                "keyword",
-                "keyword, storage, storage.type, storage.modifier",
-            ),
-            (
-                "string",
-                "string, string.quoted, punctuation.definition.string",
-            ),
-            (
-                "number",
-                "constant.numeric, constant.language, constant.character, support.constant",
-            ),
-            (
-                "function",
-                "entity.name.function, support.function, meta.function-call",
-            ),
-            (
-                "type",
-                "entity.name.type, entity.name.class, support.type, support.class",
-            ),
-            (
-                "variable",
-                "variable.parameter, variable.other, entity.name.tag",
-            ),
-            ("attribute", "entity.other.attribute-name"),
-            ("operator", "keyword.operator"),
-            ("invalid", "invalid"),
-        ];
-        let mut out = String::from(concat!(
-            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n",
-            "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" ",
-            "\"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n",
-            "<plist version=\"1.0\">\n<dict>\n<key>name</key>\n<string>puzzle</string>\n",
-            "<key>settings</key>\n<array>\n"
-        ));
-        let _ = write!(
-            out,
-            "<dict>\n<key>settings</key>\n<dict>\n<key>foreground</key>\n<string>{ink}</string>\n\
-             <key>background</key>\n<string>{code}</string>\n<key>caret</key>\n<string>{ink}</string>\n\
-             <key>selection</key>\n<string>{rule}</string>\n<key>lineHighlight</key>\n<string>{surface}</string>\n\
-             </dict>\n</dict>\n",
-            ink = self.ink,
-            code = self.code,
-            rule = self.rule,
-            surface = self.surface
-        );
-        let syntax = self.syntax.named();
-        for (role, scope) in SCOPES {
-            let color = syntax
-                .iter()
-                .find(|(name, _)| *name == role)
-                .map_or(self.ink, |(_, c)| *c);
-            let _ = write!(
-                out,
-                "<dict>\n<key>scope</key>\n<string>{scope}</string>\n<key>settings</key>\n<dict>\n\
-                 <key>foreground</key>\n<string>{color}</string>\n</dict>\n</dict>\n"
-            );
+        tm_theme(self.ink, self.code, self.rule, self.surface, &self.syntax)
+    }
+
+    /// The colours of the `dark` code style: `ink` as the ground, the light `code` fill as the
+    /// text, and every syntax role lightened towards white until it reads on the ground.
+    pub fn dark_code(&self) -> DarkCode {
+        let ground = self.ink;
+        let text = self.code.lightened_for(ground, DARK_CODE_CONTRAST);
+        let on_ground = |c: Rgb| c.lightened_for(ground, DARK_CODE_CONTRAST);
+        let s = &self.syntax;
+        DarkCode {
+            ground,
+            text,
+            faint: on_ground(self.faint),
+            rule: ground.mix(text, 0.22),
+            syntax: SyntaxRoles {
+                comment: on_ground(s.comment),
+                keyword: on_ground(s.keyword),
+                string: on_ground(s.string),
+                number: on_ground(s.number),
+                function: on_ground(s.function),
+                type_name: on_ground(s.type_name),
+                variable: on_ground(s.variable),
+                attribute: on_ground(s.attribute),
+                operator: on_ground(s.operator),
+                invalid: on_ground(s.invalid),
+            },
         }
-        out.push_str("</array>\n</dict>\n</plist>\n");
-        out
+    }
+
+    /// The highlight theme of the `dark` code style: light text on `ink`, with the syntax colours
+    /// of [`ColorRoles::dark_code`]. Typst reads it as `/theme/highlight-dark.tmTheme`.
+    pub fn highlight_theme_dark(&self) -> String {
+        let dark = self.dark_code();
+        tm_theme(dark.text, dark.ground, dark.rule, dark.rule, &dark.syntax)
     }
 
     /// Every role with its kebab-case name, in display order.
@@ -434,6 +492,34 @@ mod tests {
                     r.code
                 );
             }
+        }
+    }
+
+    #[test]
+    fn the_dark_code_style_reads_on_its_ground_in_every_palette() {
+        // Text, line numbers and every syntax role reach 4.5:1 on the dark ground, and a
+        // role that already did is left as it was.
+        for id in color_theme_ids() {
+            let r = resolve_colors(id).unwrap().roles;
+            let dark = r.dark_code();
+            assert_eq!(dark.ground, r.ink, "{id}");
+            assert!(contrast(dark.text, dark.ground) >= 4.5, "{id} text");
+            assert!(contrast(dark.faint, dark.ground) >= 4.5, "{id} faint");
+            for ((name, c), (_, original)) in dark.syntax.named().into_iter().zip(r.syntax.named())
+            {
+                let ratio = contrast(c, dark.ground);
+                assert!(
+                    ratio >= 4.5,
+                    "{id} syntax-{name} {c} on {}: {ratio:.2}",
+                    dark.ground
+                );
+                if contrast(original, dark.ground) >= 4.5 {
+                    assert_eq!(c, original, "{id} syntax-{name}");
+                }
+            }
+            let theme = r.highlight_theme_dark();
+            assert!(theme.contains(&dark.ground.to_string()), "{id}");
+            assert!(theme.contains(&dark.syntax.keyword.to_string()), "{id}");
         }
     }
 

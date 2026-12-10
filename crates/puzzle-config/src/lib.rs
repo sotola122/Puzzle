@@ -20,14 +20,15 @@ use std::path::{Path, PathBuf};
 
 use puzzle_diag::{Diagnostic, Diagnostics, Span};
 
-pub use edit::set_theme;
+pub use edit::{ComponentEdit, set_components, set_theme};
 pub use init::{add_target, check_target_name, init_document_files, init_files};
 pub use load::{Env, FormatSettings, LintSettings, Target, Workspace, load};
 pub use migrate::{Migration, migrate};
 pub use profile::{
-    BreakMode, Cover, Document, Dsl, Fonts, Format, Html, Lint, LintPreset, ListMarker, Numbering,
-    NumberingStyle, PROFILE_VERSION, PacketFontSizes, PacketSettings, PacketWidth, Pdf,
-    PdfStandard, Preview, Profile, RuleSetting, Tables, ThemeSelection, Toc, Tools, Verify,
+    ALERT_STYLES, AlertSettings, BreakMode, CODE_STYLES, CodeSettings, Cover, Document, Dsl, Fonts,
+    Format, Html, Lint, LintPreset, ListMarker, Numbering, NumberingStyle, PROFILE_VERSION,
+    PacketFontSizes, PacketSettings, PacketWidth, Pdf, PdfStandard, Preview, Profile, RuleSetting,
+    TABLE_STYLES, TableSettings, Tables, ThemeSelection, Toc, Tools, Verify,
 };
 pub use schema::{SchemaKind, schema};
 

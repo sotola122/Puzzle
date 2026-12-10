@@ -89,6 +89,22 @@ fn header(inputs: &TemplateInputs) -> String {
     out
 }
 
+/// `<main class="doc-body">` with the styles of the components, for the shared CSS to select.
+fn main_open(inputs: &TemplateInputs) -> String {
+    let c = &inputs.components;
+    let numbers = if c.line_numbers.html {
+        " data-code-numbers"
+    } else {
+        ""
+    };
+    format!(
+        "<main class=\"doc-body\" data-alert=\"{}\" data-code=\"{}\"{numbers} data-table=\"{}\">\n",
+        c.alert.name(),
+        c.code.name(),
+        c.table.name()
+    )
+}
+
 /// The whole document. `styles` are the CSS texts in order; `body` is the rewritten body.
 pub(crate) fn page(inputs: &TemplateInputs, styles: &[String], body: &str) -> String {
     let mut out = String::with_capacity(body.len() + 4096);
@@ -107,7 +123,7 @@ pub(crate) fn page(inputs: &TemplateInputs, styles: &[String], body: &str) -> St
     }
     out.push_str("</head>\n<body>\n");
     out.push_str(&header(inputs));
-    out.push_str("<main class=\"doc-body\">\n");
+    out.push_str(&main_open(inputs));
     out.push_str(body);
     if !body.ends_with('\n') {
         out.push('\n');

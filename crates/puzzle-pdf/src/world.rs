@@ -4,7 +4,7 @@
 //! | --- | --- |
 //! | `/main.typ` | the composed text |
 //! | `/theme/typst/**`, `/theme/icons/**` | the theme's files, in memory |
-//! | `/theme/highlight.tmTheme` | the highlight theme made from the document's colour theme |
+//! | `/theme/highlight.tmTheme`, `/theme/highlight-dark.tmTheme` | the highlight themes made from the document's colour theme (the second is for the `dark` code style) |
 //! | `/target/**`, `/gen/**`, `/workspace/**` | the matching directory of [`Roots`] |
 //!
 //! Everything else is "not found".
@@ -34,7 +34,9 @@ pub(crate) struct PuzzleWorld<'a> {
     fonts: &'a FontSet,
     theme_id: &'a str,
     theme_files: HashMap<String, &'a [u8]>,
-    highlight: String,
+    /// The highlight themes made from the document's colour theme: for the light code styles,
+    /// and for the `dark` one.
+    highlight: [String; 2],
     roots: Roots<'a>,
     main: FileId,
     main_source: Source,
@@ -49,7 +51,7 @@ impl<'a> PuzzleWorld<'a> {
         fonts: &'a FontSet,
         roots: Roots<'a>,
         main_text: String,
-        highlight: String,
+        highlight: [String; 2],
         now: Datetime,
     ) -> Self {
         let mut theme_files: HashMap<String, &[u8]> = theme
@@ -91,8 +93,11 @@ impl<'a> PuzzleWorld<'a> {
             .ok_or_else(not_found)?;
         let base = match head {
             "theme" => {
-                if rest == "highlight.tmTheme" {
-                    return Ok(self.highlight.clone().into_bytes());
+                let [light, dark] = &self.highlight;
+                match rest {
+                    "highlight.tmTheme" => return Ok(light.clone().into_bytes()),
+                    "highlight-dark.tmTheme" => return Ok(dark.clone().into_bytes()),
+                    _ => {}
                 }
                 return self
                     .theme_files

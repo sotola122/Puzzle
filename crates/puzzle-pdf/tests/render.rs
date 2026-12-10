@@ -411,9 +411,10 @@ fn errors_inside_the_theme_name_the_theme_file() {
     let scratch = Scratch::new("diag-theme");
     let d = first_error(&scratch, "#alert(kind: \"bogus\")[x]\n");
     let span = d.span.unwrap();
+    // The alert is drawn by the shared component, which the design mounts.
     assert_eq!(
         span.file,
-        std::path::PathBuf::from("@puzzle/blueprint").join("typst/template.typ")
+        std::path::PathBuf::from("@puzzle/blueprint").join("typst/components/alert.typ")
     );
 }
 

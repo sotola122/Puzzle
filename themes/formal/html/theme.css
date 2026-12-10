@@ -404,7 +404,13 @@ li > ol {
 
 /* ---- 8. tables ------------------------------------------------------------------- */
 
-/* A full grid, a light shade behind the header cells. Text is 9 pt against the 10 pt body. */
+/* The look of a table (rules, shading, stripes) is `[theme.table] style`, drawn by the shared
+   components.css; this design's own is `grid`: a full grid, a light shade behind the header
+   cells. Here is the layout: text is 9 pt against the 10 pt body. */
+:root {
+  --table-head-font: var(--font-heading);
+}
+
 .table-wrapper {
   margin: 5mm 0;
   overflow-x: auto;
@@ -426,7 +432,6 @@ table {
 th,
 td {
   padding: 4.5pt 5pt;
-  border: 0.5pt solid var(--ink);
   text-align: left;
   vertical-align: top;
   /* A long token (`MODE=0x10/0x20`, an identifier, a hash) may break inside a narrow cell. */
@@ -434,12 +439,7 @@ td {
 }
 
 th {
-  font-family: var(--font-heading);
   font-weight: 700;
-}
-
-thead th {
-  background: var(--shade);
 }
 
 table p {
@@ -507,66 +507,43 @@ table.table-long {
 
 /* ---- 9. alerts ------------------------------------------------------------------- */
 
-/* A bordered box with an icon and a label. The kinds differ by the border, not by colour:
-   thin solid, thin dashed, heavy, heavy with a shaded title row, double with a shaded title row. */
-.markdown-alert {
-  margin: 5mm 0;
-  padding: 2.8mm 3.5mm;
-  border: 0.6pt solid var(--ink);
-  font-size: 0.95em;
-  break-inside: avoid;
-}
-
-.markdown-alert-tip {
-  border-style: dashed;
-}
-
-.markdown-alert-important,
-.markdown-alert-warning {
-  border-width: 1.3pt;
-}
-
-.markdown-alert-caution {
-  border-width: 4pt;
-  border-style: double;
-}
-
-.markdown-alert-warning,
-.markdown-alert-caution {
-  background: var(--surface);
-}
-
-.markdown-alert > :last-child {
-  margin-bottom: 0;
-}
-
-.markdown-alert p {
-  text-align: left;
-}
-
-.markdown-alert-title {
-  display: flex;
-  align-items: center;
-  gap: 1.8mm;
-  margin: 0 0 2mm;
-  font-family: var(--font-heading);
-  font-size: 0.95em;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.4;
-  break-after: avoid;
-}
-
-/* The icon is the theme's SVG, drawn with `currentColor`. */
-.markdown-alert-icon {
-  flex: none;
-  width: 1.15em;
-  height: 1.15em;
-  fill: currentColor;
+/* The look of an alert is `[theme.alert] style`, drawn by the shared components.css; this
+   design's own is `box`: a bordered box with an icon and a label, the kinds told apart by the
+   border, not by colour. Here are the values: every kind is in ink. */
+:root {
+  --alert-tone-note: var(--ink);
+  --alert-tone-tip: var(--ink);
+  --alert-tone-important: var(--ink);
+  --alert-tone-warning: var(--ink);
+  --alert-tone-caution: var(--ink);
+  --alert-above: 5mm;
+  --alert-below: 5mm;
+  --alert-size: 0.95em;
+  --alert-align: left;
+  --alert-label-gap: 2mm;
+  --alert-title-size: 0.95em;
+  --alert-title-gap: 1.8mm;
+  --alert-title-font: var(--font-heading);
+  --alert-title-tracking: 0.04em;
+  --alert-title-case: none;
+  --alert-icon-size: 1.15em;
 }
 
 
 /* ---- 10. code -------------------------------------------------------------------- */
+
+/* The look of a block is `[theme.code] style`, drawn by the shared components.css; this
+   design's own is `box`: a bordered box with square corners. */
+:root {
+  --code-above: 5mm;
+  --code-below: 5mm;
+  --code-pad-x: 3mm;
+  --code-pad-y: 2.5mm;
+  --code-size: 0.85em;
+  --code-leading: 1.55;
+  --code-radius: 0;
+  --code-edge: var(--ink);
+}
 
 code,
 pre {
@@ -581,28 +558,6 @@ code {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   overflow-wrap: anywhere;
-}
-
-/* A block: a bordered box with square corners. The colours of the tokens are inline styles from
-   the colour theme's syntax roles. */
-pre {
-  margin: 5mm 0;
-  padding: 2.5mm 3mm;
-  overflow-x: auto;
-  border: 0.6pt solid var(--ink);
-  background: var(--code);
-  font-size: 0.85em;
-  line-height: 1.55;
-  tab-size: 4;
-  text-align: left;
-}
-
-pre code {
-  padding: 0;
-  background: none;
-  font-size: inherit;
-  overflow-wrap: normal;
-  white-space: pre;
 }
 
 

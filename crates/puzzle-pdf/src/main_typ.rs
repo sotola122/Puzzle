@@ -88,6 +88,34 @@ fn fonts(f: &FontFamilies) -> String {
     )
 }
 
+/// The styles of the components as a dictionary: `alert`, `table` and `code` (with the numbering
+/// and the label, and the colours of the dark style when that is the style).
+fn components(i: &puzzle_theme::TemplateInputs) -> String {
+    let c = &i.components;
+    let mut code = format!(
+        "style: \"{}\", line-numbers: {}, language-label: {}",
+        c.code.name(),
+        c.line_numbers.pdf,
+        c.language_label
+    );
+    if c.code == puzzle_theme::CodeStyle::Dark {
+        let dark = i.colors.dark_code();
+        let _ = write!(
+            code,
+            ", dark: (ground: {}, text: {}, faint: {}, rule: {})",
+            colour(dark.ground),
+            colour(dark.text),
+            colour(dark.faint),
+            colour(dark.rule)
+        );
+    }
+    format!(
+        "(alert: \"{}\", code: ({code}), table: \"{}\")",
+        c.alert.name(),
+        c.table.name()
+    )
+}
+
 /// The text of `main.typ`: the template call with the document's values, a blank line, and
 /// the body.
 pub(crate) fn compose(job: &PdfJob) -> String {
@@ -110,7 +138,7 @@ pub(crate) fn compose(job: &PdfJob) -> String {
         .as_deref()
         .filter(|l| !l.is_empty())
         .map(|l| format!("/workspace/{}", l.trim_start_matches('/')));
-    let fields: [(&str, String); 24] = [
+    let fields: [(&str, String); 25] = [
         ("title", string(&i.title)),
         ("doc-id", optional(i.doc_id.as_deref())),
         ("version", optional(i.version.as_deref())),
@@ -142,6 +170,7 @@ pub(crate) fn compose(job: &PdfJob) -> String {
         ("toc-depth", i.toc_depth.to_string()),
         ("number-depth", i.number_depth.to_string()),
         ("fonts", fonts(&i.fonts)),
+        ("components", components(i)),
     ];
     let mut out = String::from(
         "#import \"/theme/typst/template.typ\": template, alert, table-block\n#show: template.with(\n",
@@ -239,6 +268,7 @@ mod tests {
   toc-depth: 3,
   number-depth: 4,
   fonts: (body: ("Inter", "Noto Sans CJK JP"), heading: ("Inter", "Noto Sans CJK JP"), mono: ("Intel One Mono", "Noto Sans Mono CJK JP")),
+  components: (alert: "bar", code: (style: "box", line-numbers: true, language-label: false), table: "rule"),
 )
 
 = X

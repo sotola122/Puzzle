@@ -19,6 +19,17 @@ struct CodeBlock {
     text: String,
 }
 
+/// What the body pass does to the code blocks beyond colouring them.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct CodeOptions {
+    /// Wrap every line in `<span class="ln">`; the numbers themselves are CSS counters, so
+    /// copying the code does not copy them.
+    pub numbers: bool,
+    /// Put the name of the language, when the block has one, in a `<span class="code-lang">`
+    /// before the code.
+    pub label: bool,
+}
+
 /// Rewrites the body fragment. Missing files are added to `diags`; the returned text is then
 /// not to be used.
 pub(crate) fn rewrite_body(
@@ -26,6 +37,7 @@ pub(crate) fn rewrite_body(
     assets: &Assets,
     theme: &Theme,
     highlighter: &Highlighter,
+    code: CodeOptions,
     diags: &RefCell<Diagnostics>,
 ) -> Result<String, String> {
     let block = RefCell::new(CodeBlock::default());
@@ -59,32 +71,37 @@ pub(crate) fn rewrite_body(
     let lang = element!("pre > code", |el| {
         let mut block = block.borrow_mut();
         block.text.clear();
-        block.syntax = el
-            .get_attribute("class")
-            .and_then(|classes| {
-                classes
-                    .split_whitespace()
-                    .find_map(|c| c.strip_prefix("language-").map(str::to_string))
-            })
-            .and_then(|language| Highlighter::syntax(&language));
+        let language = el.get_attribute("class").and_then(|classes| {
+            classes
+                .split_whitespace()
+                .find_map(|c| c.strip_prefix("language-").map(str::to_string))
+        });
+        if code.label
+            && let Some(name) = language.as_deref().filter(|l| !l.is_empty())
+        {
+            el.before(
+                &format!("<span class=\"code-lang\">{}</span>", escape(name)),
+                ContentType::Html,
+            );
+        }
+        block.syntax = language.and_then(|language| Highlighter::syntax(&language));
         Ok(())
     });
     let colour = text!("pre > code", |chunk| {
         let mut block = block.borrow_mut();
-        let Some(syntax) = block.syntax else {
+        if block.syntax.is_none() && !code.numbers {
             return Ok(());
-        };
+        }
         block.text.push_str(chunk.as_str());
         if !chunk.last_in_text_node() {
             chunk.remove();
             return Ok(());
         }
         let source = unescape(&std::mem::take(&mut block.text));
-        match highlighter.highlight(syntax, &source) {
-            Some(html) => chunk.replace(&html, ContentType::Html),
-            // Highlighting failed: put the text back as it was.
-            None => chunk.replace(&escape(&source), ContentType::Html),
-        }
+        chunk.replace(
+            &code_html(highlighter, block.syntax, &source, code.numbers),
+            ContentType::Html,
+        );
         Ok(())
     });
     let settings = RewriteStrSettings::new()
@@ -93,6 +110,31 @@ pub(crate) fn rewrite_body(
         .append_element_content_handler(lang)
         .append_element_content_handler(colour);
     rewrite_str(body, settings).map_err(|e| format!("the body cannot be rewritten: {e}"))
+}
+
+/// The content of a code block: coloured when the language has a syntax, one `.ln` span per line
+/// when the lines are numbered. When the highlighter fails the text goes back as it was.
+fn code_html(
+    highlighter: &Highlighter,
+    syntax: Option<&'static SyntaxReference>,
+    source: &str,
+    numbers: bool,
+) -> String {
+    if !numbers {
+        return syntax
+            .and_then(|syntax| highlighter.highlight(syntax, source))
+            .unwrap_or_else(|| escape(source));
+    }
+    let lines = syntax
+        .and_then(|syntax| highlighter.highlight_lines(syntax, source))
+        .unwrap_or_else(|| source.split_inclusive('\n').map(escape).collect());
+    let mut out = String::with_capacity(source.len() * 2);
+    for line in lines {
+        out.push_str("<span class=\"ln\">");
+        out.push_str(&line);
+        out.push_str("</span>");
+    }
+    out
 }
 
 /// The icon as an inline element: the XML declaration and doctype are dropped, and the root

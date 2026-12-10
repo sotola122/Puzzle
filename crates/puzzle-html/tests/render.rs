@@ -113,7 +113,9 @@ fn writes_the_page_skeleton() {
     assert!(html.contains("<title>Doc</title>"));
     let head_end = html.find("</head>").unwrap();
     let header = html.find("<header class=\"doc-header\">").unwrap();
-    let main = html.find("<main class=\"doc-body\">").unwrap();
+    let main = html
+        .find("<main class=\"doc-body\" data-alert=\"bar\"")
+        .unwrap();
     assert!(head_end < header && header < main);
     assert!(html.contains("<h1 class=\"doc-title\">Doc</h1>"));
     assert!(html[main..].contains("<h2 id=\"a\">A</h2>\n<p>text</p>\n</main>\n</body>\n</html>\n"));
@@ -367,8 +369,9 @@ fn puts_the_stylesheets_in_order_after_the_theme() {
     let one = html.find("/* one */").unwrap();
     let two = html.find("/* two */").unwrap();
     assert!(variables < theme && theme < one && one < two);
-    assert_eq!(html.matches("<style>").count(), 4);
-    assert_eq!(html.matches("</style>").count(), 4);
+    // The variables, the shared component rules, the theme's own and the two profile files.
+    assert_eq!(html.matches("<style>").count(), 5);
+    assert_eq!(html.matches("</style>").count(), 5);
     assert!(html.find("</style>\n</head>").is_some());
 }
 
@@ -437,7 +440,7 @@ fn keeps_a_stylesheet_from_closing_its_style_element() {
     )
     .unwrap();
     let html = fx.render_with("", &[fx.path("styles/x.css")]).unwrap();
-    assert_eq!(html.matches("</style>").count(), 3);
+    assert_eq!(html.matches("</style>").count(), 4);
     assert!(html.contains("<\\/style>"));
 }
 
@@ -603,4 +606,70 @@ fn an_alert_icon_of_an_unknown_kind_is_reported() {
     let d = err.iter().next().unwrap();
     assert_eq!(d.code, codes::E_HTML_RENDER);
     assert!(d.message.contains("bogus"), "{}", d.message);
+}
+
+const CODE: &str = "<pre><code class=\"language-rust\">let n = 1;\nlet s = \"x\";\n</code></pre>\n\
+                    <pre><code>no language\nsecond\n</code></pre>";
+
+#[test]
+fn the_styles_are_named_on_main_and_the_default_adds_no_markup_to_code() {
+    let mut fx = Fx::new();
+    let html = fx.render(CODE);
+    assert!(
+        html.contains(
+            "<main class=\"doc-body\" data-alert=\"bar\" data-code=\"box\" data-table=\"rule\">"
+        ),
+        "{html}"
+    );
+    // Numbers and the label are opt-in in the HTML, so the code is coloured text only.
+    assert!(!html.contains("class=\"ln\"") && !html.contains("code-lang\">"));
+
+    fx.inputs.components.alert = puzzle_theme::AlertStyle::Card;
+    fx.inputs.components.table = puzzle_theme::TableStyle::Zebra;
+    let html = fx.render("");
+    assert!(html.contains("data-alert=\"card\" data-code=\"box\" data-table=\"zebra\""));
+}
+
+#[test]
+fn line_numbers_wrap_each_line_and_the_label_names_the_language() {
+    let mut fx = Fx::new();
+    fx.inputs.components.line_numbers.html = true;
+    fx.inputs.components.language_label = true;
+    let html = fx.render(CODE);
+    assert!(html.contains("<main class=\"doc-body\" data-alert=\"bar\" data-code=\"box\" data-code-numbers data-table=\"rule\">"));
+    // Two lines of the Rust block and two of the block without a language.
+    assert_eq!(html.matches("<span class=\"ln\">").count(), 4);
+    // Only the block with a language gets the label, once.
+    assert_eq!(
+        html.matches("<span class=\"code-lang\">rust</span>")
+            .count(),
+        1
+    );
+    assert_eq!(html.matches("code-lang\">").count(), 1);
+    // The text of the code is untouched by the numbering.
+    assert!(html.contains("no language\n</span>"), "{html}");
+}
+
+#[test]
+fn the_header_style_always_labels_and_the_dark_style_is_coloured_for_its_ground() {
+    let mut fx = Fx::new();
+    fx.inputs.components.code = puzzle_theme::CodeStyle::Header;
+    assert!(
+        fx.render(CODE)
+            .contains("<span class=\"code-lang\">rust</span>")
+    );
+
+    fx.inputs.components.code = puzzle_theme::CodeStyle::Dark;
+    let html = fx.render(CODE);
+    let dark = fx.inputs.colors.dark_code();
+    assert!(html.contains(&format!("--code-dark-ground: {};", dark.ground)));
+    // The keyword is coloured with the colour made for the dark ground, not the light one.
+    assert!(
+        html.contains(&format!("color:{}", dark.syntax.keyword)),
+        "{html}"
+    );
+    let light = fx.inputs.colors.syntax.keyword;
+    if light != dark.syntax.keyword {
+        assert!(!html.contains(&format!("color:{light}")));
+    }
 }

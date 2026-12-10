@@ -13,6 +13,7 @@ pub const E_TARGET_ROOT: &str = "E_TARGET_ROOT";
 pub const E_THEME_UNKNOWN: &str = "E_THEME_UNKNOWN";
 pub const E_THEME_INVALID: &str = "E_THEME_INVALID";
 pub const E_THEME_COLORS_UNKNOWN: &str = "E_THEME_COLORS_UNKNOWN";
+pub const E_THEME_STYLE_UNKNOWN: &str = "E_THEME_STYLE_UNKNOWN";
 pub const E_COVER_UNKNOWN: &str = "E_COVER_UNKNOWN";
 pub const E_FONT_MISSING: &str = "E_FONT_MISSING";
 pub const E_DOC_INCLUDE_NOT_FOUND: &str = "E_DOC_INCLUDE_NOT_FOUND";

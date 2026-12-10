@@ -59,10 +59,13 @@ impl Default for Profile {
     }
 }
 
-/// The sections a per-target overlay may contain.
-pub(crate) const OVERLAY_SECTIONS: [&str; 7] = [
+/// The sections a per-target overlay may contain. `[theme]` may carry only the component styles
+/// (`[theme.alert]`, `[theme.code]`, `[theme.table]`); the design and the colours belong to the
+/// whole workspace.
+pub(crate) const OVERLAY_SECTIONS: [&str; 8] = [
     "document",
     "cover",
+    "theme",
     "toc",
     "numbering",
     "tables",
@@ -79,6 +82,7 @@ pub(crate) const OVERLAY_SECTIONS: [&str; 7] = [
 pub(crate) struct OverlayShape {
     document: Option<Document>,
     cover: Option<Cover>,
+    theme: Option<ThemeOverlay>,
     toc: Option<Toc>,
     numbering: Option<Numbering>,
     tables: Option<Tables>,
@@ -139,6 +143,12 @@ pub struct ThemeSelection {
     pub colors: Option<String>,
     pub accent: Option<String>,
     pub accent2: Option<String>,
+    /// How alerts are drawn: `[theme.alert] style`.
+    pub alert: AlertSettings,
+    /// How code blocks are drawn: `[theme.code] style`, `line-numbers`, `language-label`.
+    pub code: CodeSettings,
+    /// How tables are drawn: `[theme.table] style`.
+    pub table: TableSettings,
 }
 
 impl Default for ThemeSelection {
@@ -148,8 +158,78 @@ impl Default for ThemeSelection {
             colors: None,
             accent: None,
             accent2: None,
+            alert: AlertSettings::default(),
+            code: CodeSettings::default(),
+            table: TableSettings::default(),
         }
     }
+}
+
+/// The component styles of `[theme]`, the only part of it an overlay may write.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+#[allow(dead_code)]
+pub(crate) struct ThemeOverlay {
+    alert: Option<AlertSettings>,
+    code: Option<CodeSettings>,
+    table: Option<TableSettings>,
+}
+
+/// The alert styles, by name. `puzzle theme list` shows what each looks like.
+pub const ALERT_STYLES: [&str; 7] = ["bar", "box", "strip", "tint", "tab", "card", "minimal"];
+/// The code block styles, by name.
+pub const CODE_STYLES: [&str; 6] = ["box", "bar", "soft", "plain", "header", "dark"];
+/// The table styles, by name.
+pub const TABLE_STYLES: [&str; 4] = ["rule", "grid", "zebra", "band"];
+
+/// A string that is one of `names`, or null (the design's own style).
+fn style_schema(names: &[&str]) -> Schema {
+    let mut values: Vec<serde_json::Value> = names.iter().map(|n| (*n).into()).collect();
+    values.push(serde_json::Value::Null);
+    json_schema!({ "type": ["string", "null"], "enum": values })
+}
+
+fn alert_style_schema(_: &mut SchemaGenerator) -> Schema {
+    style_schema(&ALERT_STYLES)
+}
+
+fn code_style_schema(_: &mut SchemaGenerator) -> Schema {
+    style_schema(&CODE_STYLES)
+}
+
+fn table_style_schema(_: &mut SchemaGenerator) -> Schema {
+    style_schema(&TABLE_STYLES)
+}
+
+/// `[theme.alert]`
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
+pub struct AlertSettings {
+    /// One of `bar`, `box`, `strip`, `tint`, `tab`, `card`, `minimal`. `None` takes the design's.
+    #[schemars(schema_with = "alert_style_schema")]
+    pub style: Option<String>,
+}
+
+/// `[theme.code]`
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
+pub struct CodeSettings {
+    /// One of `box`, `bar`, `soft`, `plain`, `header`, `dark`. `None` takes the design's.
+    #[schemars(schema_with = "code_style_schema")]
+    pub style: Option<String>,
+    /// Number the lines of a code block, in both outputs. `None` takes the design's.
+    pub line_numbers: Option<bool>,
+    /// Show the language of a code block in a corner of it. `None` leaves it out.
+    pub language_label: Option<bool>,
+}
+
+/// `[theme.table]`
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
+pub struct TableSettings {
+    /// One of `rule`, `grid`, `zebra`, `band`. `None` takes the design's.
+    #[schemars(schema_with = "table_style_schema")]
+    pub style: Option<String>,
 }
 
 /// `[fonts]`. A `None` list takes the theme's.

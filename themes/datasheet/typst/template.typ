@@ -1,32 +1,12 @@
 // PROTOTYPE datasheet theme: semiconductor-datasheet style. A coloured bar with the product name
 // and part number on every page, no separate cover, compact tables, a two-column feature list.
 #import "text-kit.typ": code-breaks, code-run, ltrim, soft-break-points, soft-breaks
+#import "components/alert.typ": alert, alert-setup
+#import "components/code.typ": code-look
+#import "components/table.typ": table-block, table-look
 
-// The colours of the document, set by `template` for `alert`, which runs in the body: a dictionary
-// of every colour role (ink, mute, faint, accent, accent2, confidential, rule, surface, code, tint,
-// watermark, alert-note ... alert-caution). The design names roles only; a colour theme gives them
-// their colours.
-#let palette = state("puzzle-datasheet-colors", none)
-#let alert-labels = (note: "NOTE", tip: "TIP", important: "IMPORTANT", warning: "WARNING", caution: "CAUTION")
-#let alert-icon(kind, color) = {
-  let svg = read("../icons/alert-" + kind + ".svg").replace("currentColor", color.to-hex())
-  box(height: 1.1em, baseline: 0.2em, image(bytes(svg), format: "svg", height: 1.1em))
-}
-// A datasheet note: a labelled strip, the label in a solid tab, in the colour of the kind.
-#let alert(kind: "note", title: none, body) = context {
-  let color = palette.get().at("alert-" + kind)
-  block(width: 100%, above: 4mm, below: 4mm, breakable: false, stroke: 0.6pt + color, {
-    block(width: 100%, fill: color, inset: (x: 2.5mm, y: 1.4mm), text(fill: white, size: 8pt, weight: "bold", tracking: 0.08em, {
-      alert-icon(kind, white); h(1.5mm); if title != none { title } else { alert-labels.at(kind) }
-    }))
-    block(inset: (x: 2.5mm, y: 2mm), { set text(size: 9pt); set par(justify: false); ltrim(body) })
-  })
-}
-#let table-block(compact: false, keep: false, landscape: false, body) = {
-  let inner = if compact { show table: set text(size: 7.5pt); body } else { body }
-  let inner = if keep { block(breakable: false, inner) } else { inner }
-  if landscape { page(flipped: true, inner) } else { inner }
-}
+// The alert, code and table styles (`[theme.alert]`, `[theme.code]`, `[theme.table]` of the
+// profile) are drawn by components/; this file gives them the sizes and spacing of the design.
 
 #let template(
   title: "", doc-id: none, version: none, date: none, author: none, company: none, department: none,
@@ -34,9 +14,24 @@
   watermark: none, cover-theme: "none", cover-ratio: (7, 3), cover-seed: 0, stamps: (),
   accent: none, accent2: none, revisions: (), features: (), colors: none, toc-depth: 3, number-depth: 4,
   fonts: (body: ("Inter",), heading: ("Inter",), mono: ("Intel One Mono",)),
+  components: (alert: "strip", code: (style: "bar", line-numbers: false, language-label: false), table: "zebra"), // see components/
   body,
 ) = {
-  palette.update(colors)
+  alert-setup(components.alert, colors, (
+    tone: "kind",
+    labels: (note: "NOTE", tip: "TIP", important: "IMPORTANT", warning: "WARNING", caution: "CAUTION"),
+    upper: false,
+    above: 4mm,
+    below: 4mm,
+    label-size: 8pt,
+    label-tracking: 0.08em,
+    label-font: none,
+    icon-size: 1.1em,
+    icon-gap: 1.5mm,
+    label-gap: 2mm,
+    body-size: 9pt,
+    justify: false,
+  ))
   let ink = colors.ink
   let mute = colors.mute
   let faint = colors.faint
@@ -100,19 +95,26 @@
   show figure: set block(width: 100%, above: 5mm, below: 5mm)
   show figure.caption: it => block(width: 100%, { set align(center); set text(size: 8pt, fill: mute); text(weight: "bold", fill: accent, [#it.supplement #context it.counter.display(it.numbering)]); if it.body != [] { h(2mm); ltrim(it.body) } })
 
-  // Dense tables: a accent header row, hairlines, small type.
-  set table(stroke: (x, y) => (bottom: 0.4pt + rule, top: if y == 0 { 0.8pt + accent }), inset: (x: 4pt, y: 3pt),
-    fill: (x, y) => if y == 0 { accent } else if calc.odd(y) { colors.surface })
-  show table.cell.where(y: 0): set text(fill: white, weight: "bold")
-  show table: set text(size: 8pt)
-  show table: set par(justify: false, leading: 0.55em)
-  show table: it => block(above: 4mm, below: 4mm, { set block(spacing: 0pt); show soft-break-points: soft-breaks; it })
+  show: table-look.with(style: components.table, colors: colors, tokens: (
+    inset: (x: 4pt, y: 3pt),
+    compact-inset: none,
+    size: 8pt,
+    compact-size: 7.5pt,
+    leading: 0.55em,
+    above: 4mm,
+    below: 4mm,
+    header-font: none,
+  ))
 
-  set raw(theme: "/theme/highlight.tmTheme")
-  show raw: set text(font: fonts.mono)
-  show raw.where(block: true): set text(size: 7.8pt)
+  show: code-look.with(
+    style: components.code.style,
+    line-numbers: components.code.line-numbers,
+    language-label: components.code.language-label,
+    colors: colors,
+    dark: components.code.at("dark", default: none),
+    tokens: (font: fonts.mono, size: 7.8pt, inset: (x: 3mm, y: 2mm), radius: 0mm, edge: "rule", above: 4mm, below: 4mm),
+  )
   show raw.where(block: false): it => context { show code-run: code-breaks; set text(size: text.size * 0.9 / 0.8); highlight(fill: code-fill, radius: 1pt, extent: 1pt, top-edge: "ascender", bottom-edge: "descender", it) }
-  show raw.where(block: true): it => block(width: 100%, above: 4mm, below: 4mm, inset: (x: 3mm, y: 2mm), fill: code-fill, stroke: (left: 2pt + accent), it)
 
   set list(marker: text(fill: accent)[▪], indent: 1mm, body-indent: 2.5mm)
   set enum(indent: 1mm, body-indent: 2.5mm)

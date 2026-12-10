@@ -13,7 +13,7 @@ mod render;
 pub use classify::{Classified, Kind, classify};
 pub use puzzle_dsl_core::{
     Color, Fonts, Options, Output, PacketFontSizes, PacketOptions, PacketWidth, Palette, Rendered,
-    Svg, Want, rebase,
+    Status, Svg, Want, rebase,
 };
 pub use render::{
     Input, RENDERER_VERSION, html_stylesheet, references, render, render_with_warnings,

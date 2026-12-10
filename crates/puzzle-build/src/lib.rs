@@ -9,6 +9,8 @@
 
 mod assets;
 mod clean;
+#[cfg(test)]
+mod diagram_colors;
 mod drawio;
 mod dsl_cache;
 mod fences;
@@ -344,7 +346,8 @@ fn run_target(
         return;
     }
 
-    // The assets are drawn before the document is read, in the colours of the profile.
+    // The assets are drawn before the document is read, in the colours of the profile. The
+    // WaveDrom files are drawn again below in the document's colours, for the document.
     let palette = match inputs::color_theme(&shared.theme, &target.profile, None) {
         Ok(palette) => palette,
         Err(d) => {
@@ -372,7 +375,14 @@ fn run_target(
         target_root: &target.root,
         workspace_root: &workspace.root,
     };
-    let assembled = match puzzle_doc::assemble(&source) {
+    let (wavedrom_dir, wavedrom_to) = assets::wavedrom_dir(target);
+    let assembled = match puzzle_doc::assemble_redrawn(
+        &source,
+        Some(puzzle_doc::Redraw {
+            dir: &wavedrom_dir,
+            to: wavedrom_to,
+        }),
+    ) {
         Ok(assembled) => assembled,
         Err(d) => {
             add(&mut report.diagnostics, d);
@@ -411,6 +421,11 @@ fn run_target(
         }
     };
     let dsl = inputs::dsl_options(&shared.theme, &palette, &target.profile);
+    let redrawn = assets::document_wavedrom(workspace, target, &diagrams, &dsl);
+    add(&mut report.diagnostics, redrawn.diagnostics);
+    if report.diagnostics.has_errors() {
+        return;
+    }
 
     let cache = workspace.root.join(".puzzle").join("cache").join("dsl");
     let src_root = target.root.join("src");
@@ -553,7 +568,7 @@ fn make_html(context: &Context, report: &mut TargetReport) -> Option<String> {
     // profile's stylesheets can override it.
     let mut stylesheets: Vec<PathBuf> = Vec::new();
     if context.fences.html_has_fragments() {
-        let css = puzzle_dsl::html_stylesheet(&context.dsl.palette);
+        let css = puzzle_dsl::html_stylesheet(context.dsl);
         if !css.is_empty() {
             let path = context.work.join("dsl.css");
             if let Err(e) = write_if_changed(&path, css.as_bytes()) {

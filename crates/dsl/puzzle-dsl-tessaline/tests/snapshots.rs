@@ -232,7 +232,10 @@ fn warnings_travel_with_the_output() {
 
 #[test]
 fn the_stylesheet_for_the_bundled_palette() {
-    let css = puzzle_dsl_tessaline::stylesheet(&puzzle_dsl_core::Palette::blueprint());
+    let css = puzzle_dsl_tessaline::stylesheet(
+        &puzzle_dsl_core::Palette::blueprint(),
+        &puzzle_dsl_core::Fonts::default(),
+    );
     let root: String = css
         .lines()
         .take_while(|line| !line.starts_with('}'))

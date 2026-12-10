@@ -19,6 +19,19 @@ A fence that cannot be drawn stops the build of that document with `E_DSL_RENDER
 
 The examples below are shown as they appear in a document. They are fictional.
 
+## Colours
+
+Every drawing Puzzle makes follows the colour theme of the document: the front matter's `color-theme`, else `[theme] colors` in the profile, else the design's default ([Themes](themes.md)). That holds in the PDF and in the HTML:
+
+| What | Follows the colour theme |
+| --- | --- |
+| `mermaid` | Every diagram type: strokes, fills, lanes, series of a chart |
+| `packet`, `registermap`, `memorymap`, `dipsw` | Fields, rulers, details and connectors. The tones of a memory map region are tints of the palette: `accent` of the accent, `note` of the `tip` alert colour, `warn` and `error` of the `warning` and `caution` colours, `fixed` and `muted` of `mute` |
+| `apidoc` | The tables, in SVG and in HTML. In HTML the status of a response and `Required` take the alert colours (`2xx` and `required` the `tip` colour, `3xx` and `optional` the `note` colour, `4xx` the `warning` colour, `5xx` the `caution` colour). The chip of each transport is a tint of one of the palette's colours. An example is shown on a wash of the `code` colour. The text uses the document's body and code fonts |
+| WaveDrom | Signals, names, grid, markers and the fills of the data boxes (wave characters `2` to `9`), which are tints of the palette |
+
+In the `mono` colour theme every colour of every drawing is a grey. A drawing from a draw.io file and an image file (PNG, SVG, ...) keep their own colours.
+
 ## Mermaid
 
 The first line of the fence selects the diagram type:
@@ -393,6 +406,8 @@ Reference the SVG as an image on its own line, relative to the Markdown file. Fr
 
 The alternative text becomes the caption.
 
+The WaveDrom SVG a document shows is drawn in the colours of that document, also when its front matter sets `color-theme`. The file `assets/generated/wavedrom/<name>.svg` is drawn in the colours of the profile, as `puzzle assets` makes it, and is only there so that the image line finds a file; a build draws the copy the document uses into `.puzzle/<id>/diagrams/wavedrom/` and points the document at it. The two are the same unless the front matter chooses another colour theme.
+
 What the renderer reads:
 
 | Key | Meaning |
@@ -416,6 +431,8 @@ Reference the SVG like any image:
 ````markdown
 ![Network overview](../assets/generated/drawio/network.svg)
 ````
+
+draw.io drawings keep the colours they were drawn in. They do not follow the colour theme.
 
 Puzzle starts `drawio` from `PATH`. Set `[tools] drawio` in the profile to another executable, with any arguments that must come before the export flags:
 

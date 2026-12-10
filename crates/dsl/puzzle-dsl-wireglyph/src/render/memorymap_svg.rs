@@ -47,15 +47,15 @@ fn format_hex(value: f64, digits: usize) -> String {
 }
 
 fn fill_for(preset: &str, colors: &PacketColors) -> String {
-    match preset {
-        "accent" => "#e8eaef".to_owned(),
-        "note" => "#f4f5f7".to_owned(),
-        "warn" => "#f7f1e8".to_owned(),
-        "error" => "#f6ecec".to_owned(),
-        "fixed" => "#eceef2".to_owned(),
-        "muted" => "#fafafa".to_owned(),
-        _ => hex(colors.field_bg),
-    }
+    hex(match preset {
+        "accent" => colors.region_accent,
+        "note" => colors.region_note,
+        "warn" => colors.region_warn,
+        "error" => colors.region_error,
+        "fixed" => colors.region_fixed,
+        "muted" => colors.region_muted,
+        _ => colors.field_bg,
+    })
 }
 
 /// Regions from the highest address down, with a gap band where addresses are skipped.
@@ -328,7 +328,7 @@ pub fn render_memory_map_from_parse(
                         .set("y", item.y)
                         .set("width", inner)
                         .set("height", item.height)
-                        .set("fill", "#fafafa")
+                        .set("fill", hex(colors.gap_bg))
                         .set("stroke", &border)
                         .set("stroke-width", 1)
                         .set("stroke-dasharray", "4 4")

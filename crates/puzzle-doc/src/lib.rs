@@ -13,7 +13,9 @@ mod read;
 mod render;
 mod scan;
 
-pub use assemble::{Assembled, IncludeLine, Source, assemble, include_lines};
+pub use assemble::{
+    Assembled, IncludeLine, Redraw, Source, assemble, assemble_redrawn, include_lines,
+};
 pub use document::{
     Body, Break, Document, Fence, FenceOutput, Format, Image, Numbering, Page, RenderOptions,
     Tables, Toc, parse,

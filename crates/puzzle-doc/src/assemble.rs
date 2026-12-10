@@ -21,6 +21,18 @@ pub struct Source<'a> {
     pub workspace_root: &'a Path,
 }
 
+/// A directory of files the build draws again for each document, such as the
+/// `WaveDrom` SVGs, which take the colours of the document's colour theme.
+#[derive(Debug, Clone, Copy)]
+pub struct Redraw<'a> {
+    /// The directory (under the target root) that holds the files named in the
+    /// Markdown. Each image in it must exist there, as for any image.
+    pub dir: &'a Path,
+    /// Where the drawn copies are: an image `<dir>/<rest>` is written as
+    /// `/gen/<to>/<rest>`, which is `<diagrams>/<to>/<rest>` of the build.
+    pub to: &'a str,
+}
+
 /// The assembled Markdown of one target.
 #[derive(Debug, Clone)]
 pub struct Assembled {
@@ -138,6 +150,12 @@ pub fn include_lines(text: &str) -> Vec<IncludeLine> {
 }
 
 pub fn assemble(source: &Source) -> Result<Assembled, Diagnostics> {
+    assemble_redrawn(source, None)
+}
+
+/// [`assemble`] with the images in one directory pointed at the build's own
+/// copies of them (see [`Redraw`]).
+pub fn assemble_redrawn(source: &Source, redraw: Option<Redraw>) -> Result<Assembled, Diagnostics> {
     let entry = normalize(source.entry);
     if !entry.is_file() {
         return Err(Diagnostic::new(
@@ -149,6 +167,7 @@ pub fn assemble(source: &Source) -> Result<Assembled, Diagnostics> {
     let mut a = Assembler {
         target_root: normalize(source.target_root),
         workspace_root: normalize(source.workspace_root),
+        redraw: redraw.map(|r| (normalize(r.dir), r.to.trim_matches('/').to_owned())),
         lines: Vec::new(),
         map: LineMap::default(),
         inputs: Vec::new(),
@@ -205,6 +224,8 @@ impl<N> IncludeStack<N> {
 struct Assembler {
     target_root: PathBuf,
     workspace_root: PathBuf,
+    /// `Redraw` with the directory normalised and the destination without slashes.
+    redraw: Option<(PathBuf, String)>,
     lines: Vec<String>,
     map: LineMap,
     inputs: Vec<PathBuf>,
@@ -397,7 +418,14 @@ impl Assembler {
 
     fn image_target(&mut self, dir: &Path, target: &str, at: At, column: u32) -> String {
         let abs = normalize(&dir.join(target));
-        let rewritten = if let Ok(rel) = abs.strip_prefix(&self.target_root) {
+        let redrawn = self.redraw.as_ref().and_then(|(dir, to)| {
+            abs.strip_prefix(dir)
+                .ok()
+                .map(|rel| format!("/gen/{to}/{}", slash(rel)))
+        });
+        let rewritten = if let Some(redrawn) = redrawn {
+            redrawn
+        } else if let Ok(rel) = abs.strip_prefix(&self.target_root) {
             format!("/target/{}", slash(rel))
         } else if let Ok(rel) = abs.strip_prefix(&self.workspace_root) {
             format!("/workspace/{}", slash(rel))
@@ -605,6 +633,45 @@ mod tests {
         // images are inputs once
         let svgs = a.inputs.iter().filter(|p| p.ends_with("a.svg")).count();
         assert_eq!(svgs, 1);
+    }
+
+    #[test]
+    fn redrawn_images_point_at_the_build_copy_and_must_still_exist() {
+        let ws = Ws::new(&[
+            (
+                "docs/src/index.md",
+                "![w](../assets/generated/wavedrom/clk.svg) <img src='../assets/generated/wavedrom/clk-2.svg'>\n![d](../assets/generated/drawio/n.svg)\n```\n![w](../assets/generated/wavedrom/clk.svg)\n```\n",
+            ),
+            ("docs/assets/generated/wavedrom/clk.svg", "<svg/>"),
+            ("docs/assets/generated/wavedrom/clk-2.svg", "<svg/>"),
+            ("docs/assets/generated/drawio/n.svg", "<svg/>"),
+        ]);
+        let target = ws.root.join("docs");
+        let dir = target.join("assets/generated/wavedrom");
+        let entry = target.join("src/index.md");
+        let source = Source {
+            entry: &entry,
+            target_root: &target,
+            workspace_root: &ws.root,
+        };
+        let redraw = Redraw {
+            dir: &dir,
+            to: "wavedrom",
+        };
+        let a = assemble_redrawn(&source, Some(redraw)).unwrap();
+        let lines: Vec<&str> = a.text.lines().collect();
+        assert_eq!(
+            lines[0],
+            "![w](/gen/wavedrom/clk.svg) <img src='/gen/wavedrom/clk-2.svg'>"
+        );
+        // Only that directory is redirected; a fence keeps its text.
+        assert_eq!(lines[1], "![d](/target/assets/generated/drawio/n.svg)");
+        assert_eq!(lines[3], "![w](../assets/generated/wavedrom/clk.svg)");
+
+        // The image is still checked where the Markdown names it.
+        fs::remove_file(dir.join("clk.svg")).unwrap();
+        let err = assemble_redrawn(&source, Some(redraw)).unwrap_err();
+        assert_eq!(codes_of(&err), [codes::E_DOC_IMAGE_NOT_FOUND]);
     }
 
     #[test]

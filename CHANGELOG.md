@@ -2,6 +2,18 @@
 
 All notable changes to Puzzle are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, a minor version may change behaviour.
 
+## Unreleased
+
+### Fixed
+
+- WaveDrom diagrams follow a document's front matter `color-theme`. They were drawn before the document was read, so a document that chose its own colour theme got WaveDrom figures in the profile's. A build now draws the WaveDrom SVGs a document shows in that document's colours, into `.puzzle/<id>/diagrams/wavedrom/`, and points the document's image lines there. `assets/generated/wavedrom/<name>.svg` is still written, in the colours of the profile, as `puzzle assets` draws it.
+- Diagrams no longer carry colours that belong to no palette. The `accent`, `fixed` and `muted` regions of a memory map and its gaps were fixed greys, the fills of WaveDrom's data boxes (wave characters `2` to `9`) were wavedrom's pastels, the transport chips, the response and parameter statuses and the example block of an `apidoc` table in HTML were fixed hues, and an XY chart with several series drew them in a red hue in a greyscale palette. They are now mixes of the palette's colours, and in the `mono` colour theme every colour of every diagram, SVG and HTML, is a grey.
+
+### Changed
+
+- The palette that draws the diagrams carries the colour theme's alert colours and code fill. In an `apidoc` table in HTML, `2xx` and `Required` take the `tip` colour, `3xx` and `Optional` the `note` colour, `4xx` the `warning` colour and `5xx` the `caution` colour; each transport chip is a tint of one of the palette's colours; an example sits on a wash of the `code` colour instead of a dark block; and the text uses the document's body and code fonts instead of `system-ui`.
+- With the default (blue) colour theme the drawings change a little: the memory map regions are tints of the palette's colours (`accent` of the accent, `note`, `warn` and `error` of the `tip`, `warning` and `caution` colours, `fixed` and `muted` of `mute`) and the gaps between them a faint wash of `mute`; the data boxes of a WaveDrom diagram are tints of the palette; the apidoc HTML has the colours above. Mermaid, packet, register map, DIP switch and the SVG of `apidoc` are as before.
+
 ## 0.1.6 - 2026-12-09
 
 ### Added

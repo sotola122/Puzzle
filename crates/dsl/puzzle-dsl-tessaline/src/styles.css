@@ -26,12 +26,56 @@
   --if-warn-text: #c2410c;
   --if-danger-bg: #fef2f2;
   --if-danger-text: #b91c1c;
+  --if-success-border: #c1efd2;
+  --if-info-border: #c8dcfc;
+  --if-warn-border: #fdd8be;
+  --if-danger-border: #fbcbcb;
+  --if-chip-border: #d8d9fc;
+  --if-soft-border: #e1e5eb;
+  --if-example-bg: #0f172a;
+  --if-example-text: #e5e7eb;
+  --if-chip-http-bg: #ecfdf5;
+  --if-chip-http-text: #047857;
+  --if-chip-http-border: #a7f3d0;
+  --if-chip-mqtt-bg: #eff6ff;
+  --if-chip-mqtt-text: #1d4ed8;
+  --if-chip-mqtt-border: #bfdbfe;
+  --if-chip-webhook-bg: #fff7ed;
+  --if-chip-webhook-text: #c2410c;
+  --if-chip-webhook-border: #fed7aa;
+  --if-chip-websocket-bg: #f5f3ff;
+  --if-chip-websocket-text: #6d28d9;
+  --if-chip-websocket-border: #ddd6fe;
+  --if-chip-sse-bg: #f0fdfa;
+  --if-chip-sse-text: #0f766e;
+  --if-chip-sse-border: #99f6e4;
+  --if-chip-kafka-bg: #fdf2f8;
+  --if-chip-kafka-text: #be185d;
+  --if-chip-kafka-border: #fbcfe8;
+  --if-chip-amqp-bg: #fefce8;
+  --if-chip-amqp-text: #a16207;
+  --if-chip-amqp-border: #fde68a;
+  --if-chip-grpc-bg: #eef2ff;
+  --if-chip-grpc-text: #4338ca;
+  --if-chip-grpc-border: #c7d2fe;
+  --if-chip-graphql-bg: #fdf4ff;
+  --if-chip-graphql-text: #a21caf;
+  --if-chip-graphql-border: #f5d0fe;
+  --if-chip-jsonrpc-bg: #f8fafc;
+  --if-chip-jsonrpc-text: #334155;
+  --if-chip-jsonrpc-border: #cbd5e1;
+  --if-chip-file-bg: #ecfeff;
+  --if-chip-file-text: #0e7490;
+  --if-chip-file-border: #a5f3fc;
+  --if-chip-cloudevents-bg: #f0fdf4;
+  --if-chip-cloudevents-text: #15803d;
+  --if-chip-cloudevents-border: #bbf7d0;
+  --if-chip-ble-gatt-bg: #f0fdfa;
+  --if-chip-ble-gatt-text: #115e59;
+  --if-chip-ble-gatt-border: #5eead4;
   --if-radius: 12px;
-  --if-font:
-    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --if-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-    monospace;
+  --if-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --if-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
 .if-spec {
@@ -77,13 +121,13 @@
 }
 
 .if-chip {
-  border: 1px solid rgba(99, 102, 241, 0.25);
+  border: 1px solid var(--if-chip-border);
   background: var(--if-chip-bg);
   color: var(--if-chip-text);
 }
 
 .if-badge {
-  border: 1px solid rgba(148, 163, 184, 0.28);
+  border: 1px solid var(--if-soft-border);
   background: var(--if-badge-bg);
   color: var(--if-badge-text);
 }
@@ -95,7 +139,7 @@
 .if-badge--example-role {
   background: var(--if-bg-soft);
   color: var(--if-muted);
-  border-color: rgba(102, 112, 133, 0.24);
+  border-color: var(--if-soft-border);
 }
 
 .if-badge--required,
@@ -103,105 +147,105 @@
 .if-status--2xx {
   background: var(--if-success-bg);
   color: var(--if-success-text);
-  border-color: rgba(34, 197, 94, 0.28);
+  border-color: var(--if-success-border);
 }
 
 .if-badge--optional,
 .if-status--3xx {
   background: var(--if-info-bg);
   color: var(--if-info-text);
-  border-color: rgba(59, 130, 246, 0.28);
+  border-color: var(--if-info-border);
 }
 
 .if-status--4xx,
 .if-badge--retryable-no {
   background: var(--if-warn-bg);
   color: var(--if-warn-text);
-  border-color: rgba(249, 115, 22, 0.28);
+  border-color: var(--if-warn-border);
 }
 
 .if-status--5xx {
   background: var(--if-danger-bg);
   color: var(--if-danger-text);
-  border-color: rgba(239, 68, 68, 0.28);
+  border-color: var(--if-danger-border);
 }
 
 .if-status--default {
   background: var(--if-bg-soft);
   color: var(--if-muted);
-  border-color: rgba(148, 163, 184, 0.24);
+  border-color: var(--if-soft-border);
 }
 
 .if-badge--retryable-unspecified {
   background: var(--if-bg-soft);
   color: var(--if-muted);
-  border-color: rgba(148, 163, 184, 0.24);
+  border-color: var(--if-soft-border);
 }
 
 .if-chip--http {
-  background: #ecfdf5;
-  color: #047857;
-  border-color: #a7f3d0;
+  background: var(--if-chip-http-bg);
+  color: var(--if-chip-http-text);
+  border-color: var(--if-chip-http-border);
 }
 .if-chip--mqtt {
-  background: #eff6ff;
-  color: #1d4ed8;
-  border-color: #bfdbfe;
+  background: var(--if-chip-mqtt-bg);
+  color: var(--if-chip-mqtt-text);
+  border-color: var(--if-chip-mqtt-border);
 }
 .if-chip--webhook {
-  background: #fff7ed;
-  color: #c2410c;
-  border-color: #fed7aa;
+  background: var(--if-chip-webhook-bg);
+  color: var(--if-chip-webhook-text);
+  border-color: var(--if-chip-webhook-border);
 }
 .if-chip--websocket {
-  background: #f5f3ff;
-  color: #6d28d9;
-  border-color: #ddd6fe;
+  background: var(--if-chip-websocket-bg);
+  color: var(--if-chip-websocket-text);
+  border-color: var(--if-chip-websocket-border);
 }
 .if-chip--sse {
-  background: #f0fdfa;
-  color: #0f766e;
-  border-color: #99f6e4;
+  background: var(--if-chip-sse-bg);
+  color: var(--if-chip-sse-text);
+  border-color: var(--if-chip-sse-border);
 }
 .if-chip--kafka {
-  background: #fdf2f8;
-  color: #be185d;
-  border-color: #fbcfe8;
+  background: var(--if-chip-kafka-bg);
+  color: var(--if-chip-kafka-text);
+  border-color: var(--if-chip-kafka-border);
 }
 .if-chip--amqp {
-  background: #fefce8;
-  color: #a16207;
-  border-color: #fde68a;
+  background: var(--if-chip-amqp-bg);
+  color: var(--if-chip-amqp-text);
+  border-color: var(--if-chip-amqp-border);
 }
 .if-chip--grpc {
-  background: #eef2ff;
-  color: #4338ca;
-  border-color: #c7d2fe;
+  background: var(--if-chip-grpc-bg);
+  color: var(--if-chip-grpc-text);
+  border-color: var(--if-chip-grpc-border);
 }
 .if-chip--graphql {
-  background: #fdf4ff;
-  color: #a21caf;
-  border-color: #f5d0fe;
+  background: var(--if-chip-graphql-bg);
+  color: var(--if-chip-graphql-text);
+  border-color: var(--if-chip-graphql-border);
 }
 .if-chip--jsonrpc {
-  background: #f8fafc;
-  color: #334155;
-  border-color: #cbd5e1;
+  background: var(--if-chip-jsonrpc-bg);
+  color: var(--if-chip-jsonrpc-text);
+  border-color: var(--if-chip-jsonrpc-border);
 }
 .if-chip--file {
-  background: #ecfeff;
-  color: #0e7490;
-  border-color: #a5f3fc;
+  background: var(--if-chip-file-bg);
+  color: var(--if-chip-file-text);
+  border-color: var(--if-chip-file-border);
 }
 .if-chip--cloudevents {
-  background: #f0fdf4;
-  color: #15803d;
-  border-color: #bbf7d0;
+  background: var(--if-chip-cloudevents-bg);
+  color: var(--if-chip-cloudevents-text);
+  border-color: var(--if-chip-cloudevents-border);
 }
 .if-chip--ble-gatt {
-  background: #f0fdfa;
-  color: #115e59;
-  border-color: #5eead4;
+  background: var(--if-chip-ble-gatt-bg);
+  color: var(--if-chip-ble-gatt-text);
+  border-color: var(--if-chip-ble-gatt-border);
 }
 
 .if-spec__title,
@@ -486,8 +530,8 @@
   overflow-x: auto;
   border: 1px solid var(--if-border);
   border-radius: 8px;
-  background: #0f172a;
-  color: #e5e7eb;
+  background: var(--if-example-bg);
+  color: var(--if-example-text);
 }
 
 .if-example-card {

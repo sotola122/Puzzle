@@ -617,7 +617,7 @@ fn the_styles_are_named_on_main_and_the_default_adds_no_markup_to_code() {
     let html = fx.render(CODE);
     assert!(
         html.contains(
-            "<main class=\"doc-body\" data-alert=\"bar\" data-code=\"box\" data-table=\"rule\">"
+            "<main class=\"doc-body\" data-alert=\"bar\" data-code=\"box\" data-table=\"rule\" data-heading=\"rule\" data-chapter-break data-caption=\"label\" data-caption-position=\"below\" data-quote=\"native\" data-list=\"native\">"
         ),
         "{html}"
     );
@@ -631,12 +631,64 @@ fn the_styles_are_named_on_main_and_the_default_adds_no_markup_to_code() {
 }
 
 #[test]
+fn the_new_styles_are_named_on_main_and_a_chapter_that_does_not_start_a_page_has_no_mark() {
+    use puzzle_theme::{CaptionPosition, CaptionStyle, HeadingStyle, ListStyle, QuoteStyle};
+    let mut fx = Fx::new();
+    fx.inputs.components.heading = HeadingStyle::Side;
+    fx.inputs.components.chapter_break = false;
+    fx.inputs.components.caption = CaptionStyle::Strip;
+    fx.inputs.components.caption_position = CaptionPosition::Above;
+    fx.inputs.components.quote = QuoteStyle::Mark;
+    fx.inputs.components.list = ListStyle::Dash;
+    let html = fx.render("");
+    assert!(
+        html.contains(
+            "data-heading=\"side\" data-caption=\"strip\" data-caption-position=\"above\" data-quote=\"mark\" data-list=\"dash\">"
+        ),
+        "{html}"
+    );
+    // The attribute is in the stylesheet too; look at the tag.
+    let main = &html[html.find("<main ").unwrap()..];
+    assert!(!main[..main.find('>').unwrap()].contains("data-chapter-break"));
+}
+
+#[test]
+fn the_shared_stylesheet_draws_every_heading_caption_quote_and_list_style() {
+    use puzzle_theme::{CaptionStyle, HeadingStyle, ListStyle, QuoteStyle};
+    let fx = Fx::new();
+    let css = fx.theme.component_css();
+    let groups: [(&str, Vec<&str>); 4] = [
+        ("heading", HeadingStyle::names()),
+        ("caption", CaptionStyle::names()),
+        ("quote", QuoteStyle::names()),
+        ("list", ListStyle::names()),
+    ];
+    for (family, names) in groups {
+        for name in names {
+            // `native`, the default caption and the plain heading draw nothing of their own.
+            if name == "native"
+                || (family == "caption" && name == "label")
+                || (family == "heading" && name == "plain")
+            {
+                continue;
+            }
+            assert!(
+                css.contains(&format!("[data-{family}=\"{name}\"]")),
+                "components.css has no rule for {family} {name}"
+            );
+        }
+    }
+    assert!(css.contains("[data-chapter-break]"));
+    assert!(css.contains("[data-caption-position=\"above\"]"));
+}
+
+#[test]
 fn line_numbers_wrap_each_line_and_the_label_names_the_language() {
     let mut fx = Fx::new();
     fx.inputs.components.line_numbers.html = true;
     fx.inputs.components.language_label = true;
     let html = fx.render(CODE);
-    assert!(html.contains("<main class=\"doc-body\" data-alert=\"bar\" data-code=\"box\" data-code-numbers data-table=\"rule\">"));
+    assert!(html.contains("<main class=\"doc-body\" data-alert=\"bar\" data-code=\"box\" data-code-numbers data-table=\"rule\" data-heading=\"rule\""));
     // Two lines of the Rust block and two of the block without a language.
     assert_eq!(html.matches("<span class=\"ln\">").count(), 4);
     // Only the block with a language gets the label, once.

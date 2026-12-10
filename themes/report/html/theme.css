@@ -236,88 +236,35 @@ body {
 }
 
 
-/* ---- 5. headings ------------------------------------------------------------------------ */
-
-/* A chapter opens with a big number over a short rule; a section's number hangs in the margin
-   beside a thin accent rule. */
-h2,
-h3,
-h4,
-h5,
-h6 {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  line-height: 1.3;
-  break-after: avoid;
-  scroll-margin-top: 6mm;
-}
-
-.sec-num {
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-}
-
-h2 {
-  margin: 22mm 0 8mm;
-  font-size: 1.9em;
-}
-
-h2 .sec-num {
-  display: block;
-  margin-bottom: 3mm;
-  padding-bottom: 3mm;
-  border-bottom: 2.5pt solid var(--ink);
-  width: fit-content;
-  padding-right: 6mm;
-  font-size: 2.6em;
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
-
-h3 {
-  position: relative;
-  margin: 10mm 0 3.5mm;
-  font-size: 1.3em;
-}
-
-h3 .sec-num {
-  position: absolute;
-  right: 100%;
-  margin-right: 4mm;
-  padding-right: 3mm;
-  border-right: 0.6pt solid var(--accent);
-  font-size: 0.95em;
-  white-space: nowrap;
-}
-
-h4 {
-  margin: 7mm 0 2.5mm;
-  color: var(--mute);
-  font-size: 1em;
-}
-
-h4 .sec-num {
-  margin-right: 2.5mm;
-}
-
-h5,
-h6 {
-  margin: 6mm 0 2.5mm;
-  color: var(--mute);
-  font-size: 1em;
-}
-
-h5 .sec-num,
-h6 .sec-num {
-  margin-right: 2.5mm;
-}
-
-@media (max-width: 900px) {
-  h3 .sec-num {
-    position: static;
-    margin-right: 3mm;
-  }
+/* ---- 5. headings ------------------------------------------------------------ */
+/* The look of a heading is `[theme.heading] style`, drawn by the shared components.css; this
+   design's own is `number`. Here are the values: the size of each level (a chapter is an h2), the space around
+   it, and the space after its number. */
+:root {
+  --heading-leading: 1.3;
+  --h2-size: 1.9em;
+  --h2-above: 22mm;
+  --h2-below: 8mm;
+  --h2-gap: 0mm;
+  --h3-size: 1.3em;
+  --h3-above: 10mm;
+  --h3-below: 3.5mm;
+  --h3-gap: 4mm;
+  --h4-size: 1em;
+  --h4-above: 7mm;
+  --h4-below: 2.5mm;
+  --h4-gap: 2.5mm;
+  --h4-color: var(--mute);
+  --h5-size: 1em;
+  --h5-above: 6mm;
+  --h5-below: 2.5mm;
+  --h5-gap: 2.5mm;
+  --h5-color: var(--mute);
+  --h6-size: 1em;
+  --h6-above: 6mm;
+  --h6-below: 2.5mm;
+  --h6-gap: 2.5mm;
+  --h6-color: var(--mute);
 }
 
 
@@ -360,6 +307,10 @@ a:focus-visible {
 
 a[href^="#"] {
   color: inherit;
+}
+
+:root {
+  --quote-gap: 6mm;
 }
 
 blockquote {
@@ -569,6 +520,10 @@ code {
 
 
 /* The caption sits below, centred, with the number "図 1-1" in the accent colour. */
+:root {
+  --caption-number-color: var(--accent);
+}
+
 figure {
   margin: 8mm 0;
   text-align: center;
@@ -590,12 +545,6 @@ figcaption {
   margin-top: 3mm;
   font-size: 0.857em;
   line-height: 1.5;
-}
-
-.fig-num {
-  margin-right: 3mm;
-  color: var(--accent);
-  font-weight: 700;
 }
 
 img {
@@ -682,11 +631,6 @@ a.footnote-back {
   .doc-header,
   .doc-body {
     max-width: none;
-  }
-
-  h2 {
-    margin-top: 0;
-    break-before: page;
   }
 
   .table-wrapper.table-landscape {

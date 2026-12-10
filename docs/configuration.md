@@ -105,8 +105,14 @@ Values for the cover and the page footer.
 | `code.line-numbers` | true or false | the design's | Number the lines of a code block, in the PDF and the HTML |
 | `code.language-label` | true or false | `false` | Show the language of a code block in a corner of it |
 | `table.style` | text | the design's | The table style: `rule`, `grid`, `zebra` or `band` |
+| `heading.style` | text | the design's | The heading style: `rule`, `underline`, `panel`, `number`, `chapter`, `block`, `side` or `plain` |
+| `heading.chapter-break` | true or false | the design's | Whether a chapter starts a new page, in the PDF and when the HTML is printed. `true` in every design but `@puzzle/datasheet` |
+| `caption.style` | text | `label` | The figure caption style: `label`, `plain`, `left` or `strip` |
+| `caption.position` | text | `below` | `below` or `above` the figure |
+| `quote.style` | text | `native` | The block quote style: `native` (the design's own), `bar`, `indent`, `mark` or `box` |
+| `list.style` | text | `native` | The list style: `native` (the design's own), `dot`, `dash`, `square` or `plain` |
 
-The last five are written as the tables `[theme.alert]`, `[theme.code]` and `[theme.table]` and are described in [Themes](themes.md#component-styles). An unknown style is `E_THEME_STYLE_UNKNOWN`. They are the only part of `[theme]` an [overlay](#overlays) may contain, and an overlay writes them key by key.
+The `style`, `chapter-break` and `position` keys are written as the tables `[theme.alert]`, `[theme.code]`, `[theme.table]`, `[theme.heading]`, `[theme.caption]`, `[theme.quote]` and `[theme.list]` and are described in [Themes](themes.md#component-styles). An unknown style is `E_THEME_STYLE_UNKNOWN`. They are the only part of `[theme]` an [overlay](#overlays) may contain, and an overlay writes them key by key.
 
 ### `[fonts]`
 

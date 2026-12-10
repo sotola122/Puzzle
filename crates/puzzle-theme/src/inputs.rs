@@ -54,7 +54,7 @@ pub struct TemplateInputs {
     /// 0..=5; 0 leaves heading numbers out.
     pub number_depth: u8,
     pub fonts: FontFamilies,
-    /// How alerts, code blocks and tables are drawn: the design's defaults, with the profile's
+    /// How the components are drawn: the design's defaults, with the profile's
     /// choice applied by the caller.
     pub components: ComponentStyles,
 }

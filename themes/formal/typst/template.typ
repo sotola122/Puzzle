@@ -17,9 +17,14 @@
 #import "components/alert.typ": alert, alert-setup
 #import "components/code.typ": code-look
 #import "components/table.typ": table-block, table-look
+#import "components/heading.typ": chapter-prefix-width, heading-look
+#import "components/caption.typ": caption-look
+#import "components/quote.typ": quote-look
+#import "components/list.typ": list-look
 
-// The alert, code and table styles (`[theme.alert]`, `[theme.code]`, `[theme.table]` of the
-// profile) are drawn by components/; this file gives them the sizes and spacing of the design.
+// The styles of the components (`[theme.alert]`, `[theme.code]`, `[theme.table]`, `[theme.heading]`,
+// `[theme.caption]`, `[theme.quote]`, `[theme.list]` of the profile) are drawn by components/; this
+// file gives them the sizes and spacing of the design.
 // Its own alerts (`box`) tell the kinds apart by the border, so every kind is in ink.
 
 #let template(
@@ -50,7 +55,7 @@
   number-depth: 4, // 0 leaves heading numbers out
   fonts: (body: ("Noto Serif CJK JP",), heading: ("Noto Sans CJK JP",), mono: ("Intel One Mono",)),
   colors: none, // every colour role (see themes/_colors)
-  components: (alert: "box", code: (style: "box", line-numbers: true, language-label: false), table: "grid"), // see components/
+  components: (alert: "box", code: (style: "box", line-numbers: true, language-label: false), table: "grid", heading: (style: "underline", chapter-break: true), caption: (style: "label", position: "below"), quote: "native", list: "native"), // see components/
   body,
 ) = {
   let sans = fonts.heading
@@ -136,63 +141,26 @@
   )
 
   // Headings: the number sits on the heading's own line, in the heading's ink.
-  set heading(numbering: if number-depth > 0 { (..n) => if n.pos().len() <= number-depth { numbering("1.1", ..n) } } else { none })
-  let number = context counter(heading).display("1.1")
-  let numbered(it) = it.numbering != none and it.level <= number-depth
-  show heading: set text(font: sans, weight: "bold")
-  show heading: set par(justify: false, leading: 0.5em)
-  show heading.where(level: 1): it => {
-    pagebreak(weak: true)
-    counter(figure.where(kind: image)).update(0)
-    block(width: 100%, above: 0pt, below: 8mm, sticky: true, stroke: (bottom: 0.7pt + ink), inset: (bottom: 3mm), {
-      set text(size: 17pt)
-      if numbered(it) {
-        number
-        h(5mm)
-      }
-      it.body
-    })
-  }
-  show heading.where(level: 2): it => block(
-    width: 100%,
-    above: 9mm,
-    below: 4mm,
-    sticky: true,
-    stroke: (bottom: 0.3pt + hair),
-    inset: (bottom: 2mm),
-    {
-      set text(size: 12.5pt)
-      if numbered(it) {
-        number
-        h(4mm)
-      }
-      it.body
-    },
+  show: heading-look.with(
+    style: components.heading.style,
+    chapter-break: components.heading.chapter-break,
+    number-depth: number-depth,
+    colors: colors,
+    accent: accent,
+    tokens: (
+      font: fonts.heading,
+      sizes: (17pt, 12.5pt, 11pt, 10.5pt, 10pt),
+      above: (none, 9mm, 7mm, 6mm, 5mm),
+      below: (8mm, 4mm, 3mm, 3mm, 2mm),
+      gap: (5mm, 4mm, 3mm, 2.5mm, 2.5mm),
+      chapter-top: 0pt,
+      chapter-gap: 16mm,
+      number-max: 5,
+      muted-from: 9,
+      leading: 0.5em,
+      margin-left: 25mm,
+    ),
   )
-  show heading.where(level: 3): it => block(width: 100%, above: 7mm, below: 3mm, sticky: true, {
-    set text(size: 11pt)
-    if numbered(it) {
-      number
-      h(3mm)
-    }
-    it.body
-  })
-  show heading.where(level: 4): it => block(above: 6mm, below: 3mm, sticky: true, {
-    set text(size: 10.5pt)
-    if numbered(it) {
-      number
-      h(2.5mm)
-    }
-    it.body
-  })
-  show heading.where(level: 5): it => block(above: 5mm, below: 2mm, sticky: true, {
-    set text(size: 10pt)
-    if numbered(it) {
-      number
-      h(2.5mm)
-    }
-    it.body
-  })
 
   // Table of contents: every entry has dotted leaders and its page number; chapters are bold.
   let toc-entry(it, indent, width, weight, above) = link(it.element.location(), block(
@@ -209,26 +177,27 @@
       it.page()
     },
   ))
-  show outline.entry.where(level: 1): it => toc-entry(it, 0mm, 9mm, "bold", 3.6mm)
+  show outline.entry.where(level: 1): it => toc-entry(it, 0mm, chapter-prefix-width(components.heading.style, 9mm), "bold", 3.6mm)
   show outline.entry.where(level: 2): it => toc-entry(it, 9mm, 11mm, "regular", 1.8mm)
   show outline.entry.where(level: 3): it => toc-entry(it, 20mm, 13mm, "regular", 1.6mm)
   show outline.entry.where(level: 4): it => toc-entry(it, 33mm, 15mm, "regular", 1.6mm)
   show outline.entry.where(level: 5): it => toc-entry(it, 48mm, 17mm, "regular", 1.6mm)
 
   // Figures: the caption sits below, numbered per chapter. Tables carry neither a caption nor a number.
-  set figure(gap: 3mm, numbering: (..n) => context [#counter(heading).get().first()-#n.pos().first()])
+  set figure(numbering: (..n) => context [#counter(heading).get().first()-#n.pos().first()])
   show figure.where(kind: image): set figure(supplement: [図])
-  show figure: set block(width: 100%, above: 7mm, below: 7mm)
-  show figure.caption: it => block(width: 100%, {
-    set par(justify: false)
-    set align(center)
-    set text(size: 9pt)
-    text(font: sans, weight: "bold", [#it.supplement #context it.counter.display(it.numbering)])
-    if it.body != [] {
-      h(3mm)
-      ltrim(it.body)
-    }
-  })
+  show: caption-look.with(style: components.caption.style, position: components.caption.position, colors: colors, accent: accent, tokens: (
+    gap: 3mm,
+    number-gap: 3mm,
+    above: 7mm,
+    below: 7mm,
+    size: 9pt,
+    align: center,
+    justify: false,
+    number-color: ink,
+    number-font: sans,
+    title-color: ink,
+  ))
 
   show: table-look.with(style: components.table, colors: colors, tokens: (
     inset: (x: 5pt, y: 4.5pt),
@@ -262,8 +231,10 @@
   }
 
   // Lists, links, footnotes
-  set list(marker: [•], indent: 2mm, body-indent: 3mm)
-  set enum(indent: 2mm, body-indent: 3mm)
+  set list(marker: [•], indent: 2mm, body-indent: 3mm) if components.list == "native"
+  set enum(indent: 2mm, body-indent: 3mm) if components.list == "native"
+  show: list-look.with(style: components.list, colors: colors, accent: accent, tokens: (indent: 2mm, body-indent: 3mm))
+  show: quote-look.with(style: components.quote, colors: colors, accent: accent, font: fonts.heading)
   show link: it => if type(it.dest) == str { text(fill: accent, underline(stroke: 0.4pt, offset: 1.5pt, it)) } else { it }
   set footnote.entry(separator: line(length: 24mm, stroke: 0.4pt + ink), clearance: 3mm, gap: 2mm)
   show footnote.entry: set text(size: 8.5pt)

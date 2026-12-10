@@ -3967,6 +3967,7 @@ name = "puzzle-pdf"
 version = "0.1.7"
 dependencies = [
  "comemo",
+ "lopdf",
  "pdf_oxide",
  "puzzle-diag",
  "puzzle-theme",

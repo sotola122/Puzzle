@@ -5,9 +5,14 @@
 #import "components/alert.typ": alert, alert-setup
 #import "components/code.typ": code-look
 #import "components/table.typ": table-block, table-look
+#import "components/heading.typ": chapter-prefix-width, heading-look
+#import "components/caption.typ": caption-look
+#import "components/quote.typ": quote-look
+#import "components/list.typ": list-look
 
-// The alert, code and table styles (`[theme.alert]`, `[theme.code]`, `[theme.table]` of the
-// profile) are drawn by components/; this file gives them the sizes and spacing of the design.
+// The styles of the components (`[theme.alert]`, `[theme.code]`, `[theme.table]`, `[theme.heading]`,
+// `[theme.caption]`, `[theme.quote]`, `[theme.list]` of the profile) are drawn by components/; this
+// file gives them the sizes and spacing of the design.
 // Its own alerts (`tab`), code and tables are black only: every kind is in ink.
 
 #let template(
@@ -16,7 +21,7 @@
   watermark: none, cover-theme: "frame", cover-ratio: (7, 3), cover-seed: 0, stamps: (),
   accent: none, accent2: none, revisions: (), features: (), colors: none, toc-depth: 3, number-depth: 4,
   fonts: (body: ("Noto Serif CJK JP",), heading: ("Noto Serif CJK JP",), mono: ("Intel One Mono",)),
-  components: (alert: "tab", code: (style: "box", line-numbers: false, language-label: false), table: "grid"), // see components/
+  components: (alert: "tab", code: (style: "box", line-numbers: false, language-label: false), table: "grid", heading: (style: "chapter", chapter-break: true), caption: (style: "label", position: "below"), quote: "native", list: "native"), // see components/
   body,
 ) = {
   // Labels and small print use the heading font: the design is a single Mincho face.
@@ -72,43 +77,47 @@
   )
 
   // Chapters read 第1章; sections 1.1, 1.1.1.
-  set heading(numbering: if number-depth > 0 { (..n) => if n.pos().len() <= number-depth { if n.pos().len() == 1 { "第" + str(n.pos().first()) + "章" } else { numbering("1.1", ..n) } } } else { none })
-  let numbered(it) = it.numbering != none and it.level <= number-depth
-  // A chapter number is drawn from three boxes, so that no space is put between 第, the digits and
-  // 章: "第3章", not "第 3 章". (A box is not text, so the CJK-Latin spacing does not reach it.)
-  let num(it) = context {
-    let n = counter(heading).at(it.location())
-    if it.level == 1 {
-      box("第") + box(str(n.first())) + box("章")
-    } else {
-      counter(heading).display(it.numbering)
-    }
-  }
-  show heading: set text(font: fonts.heading, weight: "bold")
-  show heading: set par(justify: false, leading: 0.5em)
-  show heading.where(level: 1): it => {
-    pagebreak(weak: true)
-    counter(figure.where(kind: image)).update(0)
-    block(width: 100%, above: 0pt, below: 8mm, sticky: true, stroke: (top: 1.4pt + ink, bottom: 0.4pt + ink), inset: (y: 4mm), {
-      if numbered(it) { text(size: 10.5pt, weight: "regular", num(it)); linebreak() }
-      text(size: 20pt, it.body)
-    })
-  }
-  show heading.where(level: 2): it => block(width: 100%, above: 9mm, below: 4mm, sticky: true, stroke: (left: 2.5pt + ink), inset: (left: 3mm), text(size: 13pt, { if numbered(it) { num(it); h(3.5mm) }; it.body }))
-  show heading.where(level: 3): it => block(above: 7mm, below: 3mm, sticky: true, text(size: 11pt, { if numbered(it) { num(it); h(3mm) }; it.body }))
-  show heading.where(level: 4): it => block(above: 6mm, below: 2.5mm, sticky: true, text(size: 10pt, { if numbered(it) { num(it); h(2.5mm) }; it.body }))
-  show heading.where(level: 5): it => block(above: 5mm, below: 2mm, sticky: true, text(size: 10pt, it.body))
+  show: heading-look.with(
+    style: components.heading.style,
+    chapter-break: components.heading.chapter-break,
+    number-depth: number-depth,
+    colors: colors,
+    accent: accent,
+    tokens: (
+      font: fonts.heading,
+      sizes: (20pt, 13pt, 11pt, 10pt, 10pt),
+      above: (none, 9mm, 7mm, 6mm, 5mm),
+      below: (8mm, 4mm, 3mm, 2.5mm, 2mm),
+      gap: (3.5mm, 3.5mm, 3mm, 2.5mm, 2.5mm),
+      chapter-top: 0pt,
+      chapter-gap: 16mm,
+      number-max: 4,
+      muted-from: 9,
+      leading: 0.5em,
+      margin-left: 28mm,
+    ),
+  )
 
   show outline.entry: it => link(it.element.location(), block(above: if it.level == 1 { 3.4mm } else { 1.7mm }, below: 0pt, {
     set par(justify: false); set text(size: 9.5pt, weight: if it.level == 1 { "bold" } else { "regular" })
-    h((it.level - 1) * 8mm); box(width: if it.level == 1 { 14mm } else { 11mm }, if it.level == 1 { box("第") + box(str(counter(heading).at(it.element.location()).first())) + box("章") } else { it.prefix() }); it.body()
+    h((it.level - 1) * 8mm); box(width: if it.level == 1 { 14mm } else { 11mm }, it.prefix()); it.body()
     box(width: 1fr, inset: (x: 2mm), repeat(text(weight: "regular", fill: mute)[.], gap: 2.6pt)); it.page()
   }))
 
-  set figure(gap: 3mm, numbering: (..n) => context [#counter(heading).get().first()-#n.pos().first()])
+  set figure(numbering: (..n) => context [#counter(heading).get().first()-#n.pos().first()])
   show figure.where(kind: image): set figure(supplement: [図])
-  show figure: set block(width: 100%, above: 7mm, below: 7mm)
-  show figure.caption: it => block(width: 100%, { set par(justify: false); set align(center); set text(size: 9pt); text(font: sans, weight: "bold", [#it.supplement #context it.counter.display(it.numbering)]); if it.body != [] { h(3mm); ltrim(it.body) } })
+  show: caption-look.with(style: components.caption.style, position: components.caption.position, colors: colors, accent: accent, tokens: (
+    gap: 3mm,
+    number-gap: 3mm,
+    above: 7mm,
+    below: 7mm,
+    size: 9pt,
+    align: center,
+    justify: false,
+    number-color: ink,
+    number-font: sans,
+    title-color: ink,
+  ))
 
   show: table-look.with(style: components.table, colors: colors, tokens: (
     inset: (x: 5pt, y: 4.5pt),
@@ -131,8 +140,10 @@
   )
   show raw.where(block: false): it => context { show code-run: code-breaks; set text(size: text.size * 0.9 / 0.8); highlight(fill: code-fill, radius: 0pt, extent: 1.2pt, top-edge: "ascender", bottom-edge: "descender", it) }
 
-  set list(marker: [・], indent: 2mm, body-indent: 2mm)
-  set enum(indent: 2mm, body-indent: 3mm)
+  set list(marker: [・], indent: 2mm, body-indent: 2mm) if components.list == "native"
+  set enum(indent: 2mm, body-indent: 3mm) if components.list == "native"
+  show: list-look.with(style: components.list, colors: colors, accent: accent, tokens: (indent: 2mm, body-indent: 3mm))
+  show: quote-look.with(style: components.quote, colors: colors, accent: accent, font: fonts.heading)
   show link: it => if type(it.dest) == str { underline(stroke: 0.4pt, offset: 1.5pt, it) } else { it }
   show footnote.entry: set text(size: 8.5pt)
 

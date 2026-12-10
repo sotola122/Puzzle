@@ -1,4 +1,5 @@
-//! The component styles (alerts, code blocks, tables) in every design: each style compiles in
+//! The component styles (alerts, code blocks, tables) in every design (the headings, captions,
+//! quotes and lists are in `styles.rs`): each style compiles in
 //! each of them without a warning, one style changes only its own component, and long alerts and
 //! long code blocks flow across pages in every style. Only the bundled fonts are used.
 #![allow(
@@ -256,7 +257,7 @@ fn main_typ_names_the_styles_and_only_the_dark_style_brings_colours() {
     let main = render(&theme, base, "m-0", ALERTS).main;
     assert!(
         main.contains(
-            "components: (alert: \"bar\", code: (style: \"box\", line-numbers: true, language-label: false), table: \"rule\")"
+            "components: (alert: \"bar\", code: (style: \"box\", line-numbers: true, language-label: false), table: \"rule\", heading: (style: \"rule\", chapter-break: true), caption: (style: \"label\", position: \"below\"), quote: \"native\", list: \"native\")"
         ),
         "main.typ lacks the default components"
     );

@@ -88,8 +88,9 @@ fn fonts(f: &FontFamilies) -> String {
     )
 }
 
-/// The styles of the components as a dictionary: `alert`, `table` and `code` (with the numbering
-/// and the label, and the colours of the dark style when that is the style).
+/// The styles of the components as a dictionary: `alert`, `table`, `quote` and `list` by name,
+/// `heading` and `caption` with their options, and `code` (with the numbering and the label, and
+/// the colours of the dark style when that is the style).
 fn components(i: &puzzle_theme::TemplateInputs) -> String {
     let c = &i.components;
     let mut code = format!(
@@ -110,9 +111,15 @@ fn components(i: &puzzle_theme::TemplateInputs) -> String {
         );
     }
     format!(
-        "(alert: \"{}\", code: ({code}), table: \"{}\")",
+        "(alert: \"{}\", code: ({code}), table: \"{}\", heading: (style: \"{}\", chapter-break: {}), caption: (style: \"{}\", position: \"{}\"), quote: \"{}\", list: \"{}\")",
         c.alert.name(),
-        c.table.name()
+        c.table.name(),
+        c.heading.name(),
+        c.chapter_break,
+        c.caption.name(),
+        c.caption_position.name(),
+        c.quote.name(),
+        c.list.name()
     )
 }
 
@@ -268,7 +275,7 @@ mod tests {
   toc-depth: 3,
   number-depth: 4,
   fonts: (body: ("Inter", "Noto Sans CJK JP"), heading: ("Inter", "Noto Sans CJK JP"), mono: ("Intel One Mono", "Noto Sans Mono CJK JP")),
-  components: (alert: "bar", code: (style: "box", line-numbers: true, language-label: false), table: "rule"),
+  components: (alert: "bar", code: (style: "box", line-numbers: true, language-label: false), table: "rule", heading: (style: "rule", chapter-break: true), caption: (style: "label", position: "below"), quote: "native", list: "native"),
 )
 
 = X

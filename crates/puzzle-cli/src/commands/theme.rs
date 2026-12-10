@@ -5,7 +5,10 @@ use std::process::ExitCode;
 
 use puzzle_config::{ComponentEdit, ThemeSelection};
 use puzzle_diag::{Diagnostic, Diagnostics, codes};
-use puzzle_theme::{AlertStyle, CodeStyle, TableStyle, Theme};
+use puzzle_theme::{
+    AlertStyle, CaptionStyle, CodeStyle, ComponentStyles, HeadingStyle, ListStyle, QuoteStyle,
+    TableStyle, Theme,
+};
 
 use crate::args::{ThemeArgs, ThemeCommand};
 use crate::ctx::Ctx;
@@ -22,18 +25,23 @@ pub fn run(ctx: &Ctx, args: &ThemeArgs) -> ExitCode {
             id,
             cover,
             colors,
-            alert,
-            code,
-            table,
+            styles,
         } => use_theme(
             ctx,
             Change {
                 theme: id.as_deref().map(reference),
                 cover: cover.clone(),
                 colors: colors.clone(),
-                alert: alert.clone(),
-                code: code.clone(),
-                table: table.clone(),
+                styles: [
+                    &styles.alert,
+                    &styles.code,
+                    &styles.table,
+                    &styles.heading,
+                    &styles.caption,
+                    &styles.quote,
+                    &styles.list,
+                ]
+                .map(Clone::clone),
             },
         ),
     };
@@ -56,6 +64,108 @@ fn resolve(ctx: &Ctx, reference: &str) -> Result<Theme, Diagnostics> {
     puzzle_theme::resolve(reference, &ctx.dir)
 }
 
+/// A family of component styles as the profile (`[theme.<key>] style`) and the command line
+/// (`--<key>`) name it.
+struct Family {
+    key: &'static str,
+    /// What `theme list` calls the group, and what the prompt of `theme use` calls it.
+    title: &'static str,
+    /// Every style: its name and what it looks like.
+    styles: fn() -> Vec<(&'static str, &'static str)>,
+    /// Whether a style of this name exists.
+    check: fn(&str) -> Result<(), Diagnostics>,
+    /// The design's default.
+    default: fn(&ComponentStyles) -> &'static str,
+}
+
+/// The families, in the order of `Change::styles` and of the listing.
+const FAMILIES: [Family; 7] = [
+    Family {
+        key: "alert",
+        title: "alert",
+        styles: || {
+            AlertStyle::ALL
+                .iter()
+                .map(|s| (s.name(), s.description()))
+                .collect()
+        },
+        check: |name| AlertStyle::parse(name).map(drop),
+        default: |s| s.alert.name(),
+    },
+    Family {
+        key: "code",
+        title: "code",
+        styles: || {
+            CodeStyle::ALL
+                .iter()
+                .map(|s| (s.name(), s.description()))
+                .collect()
+        },
+        check: |name| CodeStyle::parse(name).map(drop),
+        default: |s| s.code.name(),
+    },
+    Family {
+        key: "table",
+        title: "table",
+        styles: || {
+            TableStyle::ALL
+                .iter()
+                .map(|s| (s.name(), s.description()))
+                .collect()
+        },
+        check: |name| TableStyle::parse(name).map(drop),
+        default: |s| s.table.name(),
+    },
+    Family {
+        key: "heading",
+        title: "heading",
+        styles: || {
+            HeadingStyle::ALL
+                .iter()
+                .map(|s| (s.name(), s.description()))
+                .collect()
+        },
+        check: |name| HeadingStyle::parse(name).map(drop),
+        default: |s| s.heading.name(),
+    },
+    Family {
+        key: "caption",
+        title: "caption",
+        styles: || {
+            CaptionStyle::ALL
+                .iter()
+                .map(|s| (s.name(), s.description()))
+                .collect()
+        },
+        check: |name| CaptionStyle::parse(name).map(drop),
+        default: |s| s.caption.name(),
+    },
+    Family {
+        key: "quote",
+        title: "quote",
+        styles: || {
+            QuoteStyle::ALL
+                .iter()
+                .map(|s| (s.name(), s.description()))
+                .collect()
+        },
+        check: |name| QuoteStyle::parse(name).map(drop),
+        default: |s| s.quote.name(),
+    },
+    Family {
+        key: "list",
+        title: "list",
+        styles: || {
+            ListStyle::ALL
+                .iter()
+                .map(|s| (s.name(), s.description()))
+                .collect()
+        },
+        check: |name| ListStyle::parse(name).map(drop),
+        default: |s| s.list.name(),
+    },
+];
+
 fn list(ctx: &Ctx) -> Result<(), Diagnostics> {
     let p = &ctx.printer;
     p.info("designs:");
@@ -63,16 +173,18 @@ fn list(ctx: &Ctx) -> Result<(), Diagnostics> {
         let theme = resolve(ctx, &format!("{BUNDLE_PREFIX}{id}"))?;
         let tokens = theme.tokens();
         let styles = theme.component_defaults();
+        let defaults: Vec<String> = FAMILIES
+            .iter()
+            .map(|f| format!("{} {}", f.key, (f.default)(&styles)))
+            .collect();
         p.info(format!(
-            "  {}  {}  (cover themes: {}; default: {}; default colour theme: {}; default styles: alert {}, code {}, table {})",
+            "  {}  {}  (cover themes: {}; default: {}; default colour theme: {}; default styles: {})",
             theme.id(),
             tokens.name,
             theme.cover_themes().join(", "),
             tokens.default_cover,
             tokens.default_colors,
-            styles.alert.name(),
-            styles.code.name(),
-            styles.table.name()
+            defaults.join(", ")
         ));
     }
     p.info("colour themes:");
@@ -88,17 +200,21 @@ fn list(ctx: &Ctx) -> Result<(), Diagnostics> {
             r.accent2
         ));
     }
-    p.info("alert styles ([theme.alert] style, --alert):");
-    for style in AlertStyle::ALL {
-        p.info(format!("  {}  {}", style.name(), style.description()));
-    }
-    p.info("code styles ([theme.code] style, --code; line-numbers and language-label go with every style):");
-    for style in CodeStyle::ALL {
-        p.info(format!("  {}  {}", style.name(), style.description()));
-    }
-    p.info("table styles ([theme.table] style, --table):");
-    for style in TableStyle::ALL {
-        p.info(format!("  {}  {}", style.name(), style.description()));
+    for family in &FAMILIES {
+        let note = match family.key {
+            "code" => "; line-numbers and language-label go with every style",
+            "heading" => "; chapter-break says whether a chapter starts a page",
+            "caption" => "; position puts the caption below or above",
+            _ => "",
+        };
+        p.info(format!(
+            "{} styles ([theme.{key}] style, --{key}{note}):",
+            family.title,
+            key = family.key
+        ));
+        for (name, description) in (family.styles)() {
+            p.info(format!("  {name}  {description}"));
+        }
     }
     Ok(())
 }
@@ -147,13 +263,18 @@ fn show(ctx: &Ctx, id: &str) -> Result<(), Diagnostics> {
     p.info(format!("default cover: {}", t.default_cover));
     p.info(format!("default colors: {}", t.default_colors));
     let styles = theme.component_defaults();
-    p.info(format!("default alert style: {}", styles.alert.name()));
-    p.info(format!(
-        "default code style: {} (line numbers: {})",
-        styles.code.name(),
-        line_numbers(styles.line_numbers)
-    ));
-    p.info(format!("default table style: {}", styles.table.name()));
+    for family in &FAMILIES {
+        let default = (family.default)(&styles);
+        let extra = match family.key {
+            "code" => format!(" (line numbers: {})", line_numbers(styles.line_numbers)),
+            "heading" => format!(
+                " (a chapter starts a page: {})",
+                if styles.chapter_break { "yes" } else { "no" }
+            ),
+            _ => String::new(),
+        };
+        p.info(format!("default {} style: {default}{extra}", family.title));
+    }
     p.info(format!(
         "body area: {} x {} mm",
         t.page.body_width_mm, t.page.body_height_mm
@@ -183,9 +304,8 @@ struct Current {
     theme: String,
     cover: Option<String>,
     colors: Option<String>,
-    alert: Option<String>,
-    code: Option<String>,
-    table: Option<String>,
+    /// The style each family names, in the order of [`FAMILIES`].
+    styles: [Option<String>; 7],
 }
 
 fn current(text: &str) -> Result<Current, Diagnostics> {
@@ -207,9 +327,7 @@ fn current(text: &str) -> Result<Current, Diagnostics> {
         theme: string_at(&["theme"], "id").unwrap_or_else(|| ThemeSelection::default().id),
         cover: string_at(&["cover"], "theme"),
         colors: string_at(&["theme"], "colors"),
-        alert: string_at(&["theme", "alert"], "style"),
-        code: string_at(&["theme", "code"], "style"),
-        table: string_at(&["theme", "table"], "style"),
+        styles: FAMILIES.map(|f| string_at(&["theme", f.key], "style")),
     })
 }
 
@@ -219,9 +337,8 @@ struct Change {
     theme: Option<String>,
     cover: Option<String>,
     colors: Option<String>,
-    alert: Option<String>,
-    code: Option<String>,
-    table: Option<String>,
+    /// In the order of [`FAMILIES`].
+    styles: [Option<String>; 7],
 }
 
 impl Change {
@@ -229,9 +346,7 @@ impl Change {
         self.theme.is_none()
             && self.cover.is_none()
             && self.colors.is_none()
-            && self.alert.is_none()
-            && self.code.is_none()
-            && self.table.is_none()
+            && self.styles.iter().all(Option::is_none)
     }
 }
 
@@ -258,20 +373,12 @@ fn use_theme(ctx: &Ctx, change: Change) -> Result<(), Diagnostics> {
     }
     // So must a component style that is about to be written.
     let mut unknown = Diagnostics::new();
-    if let Some(name) = &change.alert
-        && let Err(d) = AlertStyle::parse(name)
-    {
-        unknown.extend(d);
-    }
-    if let Some(name) = &change.code
-        && let Err(d) = CodeStyle::parse(name)
-    {
-        unknown.extend(d);
-    }
-    if let Some(name) = &change.table
-        && let Err(d) = TableStyle::parse(name)
-    {
-        unknown.extend(d);
+    for (family, name) in FAMILIES.iter().zip(&change.styles) {
+        if let Some(name) = name
+            && let Err(d) = (family.check)(name)
+        {
+            unknown.extend(d);
+        }
     }
     if !unknown.is_empty() {
         return Err(unknown);
@@ -310,9 +417,13 @@ fn use_theme(ctx: &Ctx, change: Change) -> Result<(), Diagnostics> {
     let edited = puzzle_config::set_components(
         &edited,
         &ComponentEdit {
-            alert: change.alert.as_deref(),
-            code: change.code.as_deref(),
-            table: change.table.as_deref(),
+            alert: change.styles[0].as_deref(),
+            code: change.styles[1].as_deref(),
+            table: change.styles[2].as_deref(),
+            heading: change.styles[3].as_deref(),
+            caption: change.styles[4].as_deref(),
+            quote: change.styles[5].as_deref(),
+            list: change.styles[6].as_deref(),
         },
     )?;
     if edited != text {
@@ -331,23 +442,13 @@ fn use_theme(ctx: &Ctx, change: Change) -> Result<(), Diagnostics> {
             .or(now.colors.as_deref())
             .unwrap_or(&theme.tokens().default_colors)
     ));
-    let style = |new: &Option<String>, old: &Option<String>, default: &str| {
-        new.clone()
-            .or_else(|| old.clone())
-            .unwrap_or_else(|| default.to_owned())
-    };
-    ctx.printer.info(format!(
-        "alert style: {}",
-        style(&change.alert, &now.alert, defaults.alert.name())
-    ));
-    ctx.printer.info(format!(
-        "code style: {}",
-        style(&change.code, &now.code, defaults.code.name())
-    ));
-    ctx.printer.info(format!(
-        "table style: {}",
-        style(&change.table, &now.table, defaults.table.name())
-    ));
+    for (i, family) in FAMILIES.iter().enumerate() {
+        let name = change.styles[i]
+            .clone()
+            .or_else(|| now.styles[i].clone())
+            .unwrap_or_else(|| (family.default)(&defaults).to_owned());
+        ctx.printer.info(format!("{} style: {name}", family.title));
+    }
     Ok(())
 }
 
@@ -357,7 +458,7 @@ fn choose(ctx: &Ctx, now: &Current) -> Result<Change, Diagnostics> {
     if !(std::io::stdin().is_terminal() && std::io::stderr().is_terminal()) {
         return Err(Diagnostic::new(
             codes::E_USAGE,
-            "theme use needs a theme id, --cover, --colors, --alert, --code or --table when it is not run in a terminal",
+            "theme use needs a theme id, --cover, --colors or the style of a component (--alert, --code, --table, --heading, --caption, --quote, --list) when it is not run in a terminal",
         )
         .with_hint("puzzle theme list shows the themes")
         .into());
@@ -419,30 +520,21 @@ fn choose(ctx: &Ctx, now: &Current) -> Result<Change, Diagnostics> {
             .map(str::to_owned)
             .map_err(prompt_error)
     };
-    let alert = ask(
-        "Alert style",
-        AlertStyle::names(),
-        now.alert.as_ref(),
-        defaults.alert.name(),
-    )?;
-    let code = ask(
-        "Code style",
-        CodeStyle::names(),
-        now.code.as_ref(),
-        defaults.code.name(),
-    )?;
-    let table = ask(
-        "Table style",
-        TableStyle::names(),
-        now.table.as_ref(),
-        defaults.table.name(),
-    )?;
+    let mut styles: [Option<String>; 7] = Default::default();
+    for (i, family) in FAMILIES.iter().enumerate() {
+        let names: Vec<&'static str> = (family.styles)().into_iter().map(|(n, _)| n).collect();
+        let prompt = format!("{} style", family.title);
+        styles[i] = Some(ask(
+            &prompt,
+            names,
+            now.styles[i].as_ref(),
+            (family.default)(&defaults),
+        )?);
+    }
     Ok(Change {
         theme: Some(theme_ref),
         cover: Some(cover),
         colors: Some(colors),
-        alert: Some(alert),
-        code: Some(code),
-        table: Some(table),
+        styles,
     })
 }

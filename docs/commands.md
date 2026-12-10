@@ -178,10 +178,11 @@ Checks the Japanese prose of the sources with the rules set in `[lint]` ([Lintin
 ```text
 puzzle theme list
 puzzle theme show <ID | COLOUR THEME>
-puzzle theme use [<ID>] [--cover <NAME>] [--colors <NAME>]
+puzzle theme use [<ID>] [--cover <NAME>] [--colors <NAME>] [--alert <NAME>] [--code <NAME>] [--table <NAME>]
+                 [--heading <NAME>] [--caption <NAME>] [--quote <NAME>] [--list <NAME>]
 ```
 
-`list` prints the five bundled designs (`@puzzle/blueprint`, `@puzzle/formal`, `@puzzle/datasheet`, `@puzzle/report`, `@puzzle/classic`) with their cover themes and default colour theme, and then the eight colour themes (`blue`, `navy`, `teal`, `green`, `orange`, `charcoal`, `burgundy`, `mono`), under separate headings. `show <ID>` prints a design's cover themes, page area and fonts, and the roles of its default colour theme. `show <COLOUR THEME>` prints the colour of every role of a colour theme. A design is `@puzzle/<id>`, or just `<id>`; a colour theme is its bare name.
+`list` prints the five bundled designs (`@puzzle/blueprint`, `@puzzle/formal`, `@puzzle/datasheet`, `@puzzle/report`, `@puzzle/classic`) with their cover themes and default colour theme, and then the eight colour themes (`blue`, `navy`, `teal`, `green`, `orange`, `charcoal`, `burgundy`, `mono`), under separate headings, and then each family of component styles (alert, code, table, heading, caption, quote and list) under a heading that names its profile key and its `theme use` flag (`heading styles ([theme.heading] style, --heading)`), with every style and what it looks like. `show <ID>` prints a design's cover themes, page area and fonts, and the roles of its default colour theme. `show <COLOUR THEME>` prints the colour of every role of a colour theme. A design is `@puzzle/<id>`, or just `<id>`; a colour theme is its bare name.
 
 `use` edits `config/build-profile.toml`, keeping its comments and layout:
 

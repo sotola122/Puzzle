@@ -304,3 +304,63 @@ fn theme_use_writes_component_styles_and_refuses_unknown_ones() {
     assert!(err.contains("native, dot, dash, square, plain"), "{err}");
     assert_eq!(fs::read_to_string(&profile).unwrap(), before);
 }
+
+#[test]
+fn the_synopsis_of_every_command_in_commands_md_names_every_flag_clap_accepts() {
+    let docs = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/commands.md"
+    ))
+    .unwrap();
+    let long_flags = |help: &str| -> Vec<String> {
+        help.lines()
+            .filter(|l| l.trim_start().starts_with('-'))
+            .filter_map(|l| l.split_whitespace().find(|w| w.starts_with("--")))
+            .map(|w| w.trim_end_matches(',').to_owned())
+            .filter(|f| !["--help", "--version"].contains(&f.as_str()))
+            .collect()
+    };
+    // The options every command takes are described once, at the top of the page.
+    let global = long_flags(&stdout(&run(&["--help"])));
+    let mut checked = 0;
+    let mut lines = docs.lines().peekable();
+    while let Some(line) = lines.next() {
+        let Some(words) = line.strip_prefix("puzzle ") else {
+            continue;
+        };
+        let mut synopsis = line.to_owned();
+        // A synopsis may continue on indented lines.
+        while let Some(next) = lines.peek() {
+            if next.starts_with(' ') {
+                synopsis.push_str(next);
+                lines.next();
+            } else {
+                break;
+            }
+        }
+        // The command words before the first argument.
+        let command: Vec<&str> = words
+            .split_whitespace()
+            .take_while(|w| !w.starts_with(['[', '<', '-']))
+            .collect();
+        if command.is_empty() || command[0].starts_with(['[', '<']) {
+            continue;
+        }
+        let mut args = command.clone();
+        args.push("--help");
+        let help = stdout(&run(&args));
+        let flags: Vec<String> = long_flags(&help)
+            .into_iter()
+            .filter(|f| !global.contains(f))
+            .collect();
+        for flag in flags {
+            assert!(
+                synopsis.contains(&flag),
+                "`puzzle {}` accepts {flag}, its synopsis in docs/commands.md does not show it: {synopsis}",
+                command.join(" ")
+            );
+        }
+        checked += 1;
+    }
+    assert!(checked >= 10, "{checked} synopses found");
+}

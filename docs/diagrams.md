@@ -164,7 +164,6 @@ A `packet` fence describes a message as bytes. The first lines are keys; then on
 ````markdown
 ```packet
 title: Sensor notification
-meta: Opcode 0x1B, 12 bytes
 cols: 12
 wrap: 8
 ruler: byte
@@ -190,7 +189,7 @@ Top-level keys:
 | Key | Meaning |
 | --- | --- |
 | `title` | Required. The figure caption |
-| `meta` | A line of text under the title |
+| `meta` | Accepted and ignored: nothing is drawn from it. Put the text in the caption or in the Markdown around the figure |
 | `cols` | Required. The number of bytes in the packet. The fields must cover `B1` to `B<cols>` without gaps or overlaps |
 | `wrap` | Bytes per row: `8`, `16`, `32` or `none` |
 | `ruler` | Numbering above the fields: `field`, `byte` or `none` |
@@ -232,9 +231,7 @@ A `registermap` fence (also `register`) draws the bit fields of one register, hi
 ````markdown
 ```registermap
 title: SPI control register
-meta: 16-bit control register
 width: 16
-offset: 0x40013000
 
 [15:13] Reserved @muted role=rsvd
 [12:10] BaudDiv = 3 @data role=baud
@@ -250,9 +247,8 @@ offset: 0x40013000
 | Key | Meaning |
 | --- | --- |
 | `title` | The figure caption. Default `Register` |
-| `meta` | A line of text under the title |
+| `meta`, `offset` | Accepted and ignored: nothing is drawn from them. Put the address in the caption or in the Markdown around the figure |
 | `width` | Register width in bits. Default `32` |
-| `offset` | Address of the register, added to the meta line |
 
 A bit range that exceeds `width` is the error `WG_E_REGISTER_RANGE`. The default tone is `data`.
 
@@ -263,7 +259,6 @@ A `memorymap` fence (also `memory-map`) draws address regions side by side. Thei
 ````markdown
 ```memorymap
 title: Flash layout
-meta: 8 MiB NOR flash
 cols: 16
 0x000000-0x00FFFF: Bootloader @fixed role=boot
 0x010000-0x41FFFF: Slot A @accent role=slot0
@@ -272,7 +267,7 @@ cols: 16
 ```
 ````
 
-A region line is `start-end: Label [@tone] [role=name]`, or `[start-end] Label ...`. Addresses are hexadecimal with `0x` or decimal; `end` is inclusive. The size (`16 KiB`, `2 MiB`) is computed and shown. `cols` is the number of columns to share, `16` by default. Keys: `title` (default `Memory Map`), `meta`, `cols`.
+A region line is `start-end: Label [@tone] [role=name]`, or `[start-end] Label ...`. Addresses are hexadecimal with `0x` or decimal; `end` is inclusive. The size (`16 KiB`, `2 MiB`) is computed and shown. `cols` is the number of columns to share, `16` by default. Keys: `title` (default `Memory Map`), `cols`. `meta` is accepted and ignored, as in the other renderers.
 
 ## DIP switch
 
@@ -298,7 +293,7 @@ Directive lines can stand anywhere in the fence. Every other line is a setting: 
 | `title` | The figure caption. Without it the figure has a number only |
 | `width` | Number of switches, 1 to 12. Default `8` |
 | `switch` | The switch labels, left to right, as `<prefix><n>-<prefix><n>`. Default `SW1-SW<width>`. `SW4-SW1` puts SW4 on the left |
-| `columns` | The headings of the three text columns, as `Setting \| Value \| Note`. They are the default |
+| `columns` | The headings of the three text columns, as `Setting \| Value \| Note`, which are the defaults. The first is for the text after the pattern, left of the switch cells; the second for the pattern, right of them; the third for the text after `\|`. In the example above, `Mode` heads `Internal flash`, `Pattern` heads `0b00xx` and `Note` heads `Default` |
 
 In a pattern, `0` is off, `1` is on and `x` is don't-care. `_` is ignored, so `0b0101_xx10` is the same as `0b0101xx10`. The leftmost digit is the leftmost switch and the most significant bit. The table shows the pattern in the Value column, written with `_` after every four digits from the right, and the bit number under each switch label. The Note column appears only when some setting has a note.
 

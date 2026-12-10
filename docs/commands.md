@@ -230,4 +230,4 @@ The skill is short. It lists the workspace layout, the work loop, the mistakes t
 | `lint` | [Linting](lint.md) |
 | `migrating` | [Migrating](migrating.md) |
 
-An unknown topic is `E_USAGE`, with exit code 2, and the message lists the topics. `--skill` cannot be combined with a subcommand.
+An unknown topic is `E_USAGE`, with exit code 2, and the message lists the topics. The word after `--skill` is always read as a topic, so `puzzle --skill build` reports an unknown topic, and `puzzle --skill lint` prints the lint page and does not lint. `--skill` and a subcommand together are a usage error: `puzzle build --skill` (`--skill` is not an option of `build`) and `puzzle --skill diagrams build` (the topic is taken first, then the subcommand conflicts).

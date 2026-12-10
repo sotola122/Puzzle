@@ -37,11 +37,26 @@ pub struct Palette {
     pub surface: Color,
     /// Box and group strokes: `mute` at 32 percent over `bg`.
     pub border: Color,
+    /// The `tip` alert colour: success states.
+    pub success: Color,
+    /// The `note` alert colour: informational states.
+    pub info: Color,
+    /// The `important` alert colour.
+    pub important: Color,
+    /// The `warning` alert colour.
+    pub warn: Color,
+    /// The `caution` alert colour: errors and dangerous states.
+    pub danger: Color,
+    /// The fill of code.
+    pub code: Color,
 }
 
 impl Palette {
     /// The palette for a page of the given background from the five theme
-    /// tokens; `surface` and `border` are derived.
+    /// tokens; `surface` and `border` are derived. The alert and code roles
+    /// are borrowed from the tokens (`info` is `accent`, `success` is `accent2`,
+    /// `warn` is `mute`, `danger` is `ink`) until [`Palette::with_status`] gives
+    /// the colour theme's own.
     pub fn from_tokens_on(
         bg: Color,
         ink: Color,
@@ -59,6 +74,12 @@ impl Palette {
             accent2,
             surface: accent.mix(bg, SURFACE_ACCENT_SHARE),
             border: mute.mix(bg, BORDER_MUTE_SHARE),
+            success: accent2,
+            info: accent,
+            important: accent.mix(accent2, 0.5),
+            warn: mute,
+            danger: ink,
+            code: accent.mix(bg, SURFACE_ACCENT_SHARE),
         }
     }
 
@@ -73,7 +94,22 @@ impl Palette {
         Self::from_tokens_on(Color::WHITE, ink, mute, faint, accent, accent2)
     }
 
-    /// The tokens of the bundled theme `@puzzle/blueprint`.
+    /// The same palette with the alert and code roles of a colour theme.
+    #[must_use]
+    pub fn with_status(self, status: Status) -> Self {
+        Self {
+            success: status.success,
+            info: status.info,
+            important: status.important,
+            warn: status.warn,
+            danger: status.danger,
+            code: status.code,
+            ..self
+        }
+    }
+
+    /// The tokens and roles of the bundled colour theme `blue` (the default
+    /// of `@puzzle/blueprint`).
     pub fn blueprint() -> Self {
         Self::from_tokens(
             Color::rgb(0x16, 0x18, 0x1d),
@@ -82,6 +118,14 @@ impl Palette {
             Color::rgb(0x2b, 0x57, 0x97),
             Color::rgb(0x3a, 0xa0, 0xc8),
         )
+        .with_status(Status {
+            success: Color::rgb(0x1b, 0x7a, 0x55),
+            info: Color::rgb(0x2b, 0x57, 0x97),
+            important: Color::rgb(0x5b, 0x4b, 0xb5),
+            warn: Color::rgb(0xa8, 0x6a, 0x00),
+            danger: Color::rgb(0xc8, 0x10, 0x2e),
+            code: Color::rgb(0xf5, 0xf6, 0xf6),
+        })
     }
 
     /// The palette the beautiful-mermaid goldens (`svg/palette.svg`) were
@@ -114,6 +158,13 @@ impl Palette {
             muted: self.mute,
             accent: self.accent.mix(self.ink, 0.55),
             connector: self.faint,
+            region_accent: self.tint(self.accent, 0.14),
+            region_note: self.tint(self.success, 0.10),
+            region_warn: self.tint(self.warn, 0.12),
+            region_error: self.tint(self.danger, 0.10),
+            region_fixed: self.tint(self.mute, 0.12),
+            region_muted: self.tint(self.mute, 0.04),
+            gap_bg: self.tint(self.mute, 0.04),
         }
     }
 
@@ -131,9 +182,39 @@ impl Palette {
         }
     }
 
+    /// A status colour as the interface specification's chips and badges
+    /// carry it: a light fill, a dark text and a border, all from `colour`.
+    fn tone(&self, colour: Color) -> Tone {
+        Tone {
+            bg: self.tint(colour, 0.10),
+            text: colour.mix(self.ink, 0.75),
+            border: self.tint(colour, 0.30),
+        }
+    }
+
     /// Roles of the interface specification renderer (SVG and the CSS
     /// variables of the HTML fragment).
     pub fn tessaline_colors(&self) -> TessalineColors {
+        // One colour per transport, in the order of [`TRANSPORT_CHIPS`]: the
+        // palette's own colours and halfway mixes of them, so that a greyscale
+        // palette gives greys.
+        let halfway = |a: Color, b: Color| a.mix(b, 0.5);
+        let transports = [
+            self.success,
+            self.info,
+            self.warn,
+            self.important,
+            self.accent2,
+            self.danger,
+            halfway(self.warn, self.danger),
+            halfway(self.important, self.info),
+            self.accent,
+            self.mute,
+            halfway(self.info, self.accent2),
+            halfway(self.success, self.accent2),
+            halfway(self.success, self.info),
+        ]
+        .map(|colour| self.tone(colour));
         TessalineColors {
             bg: self.bg,
             bg_soft: self.surface,
@@ -153,10 +234,22 @@ impl Palette {
             chip_text: self.accent,
             badge_bg: self.surface,
             badge_text: self.accent.mix(self.ink, 0.6),
+            chip_border: self.tint(self.accent, 0.28),
+            soft_border: self.tint(self.mute, 0.26),
+            success: self.tone(self.success),
+            info: self.tone(self.info),
+            warn: self.tone(self.warn),
+            danger: self.tone(self.danger),
+            // The code fill itself is the same grey in several colour themes; a little of
+            // the accent keeps the colour themes apart.
+            example_bg: self.accent.mix(self.code, 0.05),
+            example_text: self.ink,
+            transports,
         }
     }
 
-    /// Roles of the `WaveDrom` renderer.
+    /// Roles of the `WaveDrom` renderer. The fills of the data states (wave
+    /// codes `2` to `9`) are light tints of the palette's colours.
     pub fn wavedrom_colors(&self) -> WaveDromColors {
         WaveDromColors {
             stroke: self.ink,
@@ -164,9 +257,54 @@ impl Palette {
             muted: self.mute,
             grid: self.faint,
             accent: self.accent,
+            backgrounds: [
+                self.bg,
+                self.tint(self.warn, 0.22),
+                self.tint(self.accent2, 0.25),
+                self.tint(self.info, 0.20),
+                self.tint(self.success, 0.22),
+                self.tint(self.important, 0.22),
+                self.tint(self.accent, 0.16),
+                self.tint(self.danger, 0.14),
+            ],
         }
     }
 }
+
+/// The alert and code roles of a colour theme, for [`Palette::with_status`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Status {
+    /// `tip`.
+    pub success: Color,
+    /// `note`.
+    pub info: Color,
+    /// `important`.
+    pub important: Color,
+    /// `warning`.
+    pub warn: Color,
+    /// `caution`.
+    pub danger: Color,
+    /// The fill of code.
+    pub code: Color,
+}
+
+/// The transports whose chips the interface specification colours, in the
+/// order of [`TessalineColors::transports`].
+pub const TRANSPORT_CHIPS: [&str; 13] = [
+    "http",
+    "mqtt",
+    "webhook",
+    "websocket",
+    "sse",
+    "kafka",
+    "amqp",
+    "grpc",
+    "graphql",
+    "jsonrpc",
+    "file",
+    "cloudevents",
+    "ble-gatt",
+];
 
 impl Default for Palette {
     fn default() -> Self {
@@ -190,6 +328,16 @@ pub struct PacketColors {
     pub muted: Color,
     pub accent: Color,
     pub connector: Color,
+    /// Memory map regions of preset `accent`, `note`, `warn`, `error`,
+    /// `fixed` and `muted`; the other presets use `field_bg`.
+    pub region_accent: Color,
+    pub region_note: Color,
+    pub region_warn: Color,
+    pub region_error: Color,
+    pub region_fixed: Color,
+    pub region_muted: Color,
+    /// A gap between memory map regions.
+    pub gap_bg: Color,
 }
 
 impl Default for PacketColors {
@@ -209,6 +357,13 @@ impl Default for PacketColors {
             muted: c(0x4b, 0x55, 0x63),
             accent: c(0x3f, 0x4a, 0x5c),
             connector: c(0x6b, 0x72, 0x80),
+            region_accent: c(0xe8, 0xea, 0xef),
+            region_note: c(0xf4, 0xf5, 0xf7),
+            region_warn: c(0xf7, 0xf1, 0xe8),
+            region_error: c(0xf6, 0xec, 0xec),
+            region_fixed: c(0xec, 0xee, 0xf2),
+            region_muted: c(0xfa, 0xfa, 0xfa),
+            gap_bg: c(0xfa, 0xfa, 0xfa),
         }
     }
 }
@@ -242,6 +397,14 @@ impl Default for MermaidColors {
     }
 }
 
+/// The three colours of a chip or badge.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Tone {
+    pub bg: Color,
+    pub text: Color,
+    pub border: Color,
+}
+
 /// Colours of Tessaline's SVG and of the CSS variables (`--if-*`) of its HTML
 /// fragment. `header_fill` of the SVG is `accent`, its alternate row is `row_alt`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -266,6 +429,23 @@ pub struct TessalineColors {
     pub chip_text: Color,
     pub badge_bg: Color,
     pub badge_text: Color,
+    /// Border of a chip.
+    pub chip_border: Color,
+    /// Border of a badge and of the neutral chips.
+    pub soft_border: Color,
+    /// The `2xx` status and `required`.
+    pub success: Tone,
+    /// The `3xx` status and `optional`.
+    pub info: Tone,
+    /// The `4xx` status.
+    pub warn: Tone,
+    /// The `5xx` status.
+    pub danger: Tone,
+    /// An example block.
+    pub example_bg: Color,
+    pub example_text: Color,
+    /// The chip of each transport, in the order of [`TRANSPORT_CHIPS`].
+    pub transports: [Tone; 13],
 }
 
 impl Default for TessalineColors {
@@ -273,6 +453,22 @@ impl Default for TessalineColors {
     /// (translucent borders flattened over white).
     fn default() -> Self {
         let c = |r, g, b| Color::rgb(r, g, b);
+        let tone = |bg: Color, text: Color, rgb: Color| Tone {
+            bg,
+            text,
+            border: rgb.mix(Color::WHITE, 0.28),
+        };
+        let chip = |bg: u32, text: u32, border: u32| {
+            let rgb = |v: u32| {
+                let [_, r, g, b] = v.to_be_bytes();
+                Color::rgb(r, g, b)
+            };
+            Tone {
+                bg: rgb(bg),
+                text: rgb(text),
+                border: rgb(border),
+            }
+        };
         Self {
             bg: c(0xff, 0xff, 0xff),
             bg_soft: c(0xee, 0xf7, 0xfd),
@@ -292,12 +488,35 @@ impl Default for TessalineColors {
             chip_text: c(0x00, 0x5e, 0xad),
             badge_bg: c(0xee, 0xf7, 0xfd),
             badge_text: c(0x1d, 0x4f, 0x73),
+            chip_border: c(99, 102, 241).mix(Color::WHITE, 0.25),
+            soft_border: c(148, 163, 184).mix(Color::WHITE, 0.28),
+            success: tone(c(0xec, 0xfd, 0xf5), c(0x16, 0x65, 0x34), c(34, 197, 94)),
+            info: tone(c(0xef, 0xf6, 0xff), c(0x1d, 0x4e, 0xd8), c(59, 130, 246)),
+            warn: tone(c(0xff, 0xf7, 0xed), c(0xc2, 0x41, 0x0c), c(249, 115, 22)),
+            danger: tone(c(0xfe, 0xf2, 0xf2), c(0xb9, 0x1c, 0x1c), c(239, 68, 68)),
+            example_bg: c(0x0f, 0x17, 0x2a),
+            example_text: c(0xe5, 0xe7, 0xeb),
+            transports: [
+                chip(0x00ec_fdf5, 0x0004_7857, 0x00a7_f3d0),
+                chip(0x00ef_f6ff, 0x001d_4ed8, 0x00bf_dbfe),
+                chip(0x00ff_f7ed, 0x00c2_410c, 0x00fe_d7aa),
+                chip(0x00f5_f3ff, 0x006d_28d9, 0x00dd_d6fe),
+                chip(0x00f0_fdfa, 0x000f_766e, 0x0099_f6e4),
+                chip(0x00fd_f2f8, 0x00be_185d, 0x00fb_cfe8),
+                chip(0x00fe_fce8, 0x00a1_6207, 0x00fd_e68a),
+                chip(0x00ee_f2ff, 0x0043_38ca, 0x00c7_d2fe),
+                chip(0x00fd_f4ff, 0x00a2_1caf, 0x00f5_d0fe),
+                chip(0x00f8_fafc, 0x0033_4155, 0x00cb_d5e1),
+                chip(0x00ec_feff, 0x000e_7490, 0x00a5_f3fc),
+                chip(0x00f0_fdf4, 0x0015_803d, 0x00bb_f7d0),
+                chip(0x00f0_fdfa, 0x0011_5e59, 0x005e_ead4),
+            ],
         }
     }
 }
 
-/// Colours of the `WaveDrom` renderer. The fills of the data states stay the
-/// skin's own pastel fills; only these foreground roles follow the palette.
+/// Colours of the `WaveDrom` renderer: the foreground roles and the fills of the data
+/// states. `Default` is the skin's own, pastel fills included.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WaveDromColors {
     /// Signal strokes and arrows.
@@ -310,6 +529,8 @@ pub struct WaveDromColors {
     pub grid: Color,
     /// Edge markers and annotations.
     pub accent: Color,
+    /// Fills of the data states, wave codes `2` to `9`.
+    pub backgrounds: [Color; 8],
 }
 
 impl Default for WaveDromColors {
@@ -321,6 +542,16 @@ impl Default for WaveDromColors {
             muted: Color::rgb(0xaa, 0xaa, 0xaa),
             grid: Color::rgb(0x88, 0x88, 0x88),
             accent: Color::rgb(0x00, 0x41, 0xc4),
+            backgrounds: [
+                Color::rgb(0xff, 0xff, 0xff),
+                Color::rgb(0xf7, 0xf7, 0xa1),
+                Color::rgb(0xf9, 0xd4, 0x9f),
+                Color::rgb(0xad, 0xde, 0xff),
+                Color::rgb(0xac, 0xd5, 0xb6),
+                Color::rgb(0xa4, 0xab, 0xe1),
+                Color::rgb(0xe8, 0xa8, 0xf0),
+                Color::rgb(0xfb, 0xda, 0xda),
+            ],
         }
     }
 }
@@ -459,5 +690,110 @@ mod tests {
         );
         assert_eq!(dark.packet_colors().detail_bg, Color::BLACK);
         assert!(dark.surface.r < 0x20);
+    }
+
+    fn grey(c: Color) -> bool {
+        c.r == c.g && c.g == c.b
+    }
+
+    #[test]
+    fn a_greyscale_palette_gives_greys_in_every_role() {
+        let g = |v| Color::rgb(v, v, v);
+        let palette = Palette::from_tokens(g(0x14), g(0x44), g(0x8a), g(0x1f), g(0x5a))
+            .with_status(Status {
+                success: g(0x3a),
+                info: g(0x1f),
+                important: g(0x2a),
+                warn: g(0x4a),
+                danger: g(0x14),
+                code: g(0xf6),
+            });
+        let p = palette.packet_colors();
+        let t = palette.tessaline_colors();
+        let w = palette.wavedrom_colors();
+        let m = palette.mermaid_colors();
+        let mut all = vec![
+            p.title_bg,
+            p.meta_bg,
+            p.field_bg,
+            p.detail_bg,
+            p.detail_header_bg,
+            p.border,
+            p.border_strong,
+            p.grid,
+            p.text,
+            p.muted,
+            p.accent,
+            p.connector,
+            p.region_accent,
+            p.region_note,
+            p.region_warn,
+            p.region_error,
+            p.region_fixed,
+            p.region_muted,
+            p.gap_bg,
+            t.bg,
+            t.bg_soft,
+            t.border,
+            t.border_strong,
+            t.text,
+            t.muted,
+            t.accent,
+            t.accent_soft,
+            t.header_end,
+            t.header_text,
+            t.row_alt,
+            t.row_hover,
+            t.code_bg,
+            t.code_text,
+            t.chip_bg,
+            t.chip_text,
+            t.badge_bg,
+            t.badge_text,
+            t.chip_border,
+            t.soft_border,
+            t.example_bg,
+            t.example_text,
+            w.stroke,
+            w.text,
+            w.muted,
+            w.grid,
+            w.accent,
+            m.bg,
+            m.fg,
+        ];
+        all.extend(w.backgrounds);
+        for tone in [t.success, t.info, t.warn, t.danger]
+            .into_iter()
+            .chain(t.transports)
+        {
+            all.extend([tone.bg, tone.text, tone.border]);
+        }
+        all.extend(
+            [m.line, m.accent, m.muted, m.surface, m.border]
+                .into_iter()
+                .flatten(),
+        );
+        let colored: Vec<_> = all.into_iter().filter(|c| !grey(*c)).collect();
+        assert_eq!(colored, []);
+    }
+
+    #[test]
+    fn the_roles_of_the_default_palette_are_the_blue_theme_s() {
+        let p = Palette::blueprint();
+        assert_eq!(
+            [p.success, p.info, p.important, p.warn, p.danger, p.code].map(hex),
+            [
+                "#1b7a55", "#2b5797", "#5b4bb5", "#a86a00", "#c8102e", "#f5f6f6"
+            ]
+        );
+    }
+
+    #[test]
+    fn memory_map_regions_are_tints_of_the_palette() {
+        let c = Palette::blueprint().packet_colors();
+        assert_eq!(hex(c.region_accent), "#e1e7f0");
+        assert_eq!(hex(c.region_error), "#fae7ea");
+        assert_eq!(hex(c.gap_bg), "#f9f9f9");
     }
 }

@@ -66,7 +66,13 @@ pub fn get_series_color(index: usize, accent: Color, bg: Option<Color>) -> Color
         return accent;
     }
     let (h, s, _) = hex_to_hsl(accent);
-    let chart_s = 55.0f64.max(85.0f64.min(s));
+    // A grey accent (a greyscale palette) keeps its further series grey; the
+    // library would give them a saturation of 55 percent at hue 0, which is red.
+    let chart_s = if s == 0.0 {
+        0.0
+    } else {
+        55.0f64.max(85.0f64.min(s))
+    };
     let tier = (index as f64 / 2.0).ceil();
     let odd = index % 2 == 1;
     let dark = match bg {
@@ -81,4 +87,25 @@ pub fn get_series_color(index: usize, accent: Color, bg: Option<Color>) -> Color
     let h_shift = (if dark { -8.0 } else { 12.0 }) * tier;
     let new_h = (((h + h_shift) % 360.0) + 360.0) % 360.0;
     hsl_to_color(new_h, chart_s, l)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_series_of_a_grey_accent_are_grey() {
+        let accent = Color::rgb(0x1f, 0x1f, 0x1f);
+        for index in 0..8 {
+            let color = get_series_color(index, accent, Some(Color::WHITE));
+            assert!(color.r == color.g && color.g == color.b, "{index}: {color}");
+        }
+    }
+
+    #[test]
+    fn the_series_of_a_coloured_accent_keep_their_hue() {
+        let accent = Color::rgb(0x2b, 0x57, 0x97);
+        let second = get_series_color(1, accent, Some(Color::WHITE));
+        assert!(second.b > second.r, "{second}");
+    }
 }

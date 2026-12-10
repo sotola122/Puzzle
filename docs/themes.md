@@ -179,7 +179,9 @@ The colour theme is the first of these that is set:
 2. `[theme] colors` in the profile;
 3. the design's default.
 
-`[theme] accent` and `[theme] accent2` still replace the palette's accent colours, and `[document] confidential-color` its confidentiality colour. A name that is not a colour theme is `E_THEME_COLORS_UNKNOWN`, with the available names in the message. `WaveDrom` JSON diagrams are drawn before the document is read, so they follow `[theme] colors` and the design's default, not the front matter's `color-theme`.
+`[theme] accent` and `[theme] accent2` still replace the palette's accent colours, and `[document] confidential-color` its confidentiality colour. A name that is not a colour theme is `E_THEME_COLORS_UNKNOWN`, with the available names in the message.
+
+What follows the colour theme: the design (title page, headings, tables, alerts), the code colours, and every diagram Puzzle draws (`mermaid`, `packet`, `registermap`, `memorymap`, `dipsw`, `apidoc` and WaveDrom, in the PDF and in the HTML; see [Diagrams](diagrams.md)). draw.io drawings and image files keep their own colours.
 
 ## Cover themes
 

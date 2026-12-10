@@ -1,5 +1,6 @@
 //! `WaveDrom` timing diagrams: the vendored `wavedrom-rs` signal renderer with CJK-aware text widths,
-//! the palette's `WaveDrom` colours and the font stack of the document.
+//! the palette's `WaveDrom` colours (strokes, text and the fills of the data states) and the font
+//! stack of the document.
 //!
 //! The renderer itself lives in `vendor/wavedrom/` and is compiled into this crate as the private
 //! module `wavedrom` (see the license files there). The input is the content of a `WaveDrom` JSON
@@ -297,6 +298,7 @@ fn options(settings: &Settings) -> Options {
     options.header.cycle_marker_color = color(colors.muted);
     options.footer.color = color(colors.text);
     options.footer.cycle_marker_color = color(colors.muted);
+    options.backgrounds = colors.backgrounds.map(color);
 
     let SignalOptions {
         group_indicator,

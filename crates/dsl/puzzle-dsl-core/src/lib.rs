@@ -18,7 +18,10 @@ pub use color::Color;
 pub use diag::{diagnostic, diagnostic_at, is_relative, rebase, render_failure, severity_of};
 pub use measure::{Run, RunTable, RunTableError, TextMeasurer};
 pub use num::{js_number, js_round, round_to, round_to_fixed, to_fixed};
-pub use palette::{MermaidColors, PacketColors, Palette, TessalineColors, WaveDromColors};
+pub use palette::{
+    MermaidColors, PacketColors, Palette, Status, TRANSPORT_CHIPS, TessalineColors, Tone,
+    WaveDromColors,
+};
 pub use types::{
     Fonts, Options, Output, PacketFontSizes, PacketOptions, PacketWidth, Rendered, Request, Svg,
     Want,

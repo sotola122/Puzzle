@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 
 use puzzle_diag::{Diagnostics, Severity};
-use puzzle_dsl_core::{Svg, diagnostic, diagnostic_at};
+use puzzle_dsl_core::{Fonts, Palette, Svg, diagnostic, diagnostic_at};
 
 use super::*;
 use crate::kinds::KindRenderer;
@@ -198,8 +198,18 @@ fn a_broken_packet_reports_the_renderers_own_code_with_a_position() {
 
 #[test]
 fn the_html_stylesheet_follows_the_palette() {
-    let css = html_stylesheet(&Palette::blueprint());
+    let options = Options {
+        palette: Palette::blueprint(),
+        fonts: Fonts {
+            body: vec!["Inter".to_owned(), "Noto Sans CJK JP".to_owned()],
+            mono: vec!["Intel One Mono".to_owned()],
+        },
+        ..Options::default()
+    };
+    let css = html_stylesheet(&options);
     assert!(css.contains("#2b5797"), "accent from the palette");
+    assert!(css.contains("--if-font: 'Inter','Noto Sans CJK JP',sans-serif;"));
+    assert!(css.contains("--if-mono: 'Intel One Mono',monospace;"));
 }
 
 #[test]

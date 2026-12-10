@@ -115,11 +115,14 @@ fn wave_characters_are_drawn() {
     for id in ["pei", "nei", "gap", "x-bg", "cl"] {
         assert!(xml.contains(&format!("id=\"{id}\"")), "{id}");
     }
-    // The fills of the boxes 2..9 are wavedrom's pastel colours.
-    for fill in [
+    // The fills of the boxes 2..9 are the palette's tints, not wavedrom's pastel colours.
+    for fill in Palette::blueprint().wavedrom_colors().backgrounds {
+        assert!(xml.contains(&format!("fill=\"{fill}\"")), "{fill}");
+    }
+    for pastel in [
         "#f7f7a1", "#f9d49f", "#addeff", "#acd5b6", "#a4abe1", "#e8a8f0", "#fbdada",
     ] {
-        assert!(xml.contains(&format!("fill=\"{fill}\"")), "{fill}");
+        assert!(!xml.contains(pastel), "{pastel}");
     }
     // Eleven lanes, every one with its own group.
     assert_eq!(xml.matches("text-anchor=\"end\"").count(), 11);

@@ -171,14 +171,14 @@ pub(crate) fn template_inputs(
 }
 
 /// The options of the DSL renderers: the palette from the theme tokens (the
-/// profile's accents over them), the font lists, and the packet settings on
-/// the theme's body size.
+/// profile's accents over them) and the colour theme's alert and code roles,
+/// the font lists, and the packet settings on the theme's body size.
 pub(crate) fn dsl_options(
     theme: &Theme,
     palette: &ColorTheme,
     profile: &Profile,
 ) -> puzzle_dsl::Options {
-    use puzzle_dsl::{Color, Fonts, PacketFontSizes, PacketOptions, PacketWidth, Palette};
+    use puzzle_dsl::{Color, Fonts, PacketFontSizes, PacketOptions, PacketWidth, Palette, Status};
 
     let colors = &palette.roles;
     let accent = color(profile.theme.accent.as_ref()).unwrap_or(colors.accent);
@@ -196,7 +196,15 @@ pub(crate) fn dsl_options(
             paint(colors.faint),
             paint(accent),
             paint(accent2),
-        ),
+        )
+        .with_status(Status {
+            success: paint(colors.alert_tip),
+            info: paint(colors.alert_note),
+            important: paint(colors.alert_important),
+            warn: paint(colors.alert_warning),
+            danger: paint(colors.alert_caution),
+            code: paint(colors.code),
+        }),
         fonts: Fonts {
             body: families.body,
             mono: families.mono,

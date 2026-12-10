@@ -1,7 +1,7 @@
 //! `apidoc` fences: interface-spec tables drawn by Tessaline.
 
 use puzzle_diag::Diagnostics;
-use puzzle_dsl_core::{Palette, Rendered, Request};
+use puzzle_dsl_core::{Fonts, Palette, Rendered, Request};
 
 use super::KindRenderer;
 
@@ -17,7 +17,7 @@ impl KindRenderer for ApiDoc {
     }
 }
 
-/// The CSS of the HTML fragments, with colours from `palette`.
-pub(crate) fn stylesheet(palette: &Palette) -> String {
-    puzzle_dsl_tessaline::stylesheet(palette)
+/// The CSS of the HTML fragments, with colours from `palette` and the font lists.
+pub(crate) fn stylesheet(palette: &Palette, fonts: &Fonts) -> String {
+    puzzle_dsl_tessaline::stylesheet(palette, fonts)
 }

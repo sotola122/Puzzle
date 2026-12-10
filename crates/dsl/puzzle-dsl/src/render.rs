@@ -1,7 +1,7 @@
 //! `render`, `references` and the dispatch to the per-kind renderers.
 
 use puzzle_diag::Diagnostics;
-use puzzle_dsl_core::{Options, Output, Palette, Rendered, Request, Want, render_failure};
+use puzzle_dsl_core::{Options, Output, Rendered, Request, Want, render_failure};
 
 use crate::classify::Kind;
 use crate::kinds::{self, KindRegistry, Registry};
@@ -10,7 +10,7 @@ use crate::kinds::{self, KindRegistry, Registry};
 /// commit that changes what any renderer crate writes for the same input
 /// (`puzzle-dsl-*`, including `puzzle-dsl-core`). It is a plain string and
 /// never derived from crate versions, which stay `0.0.0`.
-pub const RENDERER_VERSION: &str = "3";
+pub const RENDERER_VERSION: &str = "4";
 
 /// One description to render.
 #[derive(Debug, Clone, Copy)]
@@ -63,10 +63,11 @@ pub fn render_with_warnings(
 }
 
 /// The CSS the HTML output of the renderers needs (`apidoc` fragments), with
-/// colours from `palette`. Empty if no renderer needs any. Embed it once in
-/// every HTML page that contains an [`Output::Html`].
-pub fn html_stylesheet(palette: &Palette) -> String {
-    kinds::apidoc::stylesheet(palette)
+/// the colours of `opts.palette` and the font lists of `opts.fonts`. Empty if
+/// no renderer needs any. Embed it once in every HTML page that contains an
+/// [`Output::Html`].
+pub fn html_stylesheet(opts: &Options) -> String {
+    kinds::apidoc::stylesheet(&opts.palette, &opts.fonts)
 }
 
 pub(crate) fn render_in(

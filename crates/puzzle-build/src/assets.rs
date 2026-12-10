@@ -1,5 +1,10 @@
 //! The assets step of a target: draw.io drawings and `WaveDrom` JSON files to
 //! SVG files under `<root>/assets/generated/`.
+//!
+//! The files under `assets/generated/` are drawn before any document is read,
+//! so the `WaveDrom` ones are in the colours of the profile. A build draws them
+//! again in the colours of the document it builds, into `<diagrams>/wavedrom/`
+//! ([`document_wavedrom`]), and the Markdown is assembled to point there.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -32,6 +37,44 @@ pub(crate) fn generated_dir(target: &Target) -> PathBuf {
     target.root.join("assets").join("generated")
 }
 
+/// The directory of the `WaveDrom` SVGs the Markdown names, and the name of
+/// the directory under `<diagrams>` that holds the document's own copies.
+pub(crate) fn wavedrom_dir(target: &Target) -> (PathBuf, &'static str) {
+    (generated_dir(target).join("wavedrom"), "wavedrom")
+}
+
+fn wavedrom_sources(target: &Target) -> PathBuf {
+    target
+        .root
+        .join("assets")
+        .join("resources")
+        .join("wavedrom")
+        .join("json")
+}
+
+fn dsl_cache_dir(workspace: &Workspace) -> PathBuf {
+    workspace.root.join(".puzzle").join("cache").join("dsl")
+}
+
+/// The `WaveDrom` SVGs in the colours of one document, written to
+/// `<diagrams>/wavedrom/`. `options` is the document's.
+pub(crate) fn document_wavedrom(
+    workspace: &Workspace,
+    target: &Target,
+    diagrams: &Path,
+    options: &puzzle_dsl::Options,
+) -> Output {
+    let mut output = Output::default();
+    wavedrom_files(
+        &wavedrom_sources(target),
+        &diagrams.join(wavedrom_dir(target).1),
+        &dsl_cache_dir(workspace),
+        options,
+        &mut output,
+    );
+    output
+}
+
 pub(crate) fn run(workspace: &Workspace, target: &Target, tools: &Tools) -> Output {
     let resources = target.root.join("assets").join("resources");
     let generated = generated_dir(target);
@@ -48,9 +91,9 @@ pub(crate) fn run(workspace: &Workspace, target: &Target, tools: &Tools) -> Outp
         diagnostics: exported.diagnostics,
     };
     wavedrom_files(
-        &resources.join("wavedrom").join("json"),
-        &generated.join("wavedrom"),
-        &workspace.root.join(".puzzle").join("cache").join("dsl"),
+        &wavedrom_sources(target),
+        &wavedrom_dir(target).0,
+        &dsl_cache_dir(workspace),
         tools.dsl,
         &mut output,
     );

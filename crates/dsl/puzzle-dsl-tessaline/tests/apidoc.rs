@@ -277,7 +277,10 @@ fn references_name_the_spec_file() {
 
 #[test]
 fn the_stylesheet_follows_the_palette() {
-    let css = stylesheet(&puzzle_dsl_core::Palette::blueprint());
+    let css = stylesheet(
+        &puzzle_dsl_core::Palette::blueprint(),
+        &puzzle_dsl_core::Fonts::default(),
+    );
     assert!(css.contains("--if-accent: #2b5797;"));
     assert!(css.contains(".if-operation"));
 }

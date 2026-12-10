@@ -2,32 +2,13 @@
 // page, a drawing-style title block at the bottom right of the title page, 第1章 chapter headings
 // and a Mincho (serif) body. Black only.
 #import "text-kit.typ": code-breaks, code-run, ltrim, soft-break-points, soft-breaks
+#import "components/alert.typ": alert, alert-setup
+#import "components/code.typ": code-look
+#import "components/table.typ": table-block, table-look
 
-// The colours of the document, set by `template` for `alert`, which runs in the body: a dictionary
-// of every colour role (ink, mute, faint, accent, accent2, confidential, rule, surface, code, tint,
-// watermark, alert-note ... alert-caution). The design names roles only; a colour theme gives them
-// their colours.
-#let palette = state("puzzle-classic-colors", none)
-
-#let alert-labels = (note: "備考", tip: "参考", important: "重要", warning: "警告", caution: "注意")
-#let alert-icon(kind, color) = {
-  let svg = read("../icons/alert-" + kind + ".svg").replace("currentColor", color.to-hex())
-  box(height: 1.1em, baseline: 0.2em, image(bytes(svg), format: "svg", height: 1.1em))
-}
-// An alert is a box with its label in a tab at the top left, like a drawing note.
-#let alert(kind: "note", title: none, body) = context {
-  let c = palette.get()
-  block(width: 100%, above: 6mm, below: 5mm, breakable: false, {
-    block(stroke: (top: 0.7pt + c.ink, left: 0.7pt + c.ink, right: 0.7pt + c.ink), fill: c.surface, inset: (x: 3mm, y: 1.3mm),
-      text(size: 8.5pt, weight: "bold", { alert-icon(kind, c.ink); h(1.5mm); if title != none { title } else { alert-labels.at(kind) } }))
-    block(width: 100%, stroke: 0.7pt + c.ink, inset: (x: 3.5mm, y: 2.6mm), { set text(size: 9.5pt); set par(justify: false); ltrim(body) })
-  })
-}
-#let table-block(compact: false, keep: false, landscape: false, body) = {
-  let inner = if compact { show table: set text(size: 8pt); body } else { body }
-  let inner = if keep { block(breakable: false, inner) } else { inner }
-  if landscape { page(flipped: true, inner) } else { inner }
-}
+// The alert, code and table styles (`[theme.alert]`, `[theme.code]`, `[theme.table]` of the
+// profile) are drawn by components/; this file gives them the sizes and spacing of the design.
+// Its own alerts (`tab`), code and tables are black only: every kind is in ink.
 
 #let template(
   title: "", doc-id: none, version: none, date: none, author: none, company: none, department: none,
@@ -35,11 +16,26 @@
   watermark: none, cover-theme: "frame", cover-ratio: (7, 3), cover-seed: 0, stamps: (),
   accent: none, accent2: none, revisions: (), features: (), colors: none, toc-depth: 3, number-depth: 4,
   fonts: (body: ("Noto Serif CJK JP",), heading: ("Noto Serif CJK JP",), mono: ("Intel One Mono",)),
+  components: (alert: "tab", code: (style: "box", line-numbers: false, language-label: false), table: "grid"), // see components/
   body,
 ) = {
   // Labels and small print use the heading font: the design is a single Mincho face.
   let sans = fonts.heading
-  palette.update(colors)
+  alert-setup(components.alert, colors, (
+    tone: "ink",
+    labels: (note: "備考", tip: "参考", important: "重要", warning: "警告", caution: "注意"),
+    upper: false,
+    above: 6mm,
+    below: 5mm,
+    label-size: 8.5pt,
+    label-tracking: 0em,
+    label-font: none,
+    icon-size: 1.1em,
+    icon-gap: 1.5mm,
+    label-gap: 2mm,
+    body-size: 9.5pt,
+    justify: false,
+  ))
   let ink = colors.ink
   let mute = colors.mute
   let faint = colors.faint
@@ -114,18 +110,26 @@
   show figure: set block(width: 100%, above: 7mm, below: 7mm)
   show figure.caption: it => block(width: 100%, { set par(justify: false); set align(center); set text(size: 9pt); text(font: sans, weight: "bold", [#it.supplement #context it.counter.display(it.numbering)]); if it.body != [] { h(3mm); ltrim(it.body) } })
 
-  // Tables: a full grid with a double rule above the header.
-  set table(stroke: 0.5pt + ink, inset: (x: 5pt, y: 4.5pt), fill: (x, y) => if y == 0 { shade })
-  show table.cell.where(y: 0): set text(font: sans, weight: "bold")
-  show table: set text(size: 9pt)
-  show table: set par(justify: false, leading: 0.65em)
-  show table: it => block(above: 5mm, below: 5mm, { set block(spacing: 0pt); show soft-break-points: soft-breaks; it })
+  show: table-look.with(style: components.table, colors: colors, tokens: (
+    inset: (x: 5pt, y: 4.5pt),
+    compact-inset: none,
+    size: 9pt,
+    compact-size: 8pt,
+    leading: 0.65em,
+    above: 5mm,
+    below: 5mm,
+    header-font: sans,
+  ))
 
-  set raw(theme: "/theme/highlight.tmTheme")
-  show raw: set text(font: fonts.mono)
-  show raw.where(block: true): set text(size: 8.5pt)
+  show: code-look.with(
+    style: components.code.style,
+    line-numbers: components.code.line-numbers,
+    language-label: components.code.language-label,
+    colors: colors,
+    dark: components.code.at("dark", default: none),
+    tokens: (font: fonts.mono, size: 8.5pt, inset: (x: 3mm, y: 2.5mm), radius: 0mm, edge: "ink", above: 5mm, below: 5mm),
+  )
   show raw.where(block: false): it => context { show code-run: code-breaks; set text(size: text.size * 0.9 / 0.8); highlight(fill: code-fill, radius: 0pt, extent: 1.2pt, top-edge: "ascender", bottom-edge: "descender", it) }
-  show raw.where(block: true): it => block(width: 100%, above: 5mm, below: 5mm, inset: (x: 3mm, y: 2.5mm), fill: code-fill, stroke: 0.6pt + ink, it)
 
   set list(marker: [・], indent: 2mm, body-indent: 2mm)
   set enum(indent: 2mm, body-indent: 3mm)

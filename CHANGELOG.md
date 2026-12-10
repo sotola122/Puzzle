@@ -4,6 +4,12 @@ All notable changes to Puzzle are listed here. The format follows [Keep a Change
 
 ## Unreleased
 
+### Added
+
+- Component styles, a third choice beside the design and the colour theme. `[theme.alert] style` picks one of seven alert looks (`bar`, `box`, `strip`, `tint`, `tab`, `card`, `minimal`), `[theme.code] style` one of six code block looks (`box`, `bar`, `soft`, `plain`, `header`, `dark`) and `[theme.table] style` one of four table looks (`rule`, `grid`, `zebra`, `band`). Every style works in every design, colour theme, and in both outputs; each design names a default for each, the look it had, so a profile without the keys is unchanged. The keys are valid in per-target overlays too, which merge them key by key. An unknown name is `E_THEME_STYLE_UNKNOWN` and lists the valid names. The JSON Schema enumerates the names.
+- `[theme.code] line-numbers` numbers the lines of a code block in the PDF and the HTML with every style (the HTML needed one `<span>` per line, which `puzzle-html` now writes), and `language-label` shows the language of a block in a corner of it. The `dark` code style derives its syntax colours from the palette's syntax roles by lightening each only as far as needed to reach 4.5:1 on the dark ground.
+- `puzzle theme list` shows the component styles as three groups, `theme show` a design's default styles, and `theme use` takes `--alert`, `--code` and `--table`.
+
 ### Fixed
 
 - WaveDrom diagrams follow a document's front matter `color-theme`. They were drawn before the document was read, so a document that chose its own colour theme got WaveDrom figures in the profile's. A build now draws the WaveDrom SVGs a document shows in that document's colours, into `.puzzle/<id>/diagrams/wavedrom/`, and points the document's image lines there. `assets/generated/wavedrom/<name>.svg` is still written, in the colours of the profile, as `puzzle assets` draws it.
@@ -13,6 +19,7 @@ All notable changes to Puzzle are listed here. The format follows [Keep a Change
 
 - The palette that draws the diagrams carries the colour theme's alert colours and code fill. In an `apidoc` table in HTML, `2xx` and `Required` take the `tip` colour, `3xx` and `Optional` the `note` colour, `4xx` the `warning` colour and `5xx` the `caution` colour; each transport chip is a tint of one of the palette's colours; an example sits on a wash of the `code` colour instead of a dark block; and the text uses the document's body and code fonts instead of `system-ui`.
 - With the default (blue) colour theme the drawings change a little: the memory map regions are tints of the palette's colours (`accent` of the accent, `note`, `warn` and `error` of the `tip`, `warning` and `caution` colours, `fixed` and `muted` of `mute`) and the gaps between them a faint wash of `mute`; the data boxes of a WaveDrom diagram are tints of the palette; the apidoc HTML has the colours above. Mermaid, packet, register map, DIP switch and the SVG of `apidoc` are as before.
+- The shared Typst components `themes/_shared/typst/components/` and the shared stylesheet `themes/_shared/html/components.css` draw alerts, code blocks and tables; the designs supply sizes and spacing. With the default styles the PDF pages and the HTML of every design are unchanged, with these exceptions: an alert taller than 100 mm now flows across pages in `@puzzle/classic`, `@puzzle/datasheet` and `@puzzle/report` (it moved to the next page whole before), an alert in `@puzzle/classic` (`tab`) now has its tab on the box, with no gap; code lines that are numbered (`@puzzle/blueprint`, `@puzzle/formal`) are laid out as a number column and a code column, so a wrapped line continues under the code, empty lines carry their number, and a token with no break point is cut at the frame; and the HTML page has an extra `<style>` element and `data-alert`, `data-code` and `data-table` attributes on `<main>`.
 
 ## 0.1.6 - 2026-12-09
 

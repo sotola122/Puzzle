@@ -2,9 +2,12 @@
 //!
 //! [`render`] takes the HTML body that `puzzle-doc` wrote (the table of contents, section and
 //! figure numbers are already in it) and returns one self-contained HTML file: the theme's
-//! stylesheet and the `[html] stylesheets` are inlined, images are `data:` URIs, `pre > code`
-//! blocks with a `language-*` class are coloured by `syntect` with the highlight
-//! theme made from the document's colour theme. There is no cover pattern, stamp or watermark.
+//! stylesheet (after the shared rules of the component styles) and the `[html] stylesheets` are
+//! inlined, images are `data:` URIs, `pre > code` blocks with a `language-*` class are coloured
+//! by `syntect` with the highlight theme made from the document's colour theme (the dark one for
+//! the `dark` code style), and the lines of a code block are numbered when the profile says so.
+//! The styles of alerts, code blocks and tables are named on `<main>` for the CSS. There is no
+//! cover pattern, stamp or watermark.
 
 mod assets;
 mod css;
@@ -16,11 +19,12 @@ use std::cell::RefCell;
 use std::path::PathBuf;
 
 use puzzle_diag::{Diagnostic, Diagnostics, codes};
-use puzzle_theme::{Roots, TemplateInputs, Theme};
+use puzzle_theme::{CodeStyle, Roots, TemplateInputs, Theme};
 
 use crate::assets::Assets;
 use crate::css::Origin;
 use crate::highlight::Highlighter;
+use crate::rewrite::CodeOptions;
 
 /// Everything `render` needs.
 #[derive(Debug)]
@@ -42,7 +46,18 @@ pub fn render(job: &HtmlJob) -> Result<String, Diagnostics> {
     let mut diags = Diagnostics::new();
     let assets = Assets::new(job.roots, job.theme);
 
-    let highlighter = match Highlighter::new(job.inputs.colors.highlight_theme().as_bytes()) {
+    let components = &job.inputs.components;
+    let dark = components.code == CodeStyle::Dark;
+    let highlight_theme = if dark {
+        job.inputs.colors.highlight_theme_dark()
+    } else {
+        job.inputs.colors.highlight_theme()
+    };
+    let code = CodeOptions {
+        numbers: components.line_numbers.html,
+        label: components.language_label || components.code == CodeStyle::Header,
+    };
+    let highlighter = match Highlighter::new(highlight_theme.as_bytes()) {
         Ok(h) => Some(h),
         Err(message) => {
             diags.push(Diagnostic::new(
@@ -53,7 +68,10 @@ pub fn render(job: &HtmlJob) -> Result<String, Diagnostics> {
         }
     };
 
+    // The rules of the component styles come first: the design's stylesheet gives them their
+    // values, and may override them.
     let mut styles = vec![css::variables(job.inputs, job.theme)];
+    styles.push(job.theme.component_css().to_owned());
     styles.push(css::inline_urls(
         job.theme.css(),
         &Origin::Theme(job.theme),
@@ -66,13 +84,15 @@ pub fn render(job: &HtmlJob) -> Result<String, Diagnostics> {
 
     let body_diags = RefCell::new(Diagnostics::new());
     let body = match &highlighter {
-        Some(h) => match rewrite::rewrite_body(job.body, &assets, job.theme, h, &body_diags) {
-            Ok(body) => body,
-            Err(message) => {
-                diags.push(Diagnostic::new(codes::E_HTML_RENDER, message));
-                String::new()
+        Some(h) => {
+            match rewrite::rewrite_body(job.body, &assets, job.theme, h, code, &body_diags) {
+                Ok(body) => body,
+                Err(message) => {
+                    diags.push(Diagnostic::new(codes::E_HTML_RENDER, message));
+                    String::new()
+                }
             }
-        },
+        }
         None => String::new(),
     };
     diags.extend(body_diags.into_inner());

@@ -313,6 +313,8 @@ struct Context<'a> {
     dsl: &'a puzzle_dsl::Options,
     /// The colour theme of the document.
     palette: &'a puzzle_theme::ColorTheme,
+    /// How alerts, code blocks and tables are drawn.
+    styles: puzzle_theme::ComponentStyles,
     /// `.puzzle/<id>`
     work: &'a Path,
     /// `.puzzle/<id>/diagrams`
@@ -356,6 +358,14 @@ fn run_target(
         }
     };
     let dsl = inputs::dsl_options(&shared.theme, &palette, &target.profile);
+    // A style the theme does not have fails before anything is drawn.
+    let styles = match inputs::component_styles(&shared.theme, &target.profile) {
+        Ok(styles) => styles,
+        Err(d) => {
+            add(&mut report.diagnostics, d);
+            return;
+        }
+    };
     let generated = assets::run(
         workspace,
         target,
@@ -454,6 +464,7 @@ fn run_target(
         fences: &fences,
         dsl: &dsl,
         palette: &palette,
+        styles,
         work: &work,
         diagrams: &diagrams,
     };
@@ -508,13 +519,14 @@ fn make_pdf(
         return None;
     }
 
-    let template = inputs::template_inputs(
+    let mut template = inputs::template_inputs(
         &context.shared.theme,
         context.palette,
         context.document.meta(),
         &target.profile,
         body.toc,
     );
+    template.components = context.styles;
     let job = PdfJob {
         body: &body.text,
         inputs: &template,
@@ -590,13 +602,14 @@ fn make_html(context: &Context, report: &mut TargetReport) -> Option<String> {
     report.inputs.extend(profile_sheets.iter().cloned());
     stylesheets.extend(profile_sheets);
 
-    let template = inputs::template_inputs(
+    let mut template = inputs::template_inputs(
         &context.shared.theme,
         context.palette,
         context.document.meta(),
         &target.profile,
         body.toc,
     );
+    template.components = context.styles;
     let job = HtmlJob {
         body: &body.text,
         inputs: &template,

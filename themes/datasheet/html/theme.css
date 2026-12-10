@@ -220,6 +220,19 @@ body {
   width: 26mm;
 }
 
+/* The tables of the header carry the stripe and the top rule of the datasheet's own tables (the
+   `zebra` style draws them for the tables of the body only). */
+.doc-meta tbody tr:nth-child(even) > td,
+.doc-meta tbody tr:nth-child(even) > th,
+.doc-revisions tbody tr:nth-child(even) > td,
+.doc-revisions tbody tr:nth-child(even) > th {
+  background: var(--surface);
+}
+
+.doc-revisions thead th {
+  border-top: 0.8pt solid var(--accent);
+}
+
 
 /* ---- 4. contents ------------------------------------------------------------------------ */
 
@@ -434,7 +447,13 @@ ol > li::marker {
 
 /* ---- 8. tables -------------------------------------------------------------------------- */
 
-/* Dense: a header row in the accent colour, hairlines, a faint stripe on every other row. */
+/* The look of a table (rules, shading, stripes) is `[theme.table] style`, drawn by the shared
+   components.css; this design's own is `zebra`: dense, a header row in the accent colour,
+   hairlines, a faint stripe on every other row. Here is the layout. */
+:root {
+  --table-head-font: inherit;
+}
+
 .table-wrapper {
   margin: 4mm 0;
   overflow-x: auto;
@@ -456,22 +475,9 @@ table {
 th,
 td {
   padding: 3pt 4pt;
-  border-bottom: 0.4pt solid var(--rule);
   text-align: left;
   vertical-align: top;
   overflow-wrap: anywhere;
-}
-
-thead th {
-  border-top: 0.8pt solid var(--accent);
-  background: var(--accent);
-  color: white;
-  font-weight: 700;
-}
-
-tbody tr:nth-child(even) > td,
-tbody tr:nth-child(even) > th {
-  background: var(--surface);
 }
 
 th {
@@ -537,76 +543,43 @@ table.table-long {
 
 /* ---- 9. alerts -------------------------------------------------------------------------- */
 
-/* A note: a box in the colour of its kind, the label in a solid tab across the top. */
-.markdown-alert {
-  --alert: var(--alert-note);
-  margin: 4mm 0;
-  border: 0.6pt solid var(--alert);
-  font-size: 0.95em;
-  break-inside: avoid;
-}
-
-.markdown-alert-note {
-  --alert: var(--alert-note);
-}
-
-.markdown-alert-tip {
-  --alert: var(--alert-tip);
-}
-
-.markdown-alert-important {
-  --alert: var(--alert-important);
-}
-
-.markdown-alert-warning {
-  --alert: var(--alert-warning);
-}
-
-.markdown-alert-caution {
-  --alert: var(--alert-caution);
-}
-
-.markdown-alert-title {
-  display: flex;
-  align-items: center;
-  gap: 1.5mm;
-  margin: 0;
-  padding: 1.4mm 2.5mm;
-  background: var(--alert);
-  color: white;
-  font-size: 0.85em;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1.4;
-  text-transform: uppercase;
-  break-after: avoid;
-}
-
-.markdown-alert > :not(.markdown-alert-title) {
-  margin-inline: 2.5mm;
-}
-
-.markdown-alert > :nth-child(2) {
-  margin-top: 2mm;
-}
-
-.markdown-alert > :last-child {
-  margin-bottom: 2mm;
-}
-
-.markdown-alert p {
-  text-align: left;
-}
-
-.markdown-alert-icon {
-  flex: none;
-  width: 1.1em;
-  height: 1.1em;
-  fill: currentColor;
+/* The look of an alert is `[theme.alert] style`, drawn by the shared components.css; this
+   design's own is `strip`: a box in the colour of its kind, the label in a solid strip across
+   the top. Here are the values: the colour of each kind. */
+:root {
+  --alert-tone-note: var(--alert-note);
+  --alert-tone-tip: var(--alert-tip);
+  --alert-tone-important: var(--alert-important);
+  --alert-tone-warning: var(--alert-warning);
+  --alert-tone-caution: var(--alert-caution);
+  --alert-above: 4mm;
+  --alert-below: 4mm;
+  --alert-size: 0.95em;
+  --alert-align: left;
+  --alert-label-gap: 2mm;
+  --alert-title-size: 0.85em;
+  --alert-title-gap: 1.5mm;
+  --alert-title-font: inherit;
+  --alert-title-tracking: 0.08em;
+  --alert-title-case: uppercase;
+  --alert-icon-size: 1.1em;
 }
 
 
 /* ---- 10. code --------------------------------------------------------------------------- */
+
+/* The look of a block is `[theme.code] style`, drawn by the shared components.css; this
+   design's own is `bar`: a light fill with a bar in the accent colour at the left. */
+:root {
+  --code-above: 4mm;
+  --code-below: 4mm;
+  --code-pad-x: 3mm;
+  --code-pad-y: 2mm;
+  --code-size: 0.82em;
+  --code-leading: 1.5;
+  --code-radius: 0;
+  --code-edge: var(--rule);
+}
 
 code,
 pre {
@@ -621,28 +594,6 @@ code {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   overflow-wrap: anywhere;
-}
-
-/* A block: a light fill with a bar in the accent colour at the left. */
-pre {
-  margin: 4mm 0;
-  padding: 2mm 3mm;
-  overflow-x: auto;
-  border-left: 2pt solid var(--accent);
-  background: var(--code);
-  font-size: 0.82em;
-  line-height: 1.5;
-  tab-size: 4;
-  text-align: left;
-}
-
-pre code {
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  font-size: inherit;
-  overflow-wrap: normal;
-  white-space: pre;
 }
 
 

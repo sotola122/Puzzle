@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use puzzle_diag::{Diagnostic, Diagnostics, Span, codes};
-use puzzle_theme::{TemplateInputs, Theme};
+use puzzle_theme::{CodeStyle, TemplateInputs, Theme};
 use regex::Regex;
 
 use crate::assets::{Assets, Lookup, dir_of};
@@ -53,11 +53,20 @@ pub(crate) fn variables(inputs: &TemplateInputs, _theme: &Theme) -> String {
     }
     let _ = write!(
         out,
-        "  --font-body: {};\n  --font-heading: {};\n  --font-mono: {};\n}}\n",
+        "  --font-body: {};\n  --font-heading: {};\n  --font-mono: {};\n",
         font_stack(&fonts.body, "sans-serif"),
         font_stack(&fonts.heading, "sans-serif"),
         font_stack(&fonts.mono, "monospace"),
     );
+    if inputs.components.code == CodeStyle::Dark {
+        let dark = inputs.colors.dark_code();
+        let _ = write!(
+            out,
+            "  --code-dark-ground: {};\n  --code-dark-text: {};\n  --code-dark-faint: {};\n  --code-dark-rule: {};\n",
+            dark.ground, dark.text, dark.faint, dark.rule
+        );
+    }
+    out.push_str("}\n");
     out
 }
 

@@ -10,11 +10,18 @@
 //! `TemplateInputs` is owned here because both the PDF and the HTML back ends use it.
 
 mod colors;
+mod components;
 mod inputs;
 mod theme;
 mod tokens;
 
-pub use colors::{ColorRoles, ColorTheme, SyntaxRoles, color_theme_ids, resolve_colors};
+pub use colors::{
+    ColorRoles, ColorTheme, DARK_CODE_CONTRAST, DarkCode, SyntaxRoles, color_theme_ids,
+    resolve_colors,
+};
+pub use components::{
+    AlertStyle, CodeStyle, ComponentChoice, ComponentStyles, LineNumbers, TableStyle,
+};
 pub use inputs::{Revision, Roots, TemplateInputs};
 pub use theme::{Theme, builtin_ids, resolve};
 pub use tokens::{FontFamilies, PageTokens, ParseRgbError, Rgb, Tokens};

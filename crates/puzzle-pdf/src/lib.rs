@@ -85,7 +85,10 @@ pub fn render(job: &PdfJob) -> Result<Pdf, Diagnostics> {
         job.fonts,
         job.roots,
         main.clone(),
-        job.inputs.colors.highlight_theme(),
+        [
+            job.inputs.colors.highlight_theme(),
+            job.inputs.colors.highlight_theme_dark(),
+        ],
         now,
     );
 

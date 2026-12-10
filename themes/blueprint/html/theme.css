@@ -436,8 +436,14 @@ ol > li::marker {
 
 /* ---- 8. tables ------------------------------------------------------------------- */
 
-/* Light rules: a heavy rule above and below, a medium one under the header, hairlines
-   between the rows. Header cells are bold; text is 9 pt against the 10.5 pt body. */
+/* The look of a table (rules, shading, stripes) is `[theme.table] style`, drawn by the shared
+   components.css; this design's own is `rule`: a heavy rule above and below, a medium one under
+   the header, hairlines between the rows. Here is the layout: header cells are bold, text is
+   9 pt against the 10.5 pt body. */
+:root {
+  --table-head-font: inherit;
+}
+
 .table-wrapper {
   margin: 6mm 0;
   overflow-x: auto;
@@ -451,8 +457,6 @@ table {
   width: 100%;
   margin: 6mm 0;
   border-collapse: collapse;
-  border-top: 1pt solid var(--ink);
-  border-bottom: 1pt solid var(--ink);
   font-size: 0.857em;
   line-height: 1.55;
   font-variant-numeric: tabular-nums;
@@ -469,25 +473,6 @@ td {
 
 th {
   font-weight: 700;
-}
-
-th:first-child,
-td:first-child {
-  padding-left: 2pt;
-}
-
-thead th {
-  border-bottom: 0.6pt solid var(--ink);
-}
-
-tbody td,
-tbody th {
-  border-top: 0.4pt solid var(--hair);
-}
-
-tbody tr:first-child > td,
-tbody tr:first-child > th {
-  border-top: 0;
 }
 
 table p {
@@ -531,20 +516,10 @@ table.table-compact td {
   padding: 3.5pt 4pt;
 }
 
-table.table-compact th:first-child,
-table.table-compact td:first-child {
-  padding-left: 2pt;
-}
-
 /* Many columns: less space around the text. */
 table.table-wide th,
 table.table-wide td {
   padding-inline: 4pt;
-}
-
-table.table-wide th:first-child,
-table.table-wide td:first-child {
-  padding-left: 2pt;
 }
 
 /* Long cells: top-aligned (already) and never justified. */
@@ -565,61 +540,43 @@ table.table-long {
 
 /* ---- 9. alerts ------------------------------------------------------------------- */
 
-/* A left bar and a title line in the colour of the kind; no box, no tone. */
-.markdown-alert {
-  --alert: var(--alert-note);
-  margin: 6mm 0;
-  padding: 1mm 0 1mm 4mm;
-  border-left: 1.5pt solid var(--alert);
-  break-inside: avoid;
-}
-
-.markdown-alert-note {
-  --alert: var(--alert-note);
-}
-
-.markdown-alert-tip {
-  --alert: var(--alert-tip);
-}
-
-.markdown-alert-important {
-  --alert: var(--alert-important);
-}
-
-.markdown-alert-warning {
-  --alert: var(--alert-warning);
-}
-
-.markdown-alert-caution {
-  --alert: var(--alert-caution);
-}
-
-.markdown-alert > :last-child {
-  margin-bottom: 0;
-}
-
-.markdown-alert-title {
-  display: flex;
-  align-items: center;
-  gap: 1.5mm;
-  margin: 0 0 2mm;
-  color: var(--alert);
-  font-size: 0.857em;
-  font-weight: 700;
-  line-height: 1.4;
-  break-after: avoid;
-}
-
-/* The icon is the theme's SVG, drawn with `currentColor`. */
-.markdown-alert-icon {
-  flex: none;
-  width: 1.15em;
-  height: 1.15em;
-  fill: currentColor;
+/* The look of an alert is `[theme.alert] style`, drawn by the shared components.css; this
+   design's own is `bar`: a left bar and a title line in the colour of the kind, no box, no
+   tone. Here are the values: a note follows the document's accent. */
+:root {
+  --alert-tone-note: var(--alert-note);
+  --alert-tone-tip: var(--alert-tip);
+  --alert-tone-important: var(--alert-important);
+  --alert-tone-warning: var(--alert-warning);
+  --alert-tone-caution: var(--alert-caution);
+  --alert-above: 6mm;
+  --alert-below: 6mm;
+  --alert-size: 1em;
+  --alert-align: justify;
+  --alert-label-gap: 2mm;
+  --alert-title-size: 0.857em;
+  --alert-title-gap: 1.5mm;
+  --alert-title-font: inherit;
+  --alert-title-tracking: normal;
+  --alert-title-case: none;
+  --alert-icon-size: 1.15em;
 }
 
 
 /* ---- 10. code -------------------------------------------------------------------- */
+
+/* The look of a block is `[theme.code] style`, drawn by the shared components.css; this
+   design's own is `box`: tinted, with a hairline border. */
+:root {
+  --code-above: 6mm;
+  --code-below: 6mm;
+  --code-pad-x: 3mm;
+  --code-pad-y: 2.5mm;
+  --code-size: 0.81em;
+  --code-leading: 1.55;
+  --code-radius: 1.5mm;
+  --code-edge: var(--hair);
+}
 
 code,
 pre {
@@ -635,30 +592,6 @@ code {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   overflow-wrap: anywhere;
-}
-
-/* A block: tinted, with a hairline border. The colours of the tokens are inline styles
-   from the colour theme's syntax roles. */
-pre {
-  margin: 6mm 0;
-  padding: 2.5mm 3mm;
-  overflow-x: auto;
-  border: 0.6pt solid var(--hair);
-  border-radius: 1.5mm;
-  background: var(--code);
-  font-size: 0.81em;
-  line-height: 1.55;
-  tab-size: 4;
-  text-align: left;
-}
-
-pre code {
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  font-size: inherit;
-  overflow-wrap: normal;
-  white-space: pre;
 }
 
 

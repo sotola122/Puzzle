@@ -3,9 +3,9 @@
 use std::io::IsTerminal;
 use std::process::ExitCode;
 
-use puzzle_config::ThemeSelection;
+use puzzle_config::{ComponentEdit, ThemeSelection};
 use puzzle_diag::{Diagnostic, Diagnostics, codes};
-use puzzle_theme::Theme;
+use puzzle_theme::{AlertStyle, CodeStyle, TableStyle, Theme};
 
 use crate::args::{ThemeArgs, ThemeCommand};
 use crate::ctx::Ctx;
@@ -18,9 +18,24 @@ pub fn run(ctx: &Ctx, args: &ThemeArgs) -> ExitCode {
     let result = match &args.command {
         ThemeCommand::List => list(ctx),
         ThemeCommand::Show { id } => show(ctx, id),
-        ThemeCommand::Use { id, cover, colors } => {
-            use_theme(ctx, id.as_deref(), cover.as_deref(), colors.as_deref())
-        }
+        ThemeCommand::Use {
+            id,
+            cover,
+            colors,
+            alert,
+            code,
+            table,
+        } => use_theme(
+            ctx,
+            Change {
+                theme: id.as_deref().map(reference),
+                cover: cover.clone(),
+                colors: colors.clone(),
+                alert: alert.clone(),
+                code: code.clone(),
+                table: table.clone(),
+            },
+        ),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
@@ -47,13 +62,17 @@ fn list(ctx: &Ctx) -> Result<(), Diagnostics> {
     for id in puzzle_theme::builtin_ids() {
         let theme = resolve(ctx, &format!("{BUNDLE_PREFIX}{id}"))?;
         let tokens = theme.tokens();
+        let styles = theme.component_defaults();
         p.info(format!(
-            "  {}  {}  (cover themes: {}; default: {}; default colour theme: {})",
+            "  {}  {}  (cover themes: {}; default: {}; default colour theme: {}; default styles: alert {}, code {}, table {})",
             theme.id(),
             tokens.name,
             theme.cover_themes().join(", "),
             tokens.default_cover,
-            tokens.default_colors
+            tokens.default_colors,
+            styles.alert.name(),
+            styles.code.name(),
+            styles.table.name()
         ));
     }
     p.info("colour themes:");
@@ -68,6 +87,18 @@ fn list(ctx: &Ctx) -> Result<(), Diagnostics> {
             r.accent,
             r.accent2
         ));
+    }
+    p.info("alert styles ([theme.alert] style, --alert):");
+    for style in AlertStyle::ALL {
+        p.info(format!("  {}  {}", style.name(), style.description()));
+    }
+    p.info("code styles ([theme.code] style, --code; line-numbers and language-label go with every style):");
+    for style in CodeStyle::ALL {
+        p.info(format!("  {}  {}", style.name(), style.description()));
+    }
+    p.info("table styles ([theme.table] style, --table):");
+    for style in TableStyle::ALL {
+        p.info(format!("  {}  {}", style.name(), style.description()));
     }
     Ok(())
 }
@@ -115,6 +146,14 @@ fn show(ctx: &Ctx, id: &str) -> Result<(), Diagnostics> {
     p.info(format!("cover themes: {}", theme.cover_themes().join(", ")));
     p.info(format!("default cover: {}", t.default_cover));
     p.info(format!("default colors: {}", t.default_colors));
+    let styles = theme.component_defaults();
+    p.info(format!("default alert style: {}", styles.alert.name()));
+    p.info(format!(
+        "default code style: {} (line numbers: {})",
+        styles.code.name(),
+        line_numbers(styles.line_numbers)
+    ));
+    p.info(format!("default table style: {}", styles.table.name()));
     p.info(format!(
         "body area: {} x {} mm",
         t.page.body_width_mm, t.page.body_height_mm
@@ -129,11 +168,24 @@ fn show(ctx: &Ctx, id: &str) -> Result<(), Diagnostics> {
     Ok(())
 }
 
+/// Where the lines of a code block are numbered by default.
+fn line_numbers(lines: puzzle_theme::LineNumbers) -> &'static str {
+    match (lines.pdf, lines.html) {
+        (true, true) => "PDF and HTML",
+        (true, false) => "PDF",
+        (false, true) => "HTML",
+        (false, false) => "none",
+    }
+}
+
 /// What the profile says about the theme today.
 struct Current {
     theme: String,
     cover: Option<String>,
     colors: Option<String>,
+    alert: Option<String>,
+    code: Option<String>,
+    table: Option<String>,
 }
 
 fn current(text: &str) -> Result<Current, Diagnostics> {
@@ -143,26 +195,47 @@ fn current(text: &str) -> Result<Current, Diagnostics> {
             format!("{PROFILE_FILE}: {}", e.message()),
         ))
     })?;
-    let string_at = |section: &str, key: &str| {
-        table
-            .get(section)
-            .and_then(|s| s.get(key))
-            .and_then(toml::Value::as_str)
-            .map(str::to_owned)
+    // The string at `key` of the table at `path` (`["theme", "alert"]` is `[theme.alert]`).
+    let string_at = |path: &[&str], key: &str| {
+        let mut node = &table;
+        for name in path {
+            node = node.get(*name)?.as_table()?;
+        }
+        node.get(key)?.as_str().map(str::to_owned)
     };
     Ok(Current {
-        theme: string_at("theme", "id").unwrap_or_else(|| ThemeSelection::default().id),
-        cover: string_at("cover", "theme"),
-        colors: string_at("theme", "colors"),
+        theme: string_at(&["theme"], "id").unwrap_or_else(|| ThemeSelection::default().id),
+        cover: string_at(&["cover"], "theme"),
+        colors: string_at(&["theme"], "colors"),
+        alert: string_at(&["theme", "alert"], "style"),
+        code: string_at(&["theme", "code"], "style"),
+        table: string_at(&["theme", "table"], "style"),
     })
 }
 
-fn use_theme(
-    ctx: &Ctx,
-    id: Option<&str>,
-    cover: Option<&str>,
-    colors: Option<&str>,
-) -> Result<(), Diagnostics> {
+/// What `theme use` was asked to change; a `None` leaves that setting alone.
+#[derive(Default)]
+struct Change {
+    theme: Option<String>,
+    cover: Option<String>,
+    colors: Option<String>,
+    alert: Option<String>,
+    code: Option<String>,
+    table: Option<String>,
+}
+
+impl Change {
+    fn is_empty(&self) -> bool {
+        self.theme.is_none()
+            && self.cover.is_none()
+            && self.colors.is_none()
+            && self.alert.is_none()
+            && self.code.is_none()
+            && self.table.is_none()
+    }
+}
+
+fn use_theme(ctx: &Ctx, change: Change) -> Result<(), Diagnostics> {
     let path = ctx.dir.join(PROFILE_FILE);
     if !path.is_file() {
         return Err(Diagnostic::new(
@@ -174,28 +247,45 @@ fn use_theme(
     let text = read_text(&path)?;
     let now = current(&text)?;
 
-    let (new_theme, new_cover, new_colors) = match (id, cover, colors) {
-        (None, None, None) => choose(ctx, &now)?,
-        (id, cover, colors) => (
-            id.map(reference),
-            cover.map(str::to_owned),
-            colors.map(str::to_owned),
-        ),
+    let change = if change.is_empty() {
+        choose(ctx, &now)?
+    } else {
+        change
     };
     // A colour theme, new or already in the profile, must exist.
-    if let Some(name) = new_colors.as_deref().or(now.colors.as_deref()) {
+    if let Some(name) = change.colors.as_deref().or(now.colors.as_deref()) {
         puzzle_theme::resolve_colors(name)?;
+    }
+    // So must a component style that is about to be written.
+    let mut unknown = Diagnostics::new();
+    if let Some(name) = &change.alert
+        && let Err(d) = AlertStyle::parse(name)
+    {
+        unknown.extend(d);
+    }
+    if let Some(name) = &change.code
+        && let Err(d) = CodeStyle::parse(name)
+    {
+        unknown.extend(d);
+    }
+    if let Some(name) = &change.table
+        && let Err(d) = TableStyle::parse(name)
+    {
+        unknown.extend(d);
+    }
+    if !unknown.is_empty() {
+        return Err(unknown);
     }
 
     // The theme the profile will name, and the cover it will name; a cover
     // already in the profile must exist in a new theme.
-    let theme_ref = new_theme.as_deref().unwrap_or(&now.theme);
+    let theme_ref = change.theme.as_deref().unwrap_or(&now.theme);
     let theme = resolve(ctx, theme_ref)?;
-    let cover_ref = new_cover.as_deref().or(now.cover.as_deref());
+    let cover_ref = change.cover.as_deref().or(now.cover.as_deref());
     if let Some(name) = cover_ref
         && !theme.cover_themes().iter().any(|c| c == name)
     {
-        let hint = if new_cover.is_none() {
+        let hint = if change.cover.is_none() {
             format!(
                 "the cover theme in {PROFILE_FILE} is not in this theme; choose one with --cover. Available: {}",
                 theme.cover_themes().join(", ")
@@ -213,35 +303,61 @@ fn use_theme(
 
     let edited = puzzle_config::set_theme(
         &text,
-        new_theme.as_deref(),
-        new_cover.as_deref(),
-        new_colors.as_deref(),
+        change.theme.as_deref(),
+        change.cover.as_deref(),
+        change.colors.as_deref(),
+    )?;
+    let edited = puzzle_config::set_components(
+        &edited,
+        &ComponentEdit {
+            alert: change.alert.as_deref(),
+            code: change.code.as_deref(),
+            table: change.table.as_deref(),
+        },
     )?;
     if edited != text {
         write_text(&path, &edited)?;
     }
+    let defaults = theme.component_defaults();
     ctx.printer.info(format!("theme: {}", theme.id()));
     if let Some(cover) = cover_ref {
         ctx.printer.info(format!("cover theme: {cover}"));
     }
     ctx.printer.info(format!(
         "colour theme: {}",
-        new_colors
+        change
+            .colors
             .as_deref()
             .or(now.colors.as_deref())
             .unwrap_or(&theme.tokens().default_colors)
     ));
+    let style = |new: &Option<String>, old: &Option<String>, default: &str| {
+        new.clone()
+            .or_else(|| old.clone())
+            .unwrap_or_else(|| default.to_owned())
+    };
+    ctx.printer.info(format!(
+        "alert style: {}",
+        style(&change.alert, &now.alert, defaults.alert.name())
+    ));
+    ctx.printer.info(format!(
+        "code style: {}",
+        style(&change.code, &now.code, defaults.code.name())
+    ));
+    ctx.printer.info(format!(
+        "table style: {}",
+        style(&change.table, &now.table, defaults.table.name())
+    ));
     Ok(())
 }
 
-type Chosen = (Option<String>, Option<String>, Option<String>);
-
-/// Asks for a design, a cover theme and a colour theme. Only at a terminal.
-fn choose(ctx: &Ctx, now: &Current) -> Result<Chosen, Diagnostics> {
+/// Asks for a design, a cover theme, a colour theme and the component styles. Only at a
+/// terminal.
+fn choose(ctx: &Ctx, now: &Current) -> Result<Change, Diagnostics> {
     if !(std::io::stdin().is_terminal() && std::io::stderr().is_terminal()) {
         return Err(Diagnostic::new(
             codes::E_USAGE,
-            "theme use needs a theme id, --cover or --colors when it is not run in a terminal",
+            "theme use needs a theme id, --cover, --colors, --alert, --code or --table when it is not run in a terminal",
         )
         .with_hint("puzzle theme list shows the themes")
         .into());
@@ -286,5 +402,47 @@ fn choose(ctx: &Ctx, now: &Current) -> Result<Chosen, Diagnostics> {
         .with_starting_cursor(start)
         .prompt()
         .map_err(prompt_error)?;
-    Ok((Some(theme_ref), Some(cover), Some(colors)))
+
+    let defaults = theme.component_defaults();
+    let ask = |prompt: &str,
+               names: Vec<&'static str>,
+               now: Option<&String>,
+               default: &str|
+     -> Result<String, Diagnostics> {
+        let start = names
+            .iter()
+            .position(|n| Some(*n) == now.map(String::as_str) || *n == default)
+            .unwrap_or(0);
+        inquire::Select::new(prompt, names)
+            .with_starting_cursor(start)
+            .prompt()
+            .map(str::to_owned)
+            .map_err(prompt_error)
+    };
+    let alert = ask(
+        "Alert style",
+        AlertStyle::names(),
+        now.alert.as_ref(),
+        defaults.alert.name(),
+    )?;
+    let code = ask(
+        "Code style",
+        CodeStyle::names(),
+        now.code.as_ref(),
+        defaults.code.name(),
+    )?;
+    let table = ask(
+        "Table style",
+        TableStyle::names(),
+        now.table.as_ref(),
+        defaults.table.name(),
+    )?;
+    Ok(Change {
+        theme: Some(theme_ref),
+        cover: Some(cover),
+        colors: Some(colors),
+        alert: Some(alert),
+        code: Some(code),
+        table: Some(table),
+    })
 }

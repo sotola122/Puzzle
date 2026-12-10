@@ -7,6 +7,9 @@ use rust_embed::RustEmbed;
 use serde::Deserialize;
 
 use crate::colors::{ColorTheme, resolve_colors};
+use crate::components::{
+    AlertStyle, CodeStyle, ComponentChoice, ComponentStyles, LineNumbers, TableStyle,
+};
 use crate::tokens::{FontFamilies, PageTokens, Tokens};
 
 /// Every file under `themes/`: one folder per bundled theme, and `_shared/` with the files
@@ -27,6 +30,10 @@ const REQUIRED_FILES: &[&str] = &[
     "icons/alert-important.svg",
     "icons/alert-warning.svg",
     "icons/alert-caution.svg",
+    "html/components.css",
+    "typst/components/alert.typ",
+    "typst/components/code.typ",
+    "typst/components/table.typ",
 ];
 
 /// A resolved theme: its tokens and the files the back ends read.
@@ -38,9 +45,11 @@ pub struct Theme {
     cover_themes: Vec<String>,
     typst: Vec<(PathBuf, Vec<u8>)>,
     css: String,
+    component_css: String,
     html_files: Vec<(PathBuf, Vec<u8>)>,
     icons: Vec<(PathBuf, Vec<u8>)>,
     fonts: Vec<Vec<u8>>,
+    components: ComponentStyles,
 }
 
 impl Theme {
@@ -71,6 +80,24 @@ impl Theme {
     /// `html/theme.css`.
     pub fn css(&self) -> &str {
         &self.css
+    }
+
+    /// The styles of alerts, code blocks and tables the design uses when a profile names none
+    /// (`[components]` in `theme.toml`).
+    pub fn component_defaults(&self) -> ComponentStyles {
+        self.components
+    }
+
+    /// The styles of a document: the design's defaults with the choice of the profile applied.
+    /// An unknown style name is `E_THEME_STYLE_UNKNOWN`.
+    pub fn components(&self, choice: &ComponentChoice) -> Result<ComponentStyles, Diagnostics> {
+        self.components.choose(choice)
+    }
+
+    /// `html/components.css`: the rules of every component style, which the design's own CSS
+    /// parameterises with custom properties.
+    pub fn component_css(&self) -> &str {
+        &self.component_css
     }
 
     /// The other files under `html/` (images the CSS or the page refers to), as paths relative
@@ -174,6 +201,7 @@ struct RawTheme {
     shared: Vec<String>,
     page: RawPage,
     fonts: RawFonts,
+    components: RawComponents,
 }
 
 #[derive(Deserialize)]
@@ -181,6 +209,44 @@ struct RawTheme {
 struct RawPage {
     body_width_mm: f64,
     body_height_mm: f64,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+struct RawComponents {
+    alert: String,
+    code: String,
+    table: String,
+    code_line_numbers: Vec<String>,
+}
+
+impl RawComponents {
+    fn styles(&self) -> Result<ComponentStyles, String> {
+        let first = |d: Diagnostics| {
+            d.iter()
+                .next()
+                .map_or_else(String::new, |d| d.message.clone())
+        };
+        let mut line_numbers = LineNumbers::default();
+        for backend in &self.code_line_numbers {
+            match backend.as_str() {
+                "pdf" => line_numbers.pdf = true,
+                "html" => line_numbers.html = true,
+                other => {
+                    return Err(format!(
+                        "[components] code-line-numbers lists {other:?}; use \"pdf\" and \"html\""
+                    ));
+                }
+            }
+        }
+        Ok(ComponentStyles {
+            alert: AlertStyle::parse(&self.alert).map_err(first)?,
+            code: CodeStyle::parse(&self.code).map_err(first)?,
+            table: TableStyle::parse(&self.table).map_err(first)?,
+            line_numbers,
+            language_label: false,
+        })
+    }
 }
 
 #[derive(Deserialize)]
@@ -309,7 +375,10 @@ impl Theme {
                 icons.push((PathBuf::from(path), data.clone()));
             } else if path.starts_with("typst/") {
                 typst.push((PathBuf::from(path), data.clone()));
-            } else if path.starts_with("html/") && path != "html/theme.css" {
+            } else if path.starts_with("html/")
+                && path != "html/theme.css"
+                && path != "html/components.css"
+            {
                 html_files.push((PathBuf::from(path), data.clone()));
             } else if let Some(name) = path.strip_prefix("fonts/") {
                 let ext = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase());
@@ -323,6 +392,15 @@ impl Theme {
                 .map_err(|_| invalid("html/theme.css is not valid UTF-8".into()))?,
             None => String::new(),
         };
+        let component_css = match files.get("html/components.css") {
+            Some(bytes) => String::from_utf8(bytes.clone())
+                .map_err(|_| invalid("html/components.css is not valid UTF-8".into()))?,
+            None => String::new(),
+        };
+        let components = raw
+            .components
+            .styles()
+            .map_err(|why| invalid(format!("theme.toml: {why}")))?;
 
         Ok(Theme {
             reference: reference.to_string(),
@@ -341,6 +419,8 @@ impl Theme {
             cover_themes: raw.cover_themes,
             typst,
             css,
+            component_css,
+            components,
             html_files,
             icons,
             fonts,
@@ -562,10 +642,76 @@ mod tests {
         for id in BUILTIN_IDS {
             let theme = resolve(&format!("@puzzle/{id}"), Path::new(".")).unwrap();
             assert!(!hex(theme.css()), "{id}: html/theme.css");
+            assert!(!hex(theme.component_css()), "{id}: html/components.css");
             for (path, data) in theme.typst_files() {
                 let text = std::str::from_utf8(data).unwrap();
                 assert!(!hex(text), "{id}: {}", path.display());
             }
+        }
+    }
+
+    #[test]
+    fn every_design_names_the_styles_it_used_before_they_were_choosable() {
+        use crate::components::{AlertStyle as A, CodeStyle as C, TableStyle as T};
+        // (design, alert, code, table, lines numbered in the PDF)
+        for (id, alert, code, table, numbered) in [
+            ("blueprint", A::Bar, C::Box, T::Rule, true),
+            ("formal", A::Box, C::Box, T::Grid, true),
+            ("datasheet", A::Strip, C::Bar, T::Zebra, false),
+            ("report", A::Tint, C::Soft, T::Band, false),
+            ("classic", A::Tab, C::Box, T::Grid, false),
+        ] {
+            let styles = resolve(&format!("@puzzle/{id}"), Path::new("."))
+                .unwrap()
+                .component_defaults();
+            assert_eq!(
+                (styles.alert, styles.code, styles.table),
+                (alert, code, table),
+                "{id}"
+            );
+            // The HTML never numbered its lines, and a language label is always opt-in.
+            assert_eq!(styles.line_numbers.pdf, numbered, "{id}");
+            assert!(!styles.line_numbers.html, "{id}");
+            assert!(!styles.language_label, "{id}");
+        }
+    }
+
+    #[test]
+    fn a_choice_is_applied_over_the_design_and_an_unknown_style_is_refused() {
+        use crate::components::{AlertStyle, ComponentChoice};
+        let theme = resolve("@puzzle/formal", Path::new(".")).unwrap();
+        let styles = theme
+            .components(&ComponentChoice {
+                alert: Some("card"),
+                ..ComponentChoice::default()
+            })
+            .unwrap();
+        assert_eq!(styles.alert, AlertStyle::Card);
+        assert_eq!(styles.table, theme.component_defaults().table);
+        let err = theme
+            .components(&ComponentChoice {
+                table: Some("lattice"),
+                ..ComponentChoice::default()
+            })
+            .unwrap_err();
+        assert_eq!(
+            err.iter().next().unwrap().code,
+            codes::E_THEME_STYLE_UNKNOWN
+        );
+    }
+
+    #[test]
+    fn a_theme_that_names_a_style_it_does_not_have_is_invalid() {
+        for (old, to) in [
+            ("alert = \"bar\"", "alert = \"ribbon\""),
+            ("code = \"box\"", "code = \"\""),
+            (
+                "code-line-numbers = [\"pdf\"]",
+                "code-line-numbers = [\"epub\"]",
+            ),
+        ] {
+            let files = edited_toml(|text| text.replace(old, to));
+            assert_eq!(code_of(from(files)), codes::E_THEME_INVALID, "{to}");
         }
     }
 

@@ -3,6 +3,7 @@ use std::path::Path;
 use puzzle_diag::{Diagnostic, Diagnostics, codes};
 
 use crate::colors::{ColorRoles, ColorTheme};
+use crate::components::ComponentStyles;
 use crate::theme::Theme;
 use crate::tokens::{FontFamilies, Rgb};
 
@@ -53,6 +54,9 @@ pub struct TemplateInputs {
     /// 0..=5; 0 leaves heading numbers out.
     pub number_depth: u8,
     pub fonts: FontFamilies,
+    /// How alerts, code blocks and tables are drawn: the design's defaults, with the profile's
+    /// choice applied by the caller.
+    pub components: ComponentStyles,
 }
 
 const MAX_DEPTH: u8 = 5;
@@ -87,6 +91,7 @@ impl TemplateInputs {
             toc_depth: 3,
             number_depth: 4,
             fonts: tokens.fonts.clone(),
+            components: theme.component_defaults(),
         }
     }
 

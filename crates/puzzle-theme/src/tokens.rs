@@ -37,6 +37,64 @@ impl FromStr for Rgb {
     }
 }
 
+impl Rgb {
+    /// The relative luminance of the colour: 0 for black, 1 for white.
+    pub fn luminance(self) -> f64 {
+        let linear = |v: u8| {
+            let v = f64::from(v) / 255.0;
+            if v <= 0.039_28 {
+                v / 12.92
+            } else {
+                ((v + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        0.2126 * linear(self.0) + 0.7152 * linear(self.1) + 0.0722 * linear(self.2)
+    }
+
+    /// The contrast ratio of two colours, 1 to 21.
+    pub fn contrast(self, other: Rgb) -> f64 {
+        let (a, b) = (self.luminance(), other.luminance());
+        (a.max(b) + 0.05) / (a.min(b) + 0.05)
+    }
+
+    /// The colour `amount` (0 to 1) of the way from `self` to `other`, channel by channel.
+    #[must_use]
+    pub fn mix(self, other: Rgb, amount: f64) -> Rgb {
+        let channel = |from: u8, to: u8| {
+            let from = f64::from(from);
+            let to = f64::from(to);
+            (from + (to - from) * amount).round().clamp(0.0, 255.0) as u8
+        };
+        Rgb(
+            channel(self.0, other.0),
+            channel(self.1, other.1),
+            channel(self.2, other.2),
+        )
+    }
+
+    /// `self` lightened towards white by the least amount that gives at least `ratio` contrast
+    /// against `ground`; `self` itself when it already does. White is the limit.
+    #[must_use]
+    pub fn lightened_for(self, ground: Rgb, ratio: f64) -> Rgb {
+        const WHITE: Rgb = Rgb(255, 255, 255);
+        if self.contrast(ground) >= ratio {
+            return self;
+        }
+        // Contrast against a dark ground grows with the amount of white, so a bisection finds
+        // the smallest sufficient amount.
+        let (mut low, mut high) = (0.0_f64, 1.0_f64);
+        for _ in 0..16 {
+            let middle = f64::midpoint(low, high);
+            if self.mix(WHITE, middle).contrast(ground) >= ratio {
+                high = middle;
+            } else {
+                low = middle;
+            }
+        }
+        self.mix(WHITE, high)
+    }
+}
+
 /// Font family lists, most preferred first. Every family listed must be available.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct FontFamilies {

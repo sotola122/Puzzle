@@ -160,14 +160,15 @@ pub struct ThemeArgs {
 
 #[derive(Debug, Subcommand)]
 pub enum ThemeCommand {
-    /// List the bundled designs and the bundled colour themes
+    /// List the bundled designs, the colour themes and the component styles
     List,
-    /// Show a design, or the roles of a colour theme
+    /// Show a design (with its default component styles), or the roles of a colour theme
     Show {
         /// A design (`@puzzle/<id>`, or just `<id>`) or a colour theme (`blue`, `mono`, ...)
         id: String,
     },
-    /// Switch the design, the colour theme or the cover theme in config/build-profile.toml
+    /// Switch the design, the colour theme, the cover theme or a component style in
+    /// config/build-profile.toml
     Use {
         /// `@puzzle/<id>`, or just `<id>` for a bundled theme
         id: Option<String>,
@@ -180,6 +181,19 @@ pub enum ThemeCommand {
         /// `mono`), independent of the design
         #[arg(long, value_name = "NAME")]
         colors: Option<String>,
+
+        /// Alert style (`bar`, `box`, `strip`, `tint`, `tab`, `card`, `minimal`), independent
+        /// of the design and the colour theme
+        #[arg(long, value_name = "NAME")]
+        alert: Option<String>,
+
+        /// Code block style (`box`, `bar`, `soft`, `plain`, `header`, `dark`)
+        #[arg(long, value_name = "NAME")]
+        code: Option<String>,
+
+        /// Table style (`rule`, `grid`, `zebra`, `band`)
+        #[arg(long, value_name = "NAME")]
+        table: Option<String>,
     },
 }
 
@@ -321,7 +335,9 @@ mod tests {
         ])
         .unwrap();
         let Command::Theme(ThemeArgs {
-            command: ThemeCommand::Use { id, cover, colors },
+            command: ThemeCommand::Use {
+                id, cover, colors, ..
+            },
         }) = cli.command
         else {
             panic!("not theme use");

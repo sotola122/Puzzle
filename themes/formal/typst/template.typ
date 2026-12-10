@@ -14,82 +14,13 @@
 
 #import "cover-themes/standard.typ": cover
 #import "text-kit.typ": code-breaks, code-run, ltrim, soft-break-points, soft-breaks
+#import "components/alert.typ": alert, alert-setup
+#import "components/code.typ": code-look
+#import "components/table.typ": table-block, table-look
 
-// The colours of the document, set by `template` for `alert`, which runs in the body: a dictionary
-// of every colour role (ink, mute, faint, accent, accent2, confidential, rule, surface, code, tint,
-// watermark, alert-note ... alert-caution). The design names roles only; a colour theme gives them
-// their colours. The heading font is kept the same way.
-#let palette = state("puzzle-formal-colors", none)
-#let heading-fonts = state("puzzle-formal-heading-fonts", none)
-
-// The kinds differ by their border, not by colour: thin solid, thin dashed, heavy, heavy with a
-// shaded title row, and a double border with a shaded title row.
-#let alert-styles(ink) = (
-  note: (label: "Note", stroke: 0.6pt + ink, shaded: false, double: false),
-  tip: (label: "Tip", stroke: (paint: ink, thickness: 0.6pt, dash: "dashed"), shaded: false, double: false),
-  important: (label: "Important", stroke: 1.3pt + ink, shaded: false, double: false),
-  warning: (label: "Warning", stroke: 1.3pt + ink, shaded: true, double: false),
-  caution: (label: "Caution", stroke: 1.3pt + ink, shaded: true, double: true),
-)
-
-// The icon of a kind: `icons/alert-<kind>.svg` of the theme, drawn with `fill="currentColor"`;
-// the colour replaces it.
-#let alert-icon(kind, color) = {
-  let svg = read("../icons/alert-" + kind + ".svg").replace("currentColor", color.to-hex())
-  box(height: 1.15em, baseline: 0.2em, image(bytes(svg), format: "svg", height: 1.15em))
-}
-
-// An alert shorter than this stays on one page, moving to the next page whole when it does not
-// fit; a longer one flows across pages, and its title stays with the first lines of the body.
-#let alert-keep-together = 100mm
-
-#let alert(kind: "note", title: none, body) = layout(size => context {
-  let c = palette.get()
-  let ink = c.ink
-  let s = alert-styles(ink).at(kind)
-  let label = if title != none { title } else { s.label }
-  let inset = (x: 3.5mm, y: 2.8mm)
-  let content = {
-    set text(size: 9.5pt)
-    set par(justify: false)
-    block(below: 2mm, sticky: true, text(font: heading-fonts.get(), size: 9pt, weight: "bold", tracking: 0.04em, {
-      alert-icon(kind, ink)
-      h(1.8mm)
-      label
-    }))
-    ltrim(body)
-  }
-  let box-width = size.width - 2 * inset.x - if s.double { 1.8mm } else { 0mm }
-  let height = measure(width: box-width, content).height + 2 * inset.y
-  let breakable = height > alert-keep-together
-  let frame = block(
-    width: 100%,
-    breakable: breakable,
-    inset: inset,
-    stroke: s.stroke,
-    fill: if s.shaded { c.surface.lighten(55%) },
-    content,
-  )
-  block(
-    width: 100%,
-    breakable: breakable,
-    above: 5mm,
-    below: 5mm,
-    ..if s.double { (inset: 0.9mm, stroke: 0.5pt + ink) },
-    frame,
-  )
-})
-
-// A table with the directives of `<!-- pdf-table: ... -->`.
-#let table-block(compact: false, keep: false, landscape: false, body) = {
-  let inner = if compact {
-    show table: set text(size: 8pt)
-    show table: set table(inset: (x: 3.5pt, y: 3.5pt))
-    body
-  } else { body }
-  let inner = if keep { block(breakable: false, inner) } else { inner }
-  if landscape { page(flipped: true, inner) } else { inner }
-}
+// The alert, code and table styles (`[theme.alert]`, `[theme.code]`, `[theme.table]` of the
+// profile) are drawn by components/; this file gives them the sizes and spacing of the design.
+// Its own alerts (`box`) tell the kinds apart by the border, so every kind is in ink.
 
 #let template(
   // The document
@@ -118,13 +49,27 @@
   toc-depth: 3, // 0 leaves the contents out
   number-depth: 4, // 0 leaves heading numbers out
   fonts: (body: ("Noto Serif CJK JP",), heading: ("Noto Sans CJK JP",), mono: ("Intel One Mono",)),
-  colors: none, // every colour role; see `palette`
+  colors: none, // every colour role (see themes/_colors)
+  components: (alert: "box", code: (style: "box", line-numbers: true, language-label: false), table: "grid"), // see components/
   body,
 ) = {
   let sans = fonts.heading
   let mono = fonts.mono
-  heading-fonts.update(sans)
-  palette.update(colors)
+  alert-setup(components.alert, colors, (
+    tone: "ink",
+    labels: (note: "Note", tip: "Tip", important: "Important", warning: "Warning", caution: "Caution"),
+    upper: false,
+    above: none, // the spacing of paragraphs
+    below: none,
+    label-size: 9pt,
+    label-tracking: 0.04em,
+    label-font: sans,
+    icon-size: 1.15em,
+    icon-gap: 1.8mm,
+    label-gap: 2mm,
+    body-size: 9.5pt,
+    justify: false,
+  ))
   let ink = colors.ink
   let mute = colors.mute
   let faint = colors.faint
@@ -285,27 +230,27 @@
     }
   })
 
-  // Tables: a full grid, a light shade behind the header row.
-  set table(
-    stroke: 0.5pt + ink,
+  show: table-look.with(style: components.table, colors: colors, tokens: (
     inset: (x: 5pt, y: 4.5pt),
-    fill: (x, y) => if y == 0 { shade },
-  )
-  set table.hline(stroke: 0.5pt + ink)
-  show table.cell.where(y: 0): set text(font: sans, weight: "bold")
-  show table: set text(size: 9pt)
-  show table: set par(justify: false, leading: 0.65em)
-  show table: it => block(above: 5mm, below: 5mm, {
-    set block(spacing: 0pt)
-    show soft-break-points: soft-breaks
-    it
-  })
+    compact-inset: (x: 3.5pt, y: 3.5pt),
+    size: 9pt,
+    compact-size: 8pt,
+    leading: 0.65em,
+    above: 5mm,
+    below: 5mm,
+    header-font: sans,
+  ))
 
-  // Code: a bordered box with square corners. Inline code is a `highlight`, not a `box`, so a long
-  // identifier can still break at its break points.
-  set raw(theme: "/theme/highlight.tmTheme")
-  show raw: set text(font: mono)
-  show raw.where(block: true): set text(size: 8.5pt)
+  // Code blocks are drawn by components/code.typ. Inline code is a `highlight`, not a `box`, so a
+  // long identifier can still break at its break points.
+  show: code-look.with(
+    style: components.code.style,
+    line-numbers: components.code.line-numbers,
+    language-label: components.code.language-label,
+    colors: colors,
+    dark: components.code.at("dark", default: none),
+    tokens: (font: mono, size: 8.5pt, inset: (x: 3mm, y: 2.5mm), radius: 0mm, edge: "ink", above: 5mm, below: 5mm),
+  )
   // Inline code is 0.89 of the text around it in body text and 0.95 in smaller text such as
   // table cells. crates/puzzle-doc/src/render/table_width.rs measures it the same way. A `raw`
   // element starts at 0.8em of the text around it (Typst's default), hence the 0.8.
@@ -314,23 +259,6 @@
     let outer = text.size / 0.8
     set text(size: outer * if outer < 10pt { 0.95 } else { 0.89 })
     highlight(fill: code-fill, radius: 0pt, extent: 1.2pt, top-edge: "ascender", bottom-edge: "descender", it)
-  }
-  show raw.where(block: true): it => {
-    show raw.line: l => {
-      box(width: 1.6em, align(right, text(size: 7.5pt, fill: faint, str(l.number))))
-      h(1.2em)
-      l.body
-    }
-    block(
-      width: 100%,
-      breakable: true,
-      above: 5mm,
-      below: 5mm,
-      inset: (x: 3mm, y: 2.5mm),
-      fill: code-fill,
-      stroke: 0.6pt + ink,
-      it,
-    )
   }
 
   // Lists, links, footnotes

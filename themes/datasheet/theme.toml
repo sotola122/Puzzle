@@ -4,7 +4,16 @@ cover-themes = ["headerbar"]
 default-cover = "headerbar"
 # The colour theme (themes/_colors/<id>.toml) the design uses unless a profile or document names another.
 default-colors = "green"
-shared = ["fonts/Inter", "fonts/IntelOneMono", "icons", "typst/text-kit.typ"]
+shared = ["fonts/Inter", "fonts/IntelOneMono", "icons", "typst/text-kit.typ", "typst/components", "html/components.css"]
+
+# The styles of alerts, code blocks and tables the design uses unless a profile names others
+# (`puzzle theme list` shows them). `code-line-numbers` lists the back ends that number the
+# lines of a code block by default.
+[components]
+alert = "strip"
+code = "bar"
+table = "zebra"
+code-line-numbers = []
 
 [page]
 body-width-mm = 174

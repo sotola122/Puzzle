@@ -190,7 +190,8 @@ puzzle theme use [<ID>] [--cover <NAME>] [--colors <NAME>]
 | `use <ID> --cover <NAME>` | Sets both |
 | `use --cover <NAME>` | Sets the cover theme within the current design |
 | `use --colors <NAME>` | Sets `[theme] colors`. It can be combined with an id and `--cover`. An unknown name is `E_THEME_COLORS_UNKNOWN` and nothing is written |
-| `use` | Asks for a design, a cover theme and a colour theme in a terminal; without a terminal it is `E_USAGE` |
+| `use --alert <NAME>`, `--code <NAME>`, `--table <NAME>` | Set `[theme.alert] style`, `[theme.code] style` and `[theme.table] style`; they can be combined with each other and with the options above. An unknown name is `E_THEME_STYLE_UNKNOWN` and nothing is written |
+| `use` | Asks for a design, a cover theme, a colour theme and the three component styles in a terminal; without a terminal it is `E_USAGE` |
 
 See [Themes](themes.md).
 

@@ -404,7 +404,13 @@ ol > li::marker {
 
 /* ---- 8. tables -------------------------------------------------------------------------- */
 
-/* A full grid, a shaded header row. */
+/* The look of a table (rules, shading, stripes) is `[theme.table] style`, drawn by the shared
+   components.css; this design's own is `grid`: a full grid, a shaded header row. Here is the
+   layout. */
+:root {
+  --table-head-font: var(--font-heading);
+}
+
 .table-wrapper {
   margin: 5mm 0;
   overflow-x: auto;
@@ -426,19 +432,13 @@ table {
 th,
 td {
   padding: 4.5pt 5pt;
-  border: 0.5pt solid var(--ink);
   text-align: left;
   vertical-align: top;
   overflow-wrap: anywhere;
 }
 
 th {
-  font-family: var(--font-heading);
   font-weight: 700;
-}
-
-thead th {
-  background: var(--surface);
 }
 
 table p {
@@ -500,55 +500,43 @@ table.table-long {
 
 /* ---- 9. alerts -------------------------------------------------------------------------- */
 
-/* A box with its label in a tab at the top left, like a note on a drawing. */
-.markdown-alert {
-  margin: 6mm 0 5mm;
-  border: 0.7pt solid var(--ink);
-  font-size: 0.95em;
-  break-inside: avoid;
-}
-
-.markdown-alert-title {
-  display: flex;
-  align-items: center;
-  gap: 1.5mm;
-  width: fit-content;
-  margin: -0.7pt 0 0 -0.7pt;
-  padding: 1.3mm 3mm;
-  border: 0.7pt solid var(--ink);
-  background: var(--surface);
-  font-family: var(--font-heading);
-  font-size: 0.85em;
-  font-weight: 700;
-  line-height: 1.4;
-  break-after: avoid;
-}
-
-.markdown-alert > :not(.markdown-alert-title) {
-  margin-inline: 3.5mm;
-}
-
-.markdown-alert > :nth-child(2) {
-  margin-top: 2.6mm;
-}
-
-.markdown-alert > :last-child {
-  margin-bottom: 2.6mm;
-}
-
-.markdown-alert p {
-  text-align: left;
-}
-
-.markdown-alert-icon {
-  flex: none;
-  width: 1.1em;
-  height: 1.1em;
-  fill: currentColor;
+/* The look of an alert is `[theme.alert] style`, drawn by the shared components.css; this
+   design's own is `tab`: a box with its label in a tab at the top left, like a note on a
+   drawing. Here are the values: every kind is in ink. */
+:root {
+  --alert-tone-note: var(--ink);
+  --alert-tone-tip: var(--ink);
+  --alert-tone-important: var(--ink);
+  --alert-tone-warning: var(--ink);
+  --alert-tone-caution: var(--ink);
+  --alert-above: 6mm;
+  --alert-below: 5mm;
+  --alert-size: 0.95em;
+  --alert-align: left;
+  --alert-label-gap: 2mm;
+  --alert-title-size: 0.85em;
+  --alert-title-gap: 1.5mm;
+  --alert-title-font: var(--font-heading);
+  --alert-title-tracking: normal;
+  --alert-title-case: none;
+  --alert-icon-size: 1.1em;
 }
 
 
 /* ---- 10. code --------------------------------------------------------------------------- */
+
+/* The look of a block is `[theme.code] style`, drawn by the shared components.css; this
+   design's own is `box`: a bordered box with square corners. */
+:root {
+  --code-above: 5mm;
+  --code-below: 5mm;
+  --code-pad-x: 3mm;
+  --code-pad-y: 2.5mm;
+  --code-size: 0.85em;
+  --code-leading: 1.55;
+  --code-radius: 0;
+  --code-edge: var(--ink);
+}
 
 code,
 pre {
@@ -562,26 +550,6 @@ code {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   overflow-wrap: anywhere;
-}
-
-pre {
-  margin: 5mm 0;
-  padding: 2.5mm 3mm;
-  overflow-x: auto;
-  border: 0.6pt solid var(--ink);
-  background: var(--code);
-  font-size: 0.85em;
-  line-height: 1.55;
-  tab-size: 4;
-  text-align: left;
-}
-
-pre code {
-  padding: 0;
-  background: none;
-  font-size: inherit;
-  overflow-wrap: normal;
-  white-space: pre;
 }
 
 

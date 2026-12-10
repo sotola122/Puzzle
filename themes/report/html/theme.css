@@ -415,7 +415,13 @@ ol > li::marker {
 
 /* ---- 8. tables -------------------------------------------------------------------------- */
 
-/* A header row in the dark ink with white text, hairlines between rows. */
+/* The look of a table (rules, shading, stripes) is `[theme.table] style`, drawn by the shared
+   components.css; this design's own is `band`: a header row in the dark ink with white text,
+   hairlines between rows. Here is the layout. */
+:root {
+  --table-head-font: inherit;
+}
+
 .table-wrapper {
   margin: 6mm 0;
   overflow-x: auto;
@@ -437,16 +443,9 @@ table {
 th,
 td {
   padding: 5.5pt 6pt;
-  border-bottom: 0.4pt solid var(--rule);
   text-align: left;
   vertical-align: top;
   overflow-wrap: anywhere;
-}
-
-thead th {
-  background: var(--ink);
-  color: white;
-  font-weight: 700;
 }
 
 th {
@@ -512,47 +511,43 @@ table.table-long {
 
 /* ---- 9. alerts -------------------------------------------------------------------------- */
 
-/* A faint tint of the accent with an accent bar; every kind uses the accent, the icon tells them apart. */
-.markdown-alert {
-  margin: 6mm 0;
-  padding: 3.2mm 4mm 3.2mm 5mm;
-  border-left: 3pt solid var(--accent);
-  background: var(--tint);
-  font-size: 0.95em;
-  break-inside: avoid;
-}
-
-.markdown-alert > :last-child {
-  margin-bottom: 0;
-}
-
-.markdown-alert p {
-  text-align: left;
-}
-
-.markdown-alert-title {
-  display: flex;
-  align-items: center;
-  gap: 1.6mm;
-  margin: 0 0 1.8mm;
-  color: var(--accent);
-  font-size: 0.85em;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.4;
-  text-transform: uppercase;
-  break-after: avoid;
-}
-
-.markdown-alert-icon {
-  flex: none;
-  width: 1.15em;
-  height: 1.15em;
-  fill: currentColor;
+/* The look of an alert is `[theme.alert] style`, drawn by the shared components.css; this
+   design's own is `tint`: a faint tint of the accent with an accent bar. Here are the values:
+   every kind uses the accent, the icon tells them apart. */
+:root {
+  --alert-tone-note: var(--accent);
+  --alert-tone-tip: var(--accent);
+  --alert-tone-important: var(--accent);
+  --alert-tone-warning: var(--accent);
+  --alert-tone-caution: var(--accent);
+  --alert-above: 6mm;
+  --alert-below: 6mm;
+  --alert-size: 0.95em;
+  --alert-align: left;
+  --alert-label-gap: 1.8mm;
+  --alert-title-size: 0.85em;
+  --alert-title-gap: 1.6mm;
+  --alert-title-font: inherit;
+  --alert-title-tracking: 0.04em;
+  --alert-title-case: uppercase;
+  --alert-icon-size: 1.15em;
 }
 
 
 /* ---- 10. code --------------------------------------------------------------------------- */
+
+/* The look of a block is `[theme.code] style`, drawn by the shared components.css; this
+   design's own is `soft`: a light fill with rounded corners. */
+:root {
+  --code-above: 6mm;
+  --code-below: 6mm;
+  --code-pad-x: 4mm;
+  --code-pad-y: 3mm;
+  --code-size: 0.85em;
+  --code-leading: 1.55;
+  --code-radius: 2mm;
+  --code-edge: var(--rule);
+}
 
 code,
 pre {
@@ -567,27 +562,6 @@ code {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   overflow-wrap: anywhere;
-}
-
-pre {
-  margin: 6mm 0;
-  padding: 3mm 4mm;
-  overflow-x: auto;
-  border-radius: 2mm;
-  background: var(--code);
-  font-size: 0.85em;
-  line-height: 1.55;
-  tab-size: 4;
-  text-align: left;
-}
-
-pre code {
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  font-size: inherit;
-  overflow-wrap: normal;
-  white-space: pre;
 }
 
 

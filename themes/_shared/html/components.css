@@ -1,0 +1,400 @@
+/*
+ * Component styles of the single-file HTML output: alerts, code blocks and tables in the
+ * styles of `[theme.alert]`, `[theme.code]` and `[theme.table]`. Every design shares this file;
+ * a design's own stylesheet supplies the sizes and spacing as custom properties, the colour theme
+ * the colours. puzzle-html names the chosen styles on `<main class="doc-body">`:
+ *
+ *   data-alert="bar|box|strip|tint|tab|card|minimal"
+ *   data-code="box|bar|soft|plain|header|dark"   data-code-numbers (the lines are numbered)
+ *   data-table="rule|grid|zebra|band"
+ *
+ * The layout of a table (padding, type size, the `pdf-table` classes) stays in the design.
+ *
+ * Properties a design sets:
+ *   alerts   --alert-tone-note --alert-tone-tip --alert-tone-important --alert-tone-warning
+ *            --alert-tone-caution (the colour of each kind), --alert-above --alert-below
+ *            --alert-size --alert-align --alert-label-gap
+ *            --alert-title-size --alert-title-gap --alert-title-font --alert-title-tracking
+ *            --alert-title-case --alert-icon-size
+ *   code     --code-above --code-below --code-pad-x --code-pad-y --code-size --code-leading
+ *            --code-radius --code-edge (the colour of a border)
+ *   tables   --table-head-font
+ * puzzle-html adds --code-dark-ground, --code-dark-text, --code-dark-faint and --code-dark-rule
+ * when the code style is `dark`.
+ */
+
+
+/* ---- alerts ---------------------------------------------------------------------- */
+
+.markdown-alert {
+  --alert: var(--alert-tone-note);
+  margin: var(--alert-above) 0 var(--alert-below);
+  font-size: var(--alert-size);
+  break-inside: avoid;
+}
+
+.markdown-alert-note {
+  --alert: var(--alert-tone-note);
+}
+
+.markdown-alert-tip {
+  --alert: var(--alert-tone-tip);
+}
+
+.markdown-alert-important {
+  --alert: var(--alert-tone-important);
+}
+
+.markdown-alert-warning {
+  --alert: var(--alert-tone-warning);
+}
+
+.markdown-alert-caution {
+  --alert: var(--alert-tone-caution);
+}
+
+.markdown-alert p {
+  text-align: var(--alert-align);
+}
+
+.markdown-alert-title {
+  display: flex;
+  align-items: center;
+  gap: var(--alert-title-gap);
+  margin: 0 0 var(--alert-label-gap);
+  color: var(--alert);
+  font-family: var(--alert-title-font);
+  font-size: var(--alert-title-size);
+  font-weight: 700;
+  letter-spacing: var(--alert-title-tracking);
+  line-height: 1.4;
+  text-transform: var(--alert-title-case);
+  break-after: avoid;
+}
+
+/* The icon is the theme's SVG, drawn with `currentColor`. */
+.markdown-alert-icon {
+  flex: none;
+  width: var(--alert-icon-size);
+  height: var(--alert-icon-size);
+  fill: currentColor;
+}
+
+/* bar: a rule at the left, the label in the colour of the kind, no box. */
+.doc-body[data-alert="bar"] .markdown-alert {
+  padding: 1mm 0 1mm 4mm;
+  border-left: 1.5pt solid var(--alert);
+}
+
+.doc-body[data-alert="bar"] .markdown-alert > :last-child,
+.doc-body[data-alert="box"] .markdown-alert > :last-child,
+.doc-body[data-alert="tint"] .markdown-alert > :last-child {
+  margin-bottom: 0;
+}
+
+/* box: a thin border; the kinds also differ by the border. */
+.doc-body[data-alert="box"] .markdown-alert {
+  padding: 2.8mm 3.5mm;
+  border: 0.6pt solid var(--alert);
+}
+
+.doc-body[data-alert="box"] .markdown-alert-tip {
+  border-style: dashed;
+}
+
+.doc-body[data-alert="box"] .markdown-alert-important,
+.doc-body[data-alert="box"] .markdown-alert-warning {
+  border-width: 1.3pt;
+}
+
+.doc-body[data-alert="box"] .markdown-alert-caution {
+  border-width: 4pt;
+  border-style: double;
+}
+
+.doc-body[data-alert="box"] .markdown-alert-warning,
+.doc-body[data-alert="box"] .markdown-alert-caution {
+  background: var(--surface);
+}
+
+/* strip: a box in the colour of the kind, the label in a solid strip across the top. */
+.doc-body[data-alert="strip"] .markdown-alert {
+  border: 0.6pt solid var(--alert);
+}
+
+.doc-body[data-alert="strip"] .markdown-alert-title {
+  margin: 0;
+  padding: 1.4mm 2.5mm;
+  background: var(--alert);
+  color: white;
+  letter-spacing: var(--alert-title-tracking);
+}
+
+.doc-body[data-alert="strip"] .markdown-alert > :not(.markdown-alert-title) {
+  margin-inline: 2.5mm;
+}
+
+.doc-body[data-alert="strip"] .markdown-alert > :nth-child(2) {
+  margin-top: 2mm;
+}
+
+.doc-body[data-alert="strip"] .markdown-alert > :last-child {
+  margin-bottom: 2mm;
+}
+
+/* tint: a faint tint with a bar at the left. */
+.doc-body[data-alert="tint"] .markdown-alert {
+  padding: 3.2mm 4mm 3.2mm 5mm;
+  border-left: 3pt solid var(--alert);
+  background: var(--tint);
+}
+
+/* tab: a box with the label in a tab at its top left, like a note on a drawing. */
+.doc-body[data-alert="tab"] .markdown-alert {
+  border: 0.7pt solid var(--alert);
+}
+
+.doc-body[data-alert="tab"] .markdown-alert-title {
+  width: fit-content;
+  margin: -0.7pt 0 0 -0.7pt;
+  padding: 1.3mm 3mm;
+  border: 0.7pt solid var(--alert);
+  background: var(--surface);
+}
+
+.doc-body[data-alert="tab"] .markdown-alert > :not(.markdown-alert-title) {
+  margin-inline: 3.5mm;
+}
+
+.doc-body[data-alert="tab"] .markdown-alert > :nth-child(2) {
+  margin-top: 2.6mm;
+}
+
+.doc-body[data-alert="tab"] .markdown-alert > :last-child {
+  margin-bottom: 2.6mm;
+}
+
+/* card: rounded, a hairline border, a solid band with the label, the body below. */
+.doc-body[data-alert="card"] .markdown-alert {
+  overflow: hidden;
+  border: 0.6pt solid var(--rule);
+  border-radius: 2mm;
+}
+
+.doc-body[data-alert="card"] .markdown-alert-title {
+  margin: 0;
+  padding: 1.6mm 3.5mm;
+  background: var(--alert);
+  color: white;
+}
+
+.doc-body[data-alert="card"] .markdown-alert > :not(.markdown-alert-title) {
+  margin-inline: 3.5mm;
+}
+
+.doc-body[data-alert="card"] .markdown-alert > :nth-child(2) {
+  margin-top: 2.6mm;
+}
+
+.doc-body[data-alert="card"] .markdown-alert > :last-child {
+  margin-bottom: 2.6mm;
+}
+
+/* minimal: the icon and the label run into the first line of the text, no box. */
+.doc-body[data-alert="minimal"] .markdown-alert-title {
+  display: inline-flex;
+  margin: 0 var(--alert-title-gap) 0 0;
+  vertical-align: baseline;
+}
+
+.doc-body[data-alert="minimal"] .markdown-alert-title + p {
+  display: inline;
+}
+
+.doc-body[data-alert="minimal"] .markdown-alert > :last-child {
+  margin-bottom: 0;
+}
+
+
+/* ---- code ------------------------------------------------------------------------ */
+
+pre {
+  margin: var(--code-above) 0 var(--code-below);
+  padding: var(--code-pad-y) var(--code-pad-x);
+  overflow-x: auto;
+  border-radius: var(--code-radius);
+  background: var(--code);
+  font-size: var(--code-size);
+  line-height: var(--code-leading);
+  tab-size: 4;
+  text-align: left;
+}
+
+pre code {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-size: inherit;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+/* box: a light fill with a hairline border. The colours of the tokens are inline styles from
+   the colour theme's syntax roles. */
+.doc-body[data-code="box"] pre {
+  border: 0.6pt solid var(--code-edge);
+}
+
+/* bar: a light fill with a bar in the accent colour at the left. */
+.doc-body[data-code="bar"] pre {
+  border-left: 2pt solid var(--accent);
+}
+
+/* soft: a light fill, nothing else. */
+/* plain: no fill, a rule above and below. */
+.doc-body[data-code="plain"] pre {
+  border-block: 0.6pt solid var(--code-edge);
+  border-radius: 0;
+  background: none;
+}
+
+/* header: a strip with the name of the language above the light fill. */
+.doc-body[data-code="header"] pre {
+  border: 0.6pt solid var(--code-edge);
+}
+
+.doc-body[data-code="header"] pre .code-lang {
+  display: block;
+  float: none;
+  margin: calc(-1 * var(--code-pad-y)) calc(-1 * var(--code-pad-x)) var(--code-pad-y);
+  padding: 0.35em var(--code-pad-x);
+  border: 0;
+  border-bottom: 0.6pt solid var(--code-edge);
+  border-radius: var(--code-radius) var(--code-radius) 0 0;
+  background: var(--surface);
+  color: var(--mute);
+  font-size: 0.85em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* dark: light text on a dark ground; the colours of the tokens come from the dark highlight. */
+.doc-body[data-code="dark"] pre {
+  background: var(--code-dark-ground);
+  color: var(--code-dark-text);
+}
+
+/* The name of the language, a small tab at the top right of the block. */
+pre .code-lang {
+  float: right;
+  margin: 0 0 0.2em 1em;
+  padding: 0.05em 0.55em;
+  border: 0.5pt solid var(--code-edge);
+  border-radius: 1pt;
+  background: var(--surface);
+  color: var(--mute);
+  font-size: 0.8em;
+  font-weight: 700;
+  user-select: none;
+}
+
+.doc-body[data-code="dark"] pre .code-lang {
+  border-color: var(--code-dark-rule);
+  background: var(--code-dark-ground);
+  color: var(--code-dark-faint);
+}
+
+/* Line numbers: one `.ln` per line, numbered by a counter so that copying the code does not
+   copy the numbers. */
+.doc-body[data-code-numbers] pre code {
+  counter-reset: line;
+}
+
+.doc-body[data-code-numbers] pre .ln {
+  counter-increment: line;
+}
+
+.doc-body[data-code-numbers] pre .ln::before {
+  content: counter(line);
+  display: inline-block;
+  width: 1.6em;
+  margin-right: 1.2em;
+  color: var(--faint);
+  font-size: 0.92em;
+  text-align: right;
+  user-select: none;
+}
+
+.doc-body[data-code="dark"][data-code-numbers] pre .ln::before {
+  color: var(--code-dark-faint);
+}
+
+
+/* ---- tables ---------------------------------------------------------------------- */
+
+th {
+  font-family: var(--table-head-font);
+}
+
+/* rule: a heavy rule above and below, a medium one under the header, hairlines between rows. */
+.doc-body[data-table="rule"] table {
+  border-top: 1pt solid var(--ink);
+  border-bottom: 1pt solid var(--ink);
+}
+
+.doc-body[data-table="rule"] th:first-child,
+.doc-body[data-table="rule"] td:first-child {
+  padding-left: 2pt;
+}
+
+.doc-body[data-table="rule"] thead th {
+  border-bottom: 0.6pt solid var(--ink);
+}
+
+.doc-body[data-table="rule"] tbody td,
+.doc-body[data-table="rule"] tbody th {
+  border-top: 0.4pt solid var(--rule);
+}
+
+.doc-body[data-table="rule"] tbody tr:first-child > td,
+.doc-body[data-table="rule"] tbody tr:first-child > th {
+  border-top: 0;
+}
+
+/* grid: a full grid, a light shade behind the header cells. */
+.doc-body[data-table="grid"] th,
+.doc-body[data-table="grid"] td {
+  border: 0.5pt solid var(--ink);
+}
+
+.doc-body[data-table="grid"] thead th {
+  background: var(--surface);
+}
+
+/* zebra: a header row in the accent colour, hairlines, a stripe on every other row. */
+.doc-body[data-table="zebra"] th,
+.doc-body[data-table="zebra"] td {
+  border-bottom: 0.4pt solid var(--rule);
+}
+
+.doc-body[data-table="zebra"] thead th {
+  border-top: 0.8pt solid var(--accent);
+  background: var(--accent);
+  color: white;
+}
+
+.doc-body[data-table="zebra"] tbody tr:nth-child(even) > td,
+.doc-body[data-table="zebra"] tbody tr:nth-child(even) > th {
+  background: var(--surface);
+}
+
+/* band: a header row in ink with white text, hairlines between rows. */
+.doc-body[data-table="band"] th,
+.doc-body[data-table="band"] td {
+  border-bottom: 0.4pt solid var(--rule);
+}
+
+.doc-body[data-table="band"] thead th {
+  background: var(--ink);
+  color: white;
+}

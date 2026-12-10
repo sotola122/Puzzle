@@ -48,13 +48,22 @@ impl Highlighter {
     /// `code` as coloured HTML (`<span style="color:#rrggbb">…</span>`), escaped. The text is
     /// kept exactly, including line breaks. `None` when the highlighter fails on a line.
     pub(crate) fn highlight(&self, syntax: &SyntaxReference, code: &str) -> Option<String> {
+        Some(self.highlight_lines(syntax, code)?.concat())
+    }
+
+    /// The same, one string per line; each keeps its line break.
+    pub(crate) fn highlight_lines(
+        &self,
+        syntax: &SyntaxReference,
+        code: &str,
+    ) -> Option<Vec<String>> {
         let mut lines = HighlightLines::new(syntax, &self.theme);
-        let mut out = String::with_capacity(code.len() * 2);
-        for line in LinesWithEndings::from(code) {
-            let regions = lines.highlight_line(line, &SYNTAXES).ok()?;
-            out.push_str(&styled_line_to_highlighted_html(&regions, IncludeBackground::No).ok()?);
-        }
-        Some(out)
+        LinesWithEndings::from(code)
+            .map(|line| {
+                let regions = lines.highlight_line(line, &SYNTAXES).ok()?;
+                styled_line_to_highlighted_html(&regions, IncludeBackground::No).ok()
+            })
+            .collect()
     }
 }
 

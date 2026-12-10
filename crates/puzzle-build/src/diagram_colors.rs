@@ -365,7 +365,7 @@ impl Fixture {
             collect(&self.path(root), &mut found);
         }
         let css = self.path(".puzzle/a/dsl.css");
-        found.push((css.display().to_string(), fs::read_to_string(css).unwrap()));
+        found.push((slashed(&css), fs::read_to_string(css).unwrap()));
         found
     }
 
@@ -378,6 +378,11 @@ impl Fixture {
     }
 }
 
+/// A path written with `/`, on every platform, for comparing and matching.
+fn slashed(path: &Path) -> String {
+    path.display().to_string().replace('\\', "/")
+}
+
 fn collect(dir: &Path, found: &mut Vec<(String, String)>) {
     let Ok(entries) = fs::read_dir(dir) else {
         return;
@@ -388,7 +393,7 @@ fn collect(dir: &Path, found: &mut Vec<(String, String)>) {
         if path.is_dir() {
             collect(&path, found);
         } else if let Ok(text) = fs::read_to_string(&path) {
-            found.push((path.display().to_string(), text));
+            found.push((slashed(&path), text));
         }
     }
 }
@@ -585,7 +590,7 @@ fn a_front_matter_colour_theme_colours_every_diagram_like_the_profile_does() {
         if name.contains("a/assets/generated/") {
             continue;
         }
-        let relative = name.strip_prefix(&in_front_matter.dir.path().display().to_string());
+        let relative = name.strip_prefix(&slashed(in_front_matter.dir.path()));
         let relative = relative.unwrap_or(&name).trim_start_matches('/');
         if relative.contains("cache/dsl") {
             continue;

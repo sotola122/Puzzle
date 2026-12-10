@@ -258,7 +258,7 @@ fn main_typ_names_the_styles_and_only_the_dark_style_brings_colours() {
         main.contains(
             "components: (alert: \"bar\", code: (style: \"box\", line-numbers: true, language-label: false), table: \"rule\")"
         ),
-        "{main}"
+        "main.typ lacks the default components"
     );
     let dark = render(
         &theme,
@@ -270,6 +270,9 @@ fn main_typ_names_the_styles_and_only_the_dark_style_brings_colours() {
         ALERTS,
     )
     .main;
-    assert!(dark.contains("dark: (ground: rgb("), "{dark}");
+    assert!(
+        dark.contains("dark: (ground: rgb("),
+        "main.typ lacks the dark colours"
+    );
     assert!(!main.contains("dark:"));
 }

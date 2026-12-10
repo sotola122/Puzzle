@@ -183,7 +183,7 @@
       } else { plain-level(it) }
     } else if style == "side" {
       let bar = (4pt, 3pt, 2pt, 1.5pt, 1pt).at(l - 1)
-      frame(it, { set text(size: size(l)); line-of(it, fill: title-fill(it)) }, stroke: (left: bar + accent), inset: (left: 3mm))
+      frame(it, { set text(size: size(l)); line-of(it, fill: title-fill(it)) }, stroke: (left: bar + accent), inset: (left: size(l) * 0.6))
     } else {
       plain-level(it)
     }

@@ -611,13 +611,13 @@ th {
   color: var(--accent);
 }
 
-/* side: an accent bar at the left of every heading, thinner at each level. */
+/* side: an accent bar at the left of every heading, thinner at each level, with a gap of 0.6 em of the heading's size. */
 .doc-body[data-heading="side"] h2,
 .doc-body[data-heading="side"] h3,
 .doc-body[data-heading="side"] h4,
 .doc-body[data-heading="side"] h5,
 .doc-body[data-heading="side"] h6 {
-  padding-left: 3mm;
+  padding-left: 0.6em;
   border-left: 4pt solid var(--accent);
 }
 

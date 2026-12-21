@@ -1,0 +1,9 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| コード | ID | 名前 | 重大度 | 発生元 | 原因 | 対処 | 表示 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0x10 | sensor-timeout | Sensor timeout | error | sensor.sht40 | The SHT40 did not answer within 50 ms. | Retry the conversion; after three retries publish FAULT. | log: sensor timeout、led: red blink |
+| 0x20 | broker-unreachable | Broker unreachable | warning | comm.mqtt | The connection to the broker was refused. | Buffer the readings and retry after 30 s. | log: broker unreachable、notify: offline |
+| 0x30 | supply-brownout | Supply brownout | fatal | main.U1 | The 3.3 V rail dropped below 2.9 V. | Restart and report the last reset reason. | led: red steady |

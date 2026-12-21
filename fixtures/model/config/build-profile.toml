@@ -1,0 +1,15 @@
+version = "2"
+
+[document]
+company = "Sensor Labs"
+department = "Firmware"
+copyright-year = 2026
+confidential = "Internal"
+watermark = "Draft"
+stamps = ["Prepared", "Checked", "Approved"]
+
+[theme]
+id = "@puzzle/blueprint"
+
+[lint]
+presets = ["ja-spacing"]

@@ -1,0 +1,138 @@
+format: puzzle-test/v1
+suite: sys
+title: Sensor Gateway System Test Suite
+product: Sensor Gateway
+purpose: Verify the power, network, and sensing requirements on the bench and in the thermal chamber.
+documents: [spec, tests]
+scope:
+  - doc: tests
+    sections: ['1', '2', '3']
+categories:
+  - id: FUNC
+    tab: Functional
+    description: Behaviour visible from outside the device.
+  - id: PERF
+    tab: Performance
+    description: Current, timing, and accuracy limits.
+areas:
+  - id: PWR
+    label: Power
+  - id: NET
+    label: Network
+  - id: SNS
+    label: Sensing
+methods:
+  - id: auto
+    label: Automated
+  - id: manual
+    label: Manual
+classes:
+  - id: normal
+  - id: abnormal
+  - id: boundary
+exclusions:
+  - tag: destructive
+    reason: Not run on engineering samples.
+profiles:
+  - id: prototype
+    label: Prototype build
+    exclusions:
+      - tag: destructive
+        reason: Reserved for the qualification build.
+unlinked-label: Reference
+id-pattern: '{area}-\d{3}'
+environments:
+  - id: bench
+    title: Bench
+    tables:
+      - title: Equipment
+        header: [Instrument, Model, Accuracy]
+        rows:
+          - [Multimeter, DM-100, 0.05 %]
+          - [Power supply, PS-200, 10 mV]
+    preconditions:
+      header: [Item, Value]
+      rows:
+        - [Ambient, 23 +/- 5 C]
+    reference: tests#Power > Boot current
+  - id: chamber
+    title: Thermal chamber
+    extends: bench
+    tables:
+      - title: Equipment
+        header: [Instrument, Model, Accuracy]
+        rows:
+          - [Chamber, TC-40, 0.2 C]
+    reference: tests#Sensing > Temperature accuracy
+procedures:
+  - id: P-NET-001
+    title: Observe publications
+    steps:
+      - Start the broker on the bench host.
+      - Subscribe to sensors/+/reading.
+    reference: tests#Network > MQTT publish
+  - id: P-NET-002
+    title: Stop and restart the broker
+    steps:
+      - Stop the broker service.
+      - Wait for 40 publication periods.
+      - Start the broker service.
+    reference: tests#Network > Broker outage
+  - id: P-SNS-001
+    title: Calibrate the chamber
+    steps:
+      - Place the reference thermometer next to the gateway.
+      - Hold the chamber at the set point for 10 min.
+    reference: tests#Sensing > Temperature accuracy
+  - id: P-SNS-002
+    title: Disconnect the alert line
+    steps:
+      - Remove the jumper on the alert line.
+      - Trigger three conversions from the console.
+    reference: tests#Sensing > Sensor timeout
+coverage:
+  - basis: tests#Network > Broker outage
+    status: elsewhere
+    reason: The broker lab suite covers the outage path with a refusing proxy.
+    items: [NET-002]
+  - basis: tests#Network > Destructive drop test
+    status: excluded
+    reason: The drop test destroys the enclosure and is not run on engineering samples.
+quality:
+  marks:
+    - id: ◎
+      meaning: Covered by an automated check
+    - id: ○
+      meaning: Covered by a manual check
+    - id: ー
+      meaning: Not applicable
+      none: true
+  axes:
+    - id: accuracy
+      group: Measurement
+      title: Accuracy
+    - id: repeatability
+      group: Measurement
+      title: Repeatability
+    - id: timing
+      group: Timing
+      title: Publication timing
+  characteristics:
+    - id: accuracy
+      check: Absolute error against the reference thermometer
+      marks:
+        SNS: ◎
+        PWR: ○
+        NET: ー
+    - id: repeatability
+      check: Spread of ten consecutive readings
+      marks:
+        SNS: ○
+        PWR: ー
+        NET: ー
+    - id: timing
+      check: Interval between two publications
+      marks:
+        SNS: ー
+        PWR: ー
+        NET: ◎

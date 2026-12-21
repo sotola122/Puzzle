@@ -1,0 +1,11 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| ID | 名前 | 型 | 単位 | 既定値 | 範囲 | 値の意味 | 保存先 | アクセス | 反映 | 説明 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| report-interval | Report interval | uint | s | 60 | 10〜3600 | - | nvs:gw/report_s | rw | immediate | Seconds between two publications. |
+| temperature-offset | Temperature offset | float | C | 0.0 | -5.0〜5.0 | - | nvs:gw/temp_ofs | rw | immediate | Offset added to every measurement. |
+| mqtt-qos | MQTT QoS | enum | - | 1 | - | 0: At most once、1: At least once | nvs:gw/mqtt_qos | rw | reboot | Quality of service for publications. |
+| log-level | Log level | int | - | 2 | 0〜4 | - | ram:log/level | rw | immediate | Verbosity of the log output. |
+| serial-number | Serial number | string | - | SG-0000 | - | - | flash:factory/serial | r | - | Serial number written at the factory. |

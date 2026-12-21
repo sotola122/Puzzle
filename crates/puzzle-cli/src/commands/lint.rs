@@ -9,7 +9,7 @@ use puzzle_lint::{LintConfig, Preset, RuleSetting};
 
 use crate::args::LintArgs;
 use crate::ctx::Ctx;
-use crate::files::{select_targets, source_files, write_text};
+use crate::files::{read_text, select_targets, source_files, write_text};
 use crate::printer::{EXIT_FAILURE, Printer};
 
 pub fn run(ctx: &Ctx, args: &LintArgs) -> ExitCode {
@@ -103,6 +103,18 @@ fn lint_config(workspace: &Workspace) -> Result<LintConfig, Diagnostics> {
         };
         rules.insert(id.clone(), setting);
     }
+    let mut prh = lint.prh.clone();
+    if let Some(dictionary) = puzzle_model::glossary_prh(&workspace.root)? {
+        let path = workspace
+            .root
+            .join(".puzzle")
+            .join("model")
+            .join("glossary.prh.yml");
+        if read_text(&path).ok().as_deref() != Some(dictionary.as_str()) {
+            write_text(&path, &dictionary).map_err(Diagnostics::from)?;
+        }
+        prh.push(path);
+    }
     Ok(LintConfig {
         presets: lint
             .presets
@@ -113,7 +125,7 @@ fn lint_config(workspace: &Workspace) -> Result<LintConfig, Diagnostics> {
             })
             .collect(),
         rules,
-        prh: lint.prh.clone(),
+        prh,
         dictionary: lint.dictionary.clone(),
     })
 }

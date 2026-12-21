@@ -1,0 +1,37 @@
+format: puzzle-events/v1
+events:
+  - id: sensor-timeout
+    code: 0x10
+    title: Sensor timeout
+    severity: error
+    source: sensor.sht40
+    cause: The SHT40 did not answer within 50 ms.
+    action: Retry the conversion; after three retries publish FAULT.
+    indications:
+      - kind: log
+        value: sensor timeout
+      - kind: led
+        value: red blink
+    description: The alert line may be loaded.
+  - id: broker-unreachable
+    code: 0x20
+    title: Broker unreachable
+    severity: warning
+    source: comm.mqtt
+    cause: The connection to the broker was refused.
+    action: Buffer the readings and retry after 30 s.
+    indications:
+      - kind: log
+        value: broker unreachable
+      - kind: notify
+        value: offline
+  - id: supply-brownout
+    code: 0x30
+    title: Supply brownout
+    severity: fatal
+    source: main.U1
+    cause: The 3.3 V rail dropped below 2.9 V.
+    action: Restart and report the last reset reason.
+    indications:
+      - kind: led
+        value: red steady

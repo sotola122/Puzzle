@@ -1,0 +1,11 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| レジスタ | オフセット | アドレス | ビット | フィールド | アクセス | 初期値 | 値の意味 | 説明 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| MODE | 0x00 | 0x40000000 | 0 | EN | rw | 0 | 0: Disabled、1: Enabled | - |
+| MODE | 0x00 | 0x40000000 | 3:1 | RATE | rw | 0 | 0: 1 Hz、1: 10 Hz | - |
+| MODE | 0x00 | 0x40000000 | 8 | RESET | rw | 0 | 0: Idle、1: Reset the sensor | - |
+| STATUS | 0x04 | 0x40000004 | 0 | READY | r | 1 | - | - |
+| STATUS | 0x04 | 0x40000004 | 1 | FAULT | r | 0 | - | - |

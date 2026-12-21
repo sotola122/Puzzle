@@ -1,0 +1,26 @@
+format: puzzle-glossary/v1
+terms:
+  - id: reading
+    term: 計測値
+    reading: けいそくち
+    aliases: [測定値, サンプル]
+    avoid: [読取値]
+    definition: センサーから取得した温度の値。
+  - id: idle-current
+    term: 待機電流
+    reading: たいきでんりゅう
+    aliases: [アイドル電流]
+    avoid: [スタンバイ電流]
+    definition: 接続を保ったまま計測を行わない状態の電流。
+  - id: frame
+    term: フレーム
+    reading: ふれーむ
+    aliases: []
+    avoid: [パケット]
+    definition: 1 回の MQTT 送信に載せるバイト列。
+  - id: gateway
+    term: ゲートウェイ
+    reading: げーとうぇい
+    aliases: [GW]
+    avoid: [ゲートウエイ]
+    definition: センサーを接続して上位サーバーへ転送する装置。

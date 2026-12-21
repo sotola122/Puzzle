@@ -14,11 +14,12 @@ mod render;
 mod scan;
 
 pub use assemble::{
-    Assembled, IncludeLine, Redraw, Source, assemble, assemble_redrawn, include_lines,
+    Assembled, Expand, Expansion, IncludeLine, Redraw, Source, assemble, assemble_redrawn,
+    assemble_text, include_lines,
 };
 pub use document::{
-    Body, Break, Document, Fence, FenceOutput, Format, Image, Numbering, Page, RenderOptions,
-    Tables, Toc, parse,
+    Body, Break, Document, Fence, FenceOutput, Format, Image, Numbering, Outline, OutlineHeading,
+    Page, RenderOptions, Tables, Toc, parse,
 };
 pub use front_matter::{Meta, Revision};
 

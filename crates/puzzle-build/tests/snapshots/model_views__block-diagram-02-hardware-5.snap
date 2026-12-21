@@ -1,0 +1,20 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+```mermaid
+flowchart LR
+  subgraph control["Control"]
+    U1["U1: Main MCU"]
+  end
+  subgraph sensing["Sensing"]
+    U2["U2: Temperature sensor"]
+  end
+  subgraph power["Power"]
+    J1["J1: USB-C receptacle"]
+  end
+  U1 -->|i2c0| U2
+  U2 -->|SENSOR_ALERT| U1
+  J1 -->|USB_DM| U1
+  J1 -->|USB_DP| U1
+```

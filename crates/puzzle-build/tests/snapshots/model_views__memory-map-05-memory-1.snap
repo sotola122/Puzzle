@@ -1,0 +1,13 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+```memorymap
+0x000000-0x00FFFF: Bootloader @accent
+0x010000-0x010FFF: Partition table @accent
+0x020000-0x21FFFF: Factory image @accent
+0x220000-0x41FFFF: OTA slot 0 @accent
+0x420000-0x42FFFF: Configuration @accent
+0x430000-0x44FFFF: Log ring @accent
+0x450000-0x7FFFFF: Reserved @muted
+```

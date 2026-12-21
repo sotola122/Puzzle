@@ -1,0 +1,10 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+<!-- pdf-table: compact -->
+| ID | レベル | 分類 | 手順/入力 | 期待結果 | 関連要件 | 優先度 |
+| --- | --- | --- | --- | --- | --- | --- |
+| TC-PWR-001 | System | Power | Boot the gateway on the bench at 3.3 V. | The current stays below 40 mA after 2 s. | REQ-PWR-001 | High |
+| TC-NET-001 | System | Network | Subscribe to the reading topic and wait for ten publications. | One publication per 60 s. | REQ-NET-001 | High |
+| TC-SNS-001 | System | Sensing | Hold the chamber at 25 C and read five publications. | The error stays within +/- 0.5 C. | REQ-SNS-001 | Medium |

@@ -13,6 +13,7 @@ members = [
     "crates/puzzle-fmt",
     "crates/puzzle-verify",
     "crates/puzzle-diag",
+    "crates/puzzle-model",
     "crates/dsl/puzzle-dsl",
     "crates/dsl/puzzle-dsl-core",
     "crates/dsl/puzzle-dsl-elk",
@@ -23,7 +24,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.8"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.99"
 license = "Apache-2.0"
@@ -40,6 +41,7 @@ puzzle-pdf = { path = "crates/puzzle-pdf" }
 puzzle-theme = { path = "crates/puzzle-theme" }
 puzzle-fmt = { path = "crates/puzzle-fmt" }
 puzzle-lint = { path = "crates/puzzle-lint" }
+puzzle-model = { path = "crates/puzzle-model" }
 puzzle-preview = { path = "crates/puzzle-preview" }
 puzzle-verify = { path = "crates/puzzle-verify" }
 

@@ -1934,3 +1934,329 @@ mod clean {
         assert_eq!(code(&out), 0, "{}", stderr(&out));
     }
 }
+
+mod model {
+    use super::*;
+
+    const INDEX: &str = "format: puzzle-model/v1\nid: sensor-gateway\ntitle: Sensor Gateway\nsources:\n  - requirements.yaml\n  - test.yaml\n";
+
+    const REQUIREMENTS: &str = "format: puzzle-requirements/v1\nrequirements:\n  - id: REQ-PWR-001\n    text: The gateway starts when power is applied.\n  - id: REQ-PWR-002\n    text: The gateway keeps running through a brownout.\n";
+
+    /// One suite with two items.
+    const TESTS: &str = "\
+format: puzzle-test/v1
+suite: sys
+title: Sensor Gateway system tests
+product: Sensor Gateway
+purpose: Check the gateway.
+categories:
+  - {id: func, tab: Functional, description: Functions}
+areas:
+  - {id: PWR, label: Power}
+methods:
+  - {id: manual, label: Manual}
+classes:
+  - {id: normal}
+environments:
+  - {id: bench, title: Bench}
+defaults: {area: PWR, category: func, environment: bench, method: manual}
+items:
+  - id: PWR-001
+    group: Power
+    title: Power on
+    class: normal
+    summary: The gateway boots.
+    steps: [Apply power.]
+    expected: [The status LED lights.]
+    requirements: [REQ-PWR-001]
+  - id: PWR-002
+    group: Power
+    title: Brownout
+    class: normal
+    summary: The gateway rides through a dip.
+    steps: [Lower the supply to 3 V for one second.]
+    expected: [The gateway does not reset.]
+";
+
+    /// `TESTS` with the second item's ID taken out.
+    fn without_second_id() -> String {
+        TESTS.replace("  - id: PWR-002\n    group", "  - group")
+    }
+
+    /// A workspace with a model of its own; the document is the `puzzle init` seed.
+    fn workspace() -> Workspace {
+        let ws = Workspace::init();
+        ws.write("model/index.yaml", INDEX);
+        ws.write("model/requirements.yaml", REQUIREMENTS);
+        ws.write("model/test.yaml", TESTS);
+        ws
+    }
+
+    #[test]
+    fn check_passes_and_prints_warnings_without_failing() {
+        let ws = workspace();
+        let out = ws.run(&["model", "check"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        // The second requirement is approved and no test verifies it.
+        let found = stderr(&out);
+        assert!(found.contains("[W_MODEL_REQ_UNVERIFIED]"), "{found}");
+        assert!(found.contains("model/requirements.yaml:"), "{found}");
+    }
+
+    #[test]
+    fn check_fails_with_the_position_of_the_error() {
+        let ws = workspace();
+        ws.write(
+            "model/test.yaml",
+            &TESTS.replace(
+                "requirements: [REQ-PWR-001]",
+                "requirements: [REQ-NONE-001]",
+            ),
+        );
+        let out = ws.run(&["model", "check"]);
+        assert_eq!(code(&out), 1);
+        let found = stderr(&out);
+        assert!(found.contains("model/test.yaml:"), "{found}");
+        assert!(found.contains("[E_MODEL_LINK_UNKNOWN]"), "{found}");
+    }
+
+    #[test]
+    fn a_workspace_without_a_model_passes() {
+        let ws = Workspace::init();
+        let out = ws.run(&["model", "check"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+    }
+
+    #[test]
+    fn export_writes_json_that_the_export_schema_accepts() {
+        let ws = workspace();
+        let schema = run_in(ws.dir.path(), &["model", "schema", "export"]);
+        assert_eq!(code(&schema), 0, "{}", stderr(&schema));
+        let schema: serde_json::Value = serde_json::from_str(&stdout(&schema)).unwrap();
+
+        let out = ws.run(&["model", "export", "--out", "dist/model/model.json"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert_eq!(stdout(&out), "");
+        let text = ws.read("dist/model/model.json");
+        assert!(text.starts_with("{\n  \""), "{text}");
+        assert!(text.ends_with("}\n"));
+        let exported: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(exported["format"], "puzzle-model-export/v1");
+        assert_eq!(exported["puzzle"], env!("CARGO_PKG_VERSION"));
+
+        let validator = jsonschema::validator_for(&schema).unwrap();
+        if let Err(error) = validator.validate(&exported) {
+            panic!("the export does not match its schema: {error}");
+        }
+
+        // Without `--out` the same document goes to standard output.
+        let out = ws.run(&["model", "export"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert_eq!(stdout(&out), text);
+    }
+
+    #[test]
+    fn export_of_a_broken_model_writes_nothing() {
+        let ws = workspace();
+        ws.write(
+            "model/requirements.yaml",
+            "format: puzzle-requirements/v1\nrequirements: [\n",
+        );
+        let out = ws.run(&["model", "export", "--out", "dist/model.json"]);
+        assert_eq!(code(&out), 1);
+        assert!(stderr(&out).contains("[E_MODEL_"), "{}", stderr(&out));
+        assert!(!ws.exists("dist/model.json"));
+        assert_eq!(stdout(&out), "");
+    }
+
+    #[test]
+    fn show_prints_an_element_with_its_links() {
+        let ws = workspace();
+        let out = ws.run(&["model", "show", "REQ-PWR-001"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        let text = stdout(&out);
+        assert!(text.contains("id: REQ-PWR-001"), "{text}");
+        assert!(text.contains("kind: requirements.requirement"), "{text}");
+        assert!(text.contains("source: model/requirements.yaml:"), "{text}");
+        assert!(text.contains("verifies: sys/PWR-001"), "{text}");
+
+        let out = ws.run(&["model", "show", "REQ-PWR-001", "--json"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        let shown: serde_json::Value = serde_json::from_str(&stdout(&out)).unwrap();
+        assert_eq!(shown["root"], "REQ-PWR-001");
+        let ids: Vec<&str> = shown["elements"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|e| e["id"].as_str())
+            .collect();
+        assert!(ids.contains(&"REQ-PWR-001"), "{ids:?}");
+        assert!(
+            ids.contains(&"sys/PWR-001"),
+            "depth 1 follows the incoming link: {ids:?}"
+        );
+    }
+
+    #[test]
+    fn show_of_an_unknown_id_fails() {
+        let ws = workspace();
+        let out = ws.run(&["model", "show", "REQ-NONE-001"]);
+        assert_eq!(code(&out), 1);
+        assert!(stderr(&out).contains("REQ-NONE-001"), "{}", stderr(&out));
+        assert_eq!(stdout(&out), "");
+    }
+
+    #[test]
+    fn ids_gives_an_id_to_each_item_without_one_and_rewrites_the_file() {
+        let ws = workspace();
+        ws.write("model/test.yaml", &without_second_id());
+        let out = ws.run(&["model", "check"]);
+        assert_eq!(code(&out), 1);
+        assert!(
+            stderr(&out).contains("[E_MODEL_TEST_ID_MISSING]"),
+            "{}",
+            stderr(&out)
+        );
+        let out = ws.run(&["model", "ids"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        let printed = stdout(&out);
+        assert!(printed.contains("model/test.yaml:"), "{printed}");
+        assert!(printed.trim_end().ends_with("PWR-002"), "{printed}");
+        assert_eq!(printed.lines().count(), 1, "{printed}");
+        let file = ws.read("model/test.yaml");
+        assert!(
+            file.contains("  - id: PWR-002\n    group: Power\n    title: Brownout\n"),
+            "{file}"
+        );
+        // Every item has an ID now: the model is valid and a second run changes nothing.
+        let out = ws.run(&["model", "check"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        let out = ws.run(&["model", "ids"]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert_eq!(stdout(&out), "");
+        assert_eq!(ws.read("model/test.yaml"), file);
+    }
+
+    #[test]
+    fn ids_reports_flow_items_but_still_rewrites_other_files() {
+        let ws = workspace();
+        ws.write(
+            "model/index.yaml",
+            "format: puzzle-model/v1\nid: sensor-gateway\ntitle: Sensor Gateway\nsources:\n  - requirements.yaml\n  - test.yaml\n  - flow.yaml\n",
+        );
+        ws.write("model/test.yaml", &without_second_id());
+        let flow = "format: puzzle-test/v1\nsuite: sys\nitems:\n  - {area: PWR, group: Power}\n";
+        ws.write("model/flow.yaml", flow);
+        let out = ws.run(&["model", "ids"]);
+        assert_eq!(code(&out), 1, "{}{}", stdout(&out), stderr(&out));
+        let printed = stdout(&out);
+        assert!(printed.contains("model/test.yaml:"), "{printed}");
+        assert!(printed.trim_end().ends_with("PWR-002"), "{printed}");
+        assert!(
+            stderr(&out).contains("[E_MODEL_TEST_ID_FLOW]"),
+            "{}",
+            stderr(&out)
+        );
+        assert!(
+            stderr(&out).contains("model/flow.yaml:"),
+            "{}",
+            stderr(&out)
+        );
+        assert!(
+            ws.read("model/test.yaml")
+                .contains("  - id: PWR-002\n    group: Power\n"),
+            "{}",
+            ws.read("model/test.yaml")
+        );
+        assert_eq!(ws.read("model/flow.yaml"), flow);
+    }
+
+    #[test]
+    fn ids_writes_nothing_when_a_file_fails_to_parse() {
+        let ws = workspace();
+        let before = without_second_id();
+        ws.write("model/test.yaml", &before);
+        ws.write(
+            "model/index.yaml",
+            "format: puzzle-model/v1\nid: sensor-gateway\ntitle: Sensor Gateway\nsources:\n  - requirements.yaml\n  - test.yaml\n  - broken.yaml\n",
+        );
+        let broken = "format: puzzle-test/v1\nsuite: sys\nitems: [\n";
+        ws.write("model/broken.yaml", broken);
+        let out = ws.run(&["model", "ids"]);
+        assert_eq!(code(&out), 1);
+        assert_eq!(stdout(&out), "");
+        assert!(stderr(&out).contains("[E_MODEL_PARSE]"), "{}", stderr(&out));
+        assert_eq!(ws.read("model/test.yaml"), before);
+        assert_eq!(ws.read("model/broken.yaml"), broken);
+    }
+
+    #[test]
+    fn schema_prints_json_for_every_kind() {
+        let ws = Workspace::empty();
+        for kind in [
+            "model",
+            "requirements",
+            "test",
+            "hardware",
+            "software",
+            "memory",
+            "parameters",
+            "events",
+            "glossary",
+            "hazards",
+            "records",
+            "frame",
+            "view",
+            "export",
+        ] {
+            let out = ws.run(&["model", "schema", kind]);
+            assert_eq!(code(&out), 0, "{kind}: {}", stderr(&out));
+            let schema: serde_json::Value = serde_json::from_str(&stdout(&out)).unwrap();
+            assert!(schema.is_object(), "{kind}");
+        }
+        let out = ws.run(&["model", "schema", "other"]);
+        assert_eq!(code(&out), 2);
+    }
+
+    #[test]
+    fn glossary_avoid_words_become_lint_findings() {
+        let ws = workspace();
+        ws.write("model/index.yaml", &format!("{INDEX}  - glossary.yaml\n"));
+        ws.write(
+            "model/glossary.yaml",
+            "format: puzzle-glossary/v1\nterms:\n  - id: gateway\n    term: ゲートウェイ\n    avoid: [ゲイトウェイ]\n    definition: センサーの中継機器。\n",
+        );
+        ws.write(
+            "docs/src/index.md",
+            "# 題\n\n## 概要\n\nゲイトウェイを使う。\n",
+        );
+        let out = ws.run(&["lint"]);
+        assert_eq!(code(&out), 1, "{}{}", stdout(&out), stderr(&out));
+        assert!(stdout(&out).contains("ゲートウェイ"), "{}", stdout(&out));
+        assert!(ws.exists(".puzzle/model/glossary.prh.yml"));
+    }
+
+    #[test]
+    fn a_broken_glossary_fails_the_lint() {
+        let ws = workspace();
+        ws.write("model/index.yaml", &format!("{INDEX}  - glossary.yaml\n"));
+        ws.write(
+            "model/glossary.yaml",
+            "format: puzzle-glossary/v1\nterms: [\n",
+        );
+        let out = ws.run(&["lint"]);
+        assert_eq!(code(&out), 1);
+        assert!(stderr(&out).contains("[E_MODEL_"), "{}", stderr(&out));
+    }
+
+    #[test]
+    fn the_skill_has_a_model_page() {
+        let out = cargo_bin_cmd!("puzzle")
+            .args(["--skill", "model"])
+            .output()
+            .unwrap();
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert!(stdout(&out).starts_with("# "));
+        assert!(stdout(&out).contains("E_MODEL_"));
+    }
+}

@@ -1,0 +1,91 @@
+asyncapi: 3.0.0
+info:
+  title: Sensor Gateway MQTT
+  version: 1.0.0
+  x-puzzle-id: mqtt-gw
+channels:
+  sensorReading:
+    address: sensors/{serial}/reading
+    x-puzzle-variants: [std, pro]
+    messages:
+      reading:
+        $ref: '#/components/messages/ReadingMessage'
+  gatewayStatus:
+    address: gateways/{serial}/status
+    messages:
+      status:
+        $ref: '#/components/messages/StatusMessage'
+operations:
+  publishReading:
+    action: send
+    channel:
+      $ref: '#/channels/sensorReading'
+    summary: Publish one reading
+    x-puzzle-links:
+      verifies: [REQ-NET-001]
+  publishStatus:
+    action: send
+    channel:
+      $ref: '#/channels/gatewayStatus'
+    summary: Publish the gateway status
+    x-puzzle-links:
+      verifies: [REQ-GW-002]
+components:
+  messages:
+    ReadingMessage:
+      name: ReadingMessage
+      title: Reading
+      payload:
+        $ref: '#/components/schemas/ReadingFrame'
+    StatusMessage:
+      name: StatusMessage
+      title: Status
+      payload:
+        type: object
+        properties:
+          state:
+            type: string
+            enum: [ok, fault]
+  schemas:
+    ReadingFrame:
+      type: object
+      required: [header, flags, len, payload, crc]
+      properties:
+        header:
+          type: integer
+          description: Frame magic
+        flags:
+          type: integer
+          description: Ack and sequence bits
+        len:
+          type: integer
+          description: Length of the payload in bytes
+        payload:
+          type: string
+          description: Measurement block
+        crc:
+          type: integer
+          description: CRC-16/CCITT over the frame
+      x-puzzle-frame:
+        byte-order: big
+        fields:
+          - name: header
+            bytes: 1
+            value: "0xE1"
+          - name: flags
+            bytes: 1
+            bits:
+              - name: ack
+                bits: "7"
+              - name: more
+                bits: "6"
+              - name: seq
+                bits: "3:0"
+          - name: len
+            bytes: 1
+          - name: payload
+            bytes: variable
+            length-from: len
+          - name: crc
+            bytes: 2
+            checksum: crc16-ccitt

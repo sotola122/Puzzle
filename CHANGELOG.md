@@ -2,6 +2,15 @@
 
 All notable changes to Puzzle are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, a minor version may change behaviour.
 
+## 0.2.0 - 2026-12-21
+
+### Added
+
+- The design model: YAML files under `model/`, entered at `model/index.yaml` (with `sources` globs and optional product `variants`), hold requirements, tests, hardware, software, memory, OpenAPI/AsyncAPI protocols with `x-puzzle-*` extensions and binary frames, parameters, events, a glossary, hazards and user-defined records. Puzzle loads them into one graph of elements and links, checks ids, link targets and kinds, intra-domain references and variants, and reports every mistake with `E_MODEL_*` (and `W_MODEL_*` in `puzzle model check`), including unknown keys, bad references, invalid matrices, coverage and quality rules, and CJK radicals or `TODO(` in text. OpenAPI and AsyncAPI files stay standard documents; their additions all sit under `x-puzzle-*`.
+- A `model` fence in a Markdown source expands to tables and diagrams generated from the model: generic `table` and `trace` views, and views for requirements, tests (`test-items`, `test-cases`, `test-coverage`), hardware (`io-map`, `nets`, `bus-map`, `connector`, `block-diagram`), software (`components`, `component-diagram`, `interfaces`, `tasks`, `state-diagram`, `state-table`), memory (`memory-map`, `regions`, `register-map`, `registers`), protocols (`operations`, `operation`, `messages`, `schema`, `frame`, `frame-table`), parameters, events, the glossary and `fmea`. Views take their arguments in YAML, accept `columns`, `table` directives, `variant` and diagram captions, and write the existing GFM table, `mermaid`, `memorymap`, `registermap` and `packet` fences. A broken model fails only the targets that use a `model` fence, and the files the model read are build inputs.
+- `puzzle model` commands: `check` (prints errors and warnings), `export` (`puzzle-model-export/v1` JSON for scripts and coding agents, including resolved test bases, references, coverage rows and suite quality), `show` (one element and its links, as text or JSON), `ids` (gives missing test items the next free id and rewrites the files) and `schema` (JSON Schemas for every model file, frame, view and the export). `puzzle --skill model` prints the design model reference page.
+- `puzzle lint` reads the glossary's `avoid` words into a prh dictionary written to `.puzzle/model/glossary.prh.yml` and added after the configured prh dictionaries; a term's `avoid` words are replaced with its `term`. An error in a glossary file fails the lint.
+
 ## 0.1.8 - 2026-12-10
 
 ### Added

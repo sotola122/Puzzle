@@ -1,0 +1,7 @@
+[[targets]]
+id = "spec"
+root = "spec"
+
+[[targets]]
+id = "tests"
+root = "tests"

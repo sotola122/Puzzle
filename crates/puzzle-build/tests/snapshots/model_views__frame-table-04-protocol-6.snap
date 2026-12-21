@@ -1,0 +1,11 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| オフセット | バイト数 | 名前 | ビット | 値 | 説明 |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 1 | header | - | 0xE1 | Frame magic |
+| 1 | 1 | flags | 7: ack、6: more、3:0: seq | - | Ack and sequence bits |
+| 2 | 1 | len | - | - | Length of the payload in bytes |
+| 3 | variable | payload | - | - | Measurement block |
+| - | 2 | crc | - | - | CRC-16/CCITT over the frame |

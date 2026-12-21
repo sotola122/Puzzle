@@ -18,6 +18,7 @@ puzzle --skill [TOPIC]
 | [`unnumber`](#puzzle-unnumber) | Remove paragraph numbers from the sources |
 | [`lint`](#puzzle-lint) | Check the prose of the sources |
 | [`theme`](#puzzle-theme) | List, show and switch themes |
+| [`model`](#puzzle-model) | Check, export and query the design model |
 | [`schema`](#puzzle-schema) | Print the JSON Schema of a configuration file |
 
 ## Common options
@@ -197,6 +198,33 @@ puzzle theme use [<ID>] [--cover <NAME>] [--colors <NAME>] [--alert <NAME>] [--c
 
 See [Themes](themes.md).
 
+## puzzle model
+
+```text
+puzzle model check
+puzzle model export [--out <PATH>]
+puzzle model show <ID> [--depth <N>] [--json]
+puzzle model ids [--suite <ID>]
+puzzle model schema <KIND>
+```
+
+Works on the design model in `model/` ([Design model](model.md)). `check`, `export`, `show` and `ids` read `model/index.yaml` and the files it lists; `schema` needs no workspace; none of them writes a document.
+
+| Subcommand | Purpose |
+| --- | --- |
+| `check` | Loads the model and checks every file and the links between them. Prints errors and warnings to standard error. Exit code 1 with an error, 0 otherwise; warnings alone give 0 |
+| `export` | Prints the model as JSON to standard output, or to `--out <PATH>` (its parent directory is created). With an error, exit code 1 and nothing is written |
+| `show <ID>` | Prints one element, its links and the links to it, as readable text. `--json` prints JSON instead. `--depth` is how many links to follow, 1 by default. An unknown id is exit code 1 |
+| `ids` | Gives an id to each test item that has none and rewrites the files. `--suite <ID>` limits it to one suite. Prints `file:line id` for each |
+| `schema <KIND>` | Prints a JSON Schema. `KIND` is `model`, `requirements`, `test`, `hardware`, `software`, `memory`, `parameters`, `events`, `glossary`, `hazards`, `records`, `frame`, `view` or `export` |
+
+```text
+$ puzzle model check
+model/hardware.yaml:108:32 [E_MODEL_HW_PIN_NETS] pin `U1.IO4` is already in net `I2C0_SDA`
+```
+
+Diagnostics use the layout of the other commands. `E_MODEL_*` errors stop the build of a target that has a `model` fence.
+
 ## puzzle schema
 
 ```text
@@ -229,6 +257,7 @@ The skill is short. It lists the workspace layout, the work loop, the mistakes t
 | `commands` | This page |
 | `themes` | [Themes](themes.md) |
 | `lint` | [Linting](lint.md) |
+| `model` | [Design model](model.md) |
 | `migrating` | [Migrating](migrating.md) |
 
 An unknown topic is `E_USAGE`, with exit code 2, and the message lists the topics. The word after `--skill` is always read as a topic, so `puzzle --skill build` reports an unknown topic, and `puzzle --skill lint` prints the lint page and does not lint. `--skill` and a subcommand together are a usage error: `puzzle build --skill` (`--skill` is not an option of `build`) and `puzzle --skill diagrams build` (the topic is taken first, then the subcommand conflicts).

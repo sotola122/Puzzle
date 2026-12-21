@@ -1,0 +1,11 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| 名前 | 型 | 必須 | 説明 | 例 |
+| --- | --- | --- | --- | --- |
+| sensor | object | - | - | - |
+| └ serial | string | - | - | SG-0001 |
+| └ state | string | - | - | - |
+| temperature | number | yes | Degrees Celsius | - |
+| timestamp | integer | yes | Seconds since boot | - |

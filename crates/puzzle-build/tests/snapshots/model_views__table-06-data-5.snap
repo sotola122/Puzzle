@@ -1,0 +1,8 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| id | title | channel | mode | owner | period-us |
+| --- | --- | --- | --- | --- | --- |
+| TMR0 | Sensor sampling timer | 0 | periodic | sensor-task | 1000000 |
+| TMR1 | MQTT retry timer | 1 | oneshot | comm-task | 30000000 |

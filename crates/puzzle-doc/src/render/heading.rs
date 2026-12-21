@@ -43,10 +43,25 @@ fn number_len(s: &str, parts: usize, dotted: bool) -> Option<usize> {
     (blanks > 0 || i == s.len()).then_some(i + blanks)
 }
 
+/// The length of the source numbers (and the blanks after them) at the start of `text`.
+fn number_prefix(text: &str, parts: usize, dotted: bool) -> usize {
+    let mut start = 0;
+    while let Some(len) = number_len(&text[start..], parts, dotted) {
+        start += len;
+    }
+    start
+}
+
+/// [`strip_number`] on the Markdown source of a heading's text: the same numbers are
+/// removed, and the rest is kept as written.
+pub(crate) fn strip_number_text(source: &str, parts: usize, dotted: bool) -> &str {
+    &source[number_prefix(source, parts, dotted)..]
+}
+
 /// Removes the leading source numbers (`1.2.3. `) of a heading whose numbers
 /// have `parts` parts. A number of another shape (`3.4 GHz` on an H4) is part
 /// of the title. The id is not changed.
-pub(super) fn strip_number(inlines: Vec<Inline>, parts: usize, dotted: bool) -> Vec<Inline> {
+pub(crate) fn strip_number(inlines: Vec<Inline>, parts: usize, dotted: bool) -> Vec<Inline> {
     let lead = inlines
         .iter()
         .take_while(|i| matches!(i, Inline::Str(_) | Inline::Space))
@@ -58,10 +73,7 @@ pub(super) fn strip_number(inlines: Vec<Inline>, parts: usize, dotted: bool) -> 
             _ => " ",
         })
         .collect();
-    let mut start = 0;
-    while let Some(len) = number_len(&text[start..], parts, dotted) {
-        start += len;
-    }
+    let start = number_prefix(&text, parts, dotted);
     if start == 0 {
         return inlines;
     }

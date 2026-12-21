@@ -17,10 +17,14 @@ mod fences;
 mod fsio;
 mod inputs;
 mod label;
+pub mod model;
 mod svg;
 
+use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
+use std::sync::atomic::AtomicBool;
 use std::time::{Duration, Instant};
 
 use puzzle_config::{Target, Workspace};
@@ -253,6 +257,12 @@ struct Shared {
     /// names its fonts in CSS and needs none of them installed.
     fonts: Option<FontSet>,
     launch: Launch,
+    /// Target headings read for the design model; keeps the files read.
+    model_docs: model::Docs,
+    /// The design model, loaded by the first `model` fence of any target.
+    model: OnceLock<Result<puzzle_model::Loaded, Diagnostics>>,
+    /// Whether a failed model load was reported in full by a fence.
+    model_failure_reported: AtomicBool,
 }
 
 impl Shared {
@@ -273,6 +283,9 @@ impl Shared {
             theme,
             fonts,
             launch: Launch::detect(&workspace.tools.drawio),
+            model_docs: model::Docs::new(workspace),
+            model: OnceLock::new(),
+            model_failure_reported: AtomicBool::new(false),
         })
     }
 }
@@ -380,10 +393,17 @@ fn run_target(
         return;
     }
 
+    let expander = model::ModelExpander {
+        workspace,
+        docs: &shared.model_docs,
+        model: &shared.model,
+        reported: &shared.model_failure_reported,
+    };
     let source = Source {
         entry: &target.entry,
         target_root: &target.root,
         workspace_root: &workspace.root,
+        expand: Some(&expander),
     };
     let (wavedrom_dir, wavedrom_to) = assets::wavedrom_dir(target);
     let assembled = match puzzle_doc::assemble_redrawn(
@@ -395,6 +415,7 @@ fn run_target(
     ) {
         Ok(assembled) => assembled,
         Err(d) => {
+            report.inputs.extend(puzzle_doc::Expand::inputs(&expander));
             add(&mut report.diagnostics, d);
             return;
         }
@@ -629,8 +650,12 @@ fn make_html(context: &Context, report: &mut TargetReport) -> Option<String> {
 /// Appends `from`, skipping diagnostics that are already present (the same
 /// problem can be found twice by the stages).
 fn add(into: &mut Diagnostics, from: Diagnostics) {
+    let mut seen: HashSet<(&'static str, String, Option<puzzle_diag::Span>)> = into
+        .iter()
+        .map(|d| (d.code, d.message.clone(), d.span.clone()))
+        .collect();
     for d in from {
-        if !into.iter().any(|existing| *existing == d) {
+        if seen.insert((d.code, d.message.clone(), d.span.clone())) {
             into.push(d);
         }
     }
@@ -671,6 +696,20 @@ mod tests {
                 column: 1,
             })),
         );
+        assert_eq!(all.len(), 2);
+    }
+
+    #[test]
+    fn add_dedupes_by_code_message_and_span() {
+        let batch: Diagnostics = [
+            Diagnostic::new(codes::W_PDF_COMPILE, "same").with_hint("one"),
+            Diagnostic::new(codes::W_PDF_COMPILE, "same").with_hint("two"),
+            Diagnostic::new(codes::W_PDF_COMPILE, "other").with_hint("one"),
+        ]
+        .into_iter()
+        .collect();
+        let mut all = Diagnostics::new();
+        add(&mut all, batch);
         assert_eq!(all.len(), 2);
     }
 

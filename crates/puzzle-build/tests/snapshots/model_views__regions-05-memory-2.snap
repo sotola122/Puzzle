@@ -1,0 +1,13 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| ID | 名前 | 開始 | 終了 | 大きさ | 種類 | アクセス |
+| --- | --- | --- | --- | --- | --- | --- |
+| flash.boot | Bootloader | 0x000000 | 0x00FFFF | 64 KiB | partition | rx |
+| flash.partition-table | Partition table | 0x010000 | 0x010FFF | 4 KiB | partition | r |
+| flash.factory | Factory image | 0x020000 | 0x21FFFF | 2 MiB | partition | rx |
+| flash.ota-0 | OTA slot 0 | 0x220000 | 0x41FFFF | 2 MiB | partition | rx |
+| flash.config | Configuration | 0x420000 | 0x42FFFF | 64 KiB | partition | rw |
+| flash.logs | Log ring | 0x430000 | 0x44FFFF | 128 KiB | partition | rw |
+| flash.reserved | Reserved | 0x450000 | 0x7FFFFF | 3776 KiB | reserved | r |

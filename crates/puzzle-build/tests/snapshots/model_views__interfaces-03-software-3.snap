@@ -1,0 +1,9 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| ID | 名前 | 種類 | 提供元 |
+| --- | --- | --- | --- |
+| app.reading-queue | Reading queue | queue | app |
+| sensor.read | Read temperature | function | sensor.sht40 |
+| comm.mqtt.publish | Publish reading | function | comm.mqtt |

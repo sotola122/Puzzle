@@ -1,0 +1,11 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| ID | 名前 | 層 | 依存 | 説明 |
+| --- | --- | --- | --- | --- |
+| app | Application | application | comm.mqtt、sensor.sht40 | Schedules measurements and publications. |
+| comm.mqtt | MQTT client | service | driver.net | Publishes readings and keeps the offline buffer. |
+| sensor.sht40 | Sensor driver | driver | driver.i2c | Reads the SHT40 over I2C and scales the value. |
+| driver.i2c | I2C driver | driver | - | I2C master on IO4 and IO5. |
+| driver.net | Network driver | driver | - | Wi-Fi station and socket layer. |

@@ -1,0 +1,8 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| ID | タイトル | ペイロード |
+| --- | --- | --- |
+| mqtt-gw.ReadingMessage | Reading | mqtt-gw.ReadingFrame |
+| mqtt-gw.StatusMessage | Status | mqtt-gw.StatusMessage.payload |

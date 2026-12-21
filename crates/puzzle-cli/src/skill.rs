@@ -46,6 +46,10 @@ pub const TOPICS: &[Topic] = &[
         page: include_str!("../../../docs/lint.md"),
     },
     Topic {
+        name: "model",
+        page: include_str!("../../../docs/model.md"),
+    },
+    Topic {
         name: "migrating",
         page: include_str!("../../../docs/migrating.md"),
     },

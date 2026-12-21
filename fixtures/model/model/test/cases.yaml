@@ -1,0 +1,24 @@
+format: puzzle-test/v1
+suite: sys
+cases:
+  - id: TC-PWR-001
+    level: System
+    category: Power
+    input: Boot the gateway on the bench at 3.3 V.
+    expected: The current stays below 40 mA after 2 s.
+    requirements: [REQ-PWR-001]
+    priority: High
+  - id: TC-NET-001
+    level: System
+    category: Network
+    input: Subscribe to the reading topic and wait for ten publications.
+    expected: One publication per 60 s.
+    requirements: [REQ-NET-001]
+    priority: High
+  - id: TC-SNS-001
+    level: System
+    category: Sensing
+    input: Hold the chamber at 25 C and read five publications.
+    expected: The error stays within +/- 0.5 C.
+    requirements: [REQ-SNS-001]
+    priority: Medium

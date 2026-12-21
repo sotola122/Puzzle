@@ -1,0 +1,16 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| 文書 | 番号 | 見出し | 状態 | 項目 | 理由 |
+| --- | --- | --- | --- | --- | --- |
+| tests | 1. | Power | item | PWR-001、PWR-002 | - |
+| tests | 1.1. | Boot current | item | PWR-001 | - |
+| tests | 1.2. | Rail tolerance | item | PWR-002 | - |
+| tests | 2. | Network | item | NET-001、NET-002 | - |
+| tests | 2.1. | MQTT publish | item | NET-001、NET-002 | - |
+| tests | 2.2. | Broker outage | elsewhere | NET-002 | The broker lab suite covers the outage path with a refusing proxy. |
+| tests | 2.3. | Destructive drop test | excluded | - | The drop test destroys the enclosure and is not run on engineering samples. |
+| tests | 3. | Sensing | item | SNS-001、SNS-003-25、SNS-003-85、SNS-005、SNS-002 | - |
+| tests | 3.1. | Temperature accuracy | item | SNS-001、SNS-003-25、SNS-003-85、SNS-005 | - |
+| tests | 3.2. | Sensor timeout | item | SNS-002 | - |

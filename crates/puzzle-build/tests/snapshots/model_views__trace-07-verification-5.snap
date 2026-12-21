@@ -1,0 +1,16 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| ID | REQ-GW-001 | REQ-GW-002 | REQ-PWR-001 | REQ-NET-001 | REQ-NET-002 | REQ-SNS-001 | REQ-SNS-002 | REQ-SNS-003 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| sys/PWR-001 | ● | - | ● | - | - | - | - | - |
+| sys/PWR-002 | - | - | ● | - | - | - | - | - |
+| sys/NET-001 | - | - | - | ● | - | - | - | - |
+| sys/NET-002 | - | - | - | - | ● | - | - | - |
+| sys/SNS-001 | - | - | - | - | - | ● | - | - |
+| sys/SNS-002 | - | - | - | - | - | - | - | ● |
+| sys/SNS-003-25 | - | - | - | - | - | ● | - | - |
+| sys/SNS-003-85 | - | - | - | - | - | ● | - | - |
+| sys/SNS-004 | - | - | - | - | - | - | - | - |
+| sys/SNS-005 | - | - | - | - | - | - | ● | - |

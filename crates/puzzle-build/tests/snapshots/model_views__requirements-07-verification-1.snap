@@ -1,0 +1,8 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| ID | Requirement | Verified by |
+| --- | --- | --- |
+| REQ-SNS-001 | The gateway shall measure temperature from -10 C to 60 C with an accuracy of +/- 0.5 C. | sys/SNS-001、sys/SNS-003-25、sys/SNS-003-85、TC-SNS-001 |
+| REQ-SNS-002 | The pro variant shall log every measurement to flash at 1 Hz. | sys/SNS-005 |

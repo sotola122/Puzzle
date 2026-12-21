@@ -1,0 +1,13 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+```packet
+title: mqtt-gw.ReadingFrame
+cols: 6
+B1: header = 0xE1 @data role=f1
+B2: flags @data role=f2
+B3: len @data role=f3
+B4: payload (variable) @data role=f4
+B5-6: crc @data role=f5
+```

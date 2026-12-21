@@ -26,6 +26,7 @@ allow = [
     "CC0-1.0",
     "MPL-2.0",
     "BSL-1.0",
+    "MIT-0",
 ]
 # EPL-2.0 is allowed for elk-layout only (see NOTICE).
 # elk-layout and the org-eclipse-elk-* crates it is built from are the only EPL-2.0 code

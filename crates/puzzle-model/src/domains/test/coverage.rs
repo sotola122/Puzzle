@@ -376,7 +376,7 @@ mod tests {
     }
 
     #[test]
-    fn a_parent_without_item_children_takes_the_first_childs_status() {
+    fn a_parent_without_item_children_takes_the_first_child_status() {
         let outline = tree();
         let sections = ids(&["3.1."]);
         let scopes = [Scope {

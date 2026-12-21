@@ -507,7 +507,13 @@ mod tests {
     #[test]
     fn globs_work_when_the_workspace_path_has_glob_characters() {
         let dir = workspace(&[]);
-        let root = dir.path().join("ws[1]{x}*?");
+        // `*` and `?` are not allowed in Windows file names.
+        let name = if cfg!(windows) {
+            "ws[1]{x}"
+        } else {
+            "ws[1]{x}*?"
+        };
+        let root = dir.path().join(name);
         fs::create_dir_all(root.join("model/hw")).unwrap();
         fs::write(
             root.join("model/index.yaml"),

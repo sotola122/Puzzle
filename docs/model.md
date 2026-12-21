@@ -104,7 +104,7 @@ A key that starts with `x-`, at any depth of any file, is taken out before the s
 
 ## Views
 
-A `model` fence is replaced by the generated Markdown. The body is YAML:
+A `model` fence is replaced by the generated Markdown. The images of the view examples on this page are generated from `fixtures/model` by `scripts/doc-images.py`. The body is YAML:
 
 ````markdown
 ```model
@@ -169,6 +169,8 @@ rel: verifies
 ```
 ````
 
+![Trace matrix of requirements to test items](images/examples/trace.png)
+
 | Key | Meaning |
 | --- | --- |
 | `rows` | The kind of the rows |
@@ -203,6 +205,16 @@ requirements:
 Kind `requirements.requirement`; its `title` is `text`, and its `attrs` hold the fields as written except `id`, `variants` and `links`, with `status` always present (`approved` when omitted). `id-pattern` and `groups` belong to that requirements file; a group is only known in its own file, and its id and title are required. An invalid `id-pattern` is `E_MODEL_SCHEMA`. An id that does not match the file's `id-pattern` (as a whole) is `E_MODEL_ID_FORMAT`. An unknown `group` is `E_MODEL_REF_UNKNOWN`; a group id defined twice in one file is `E_MODEL_ID_DUPLICATE`. `puzzle model check` warns with `W_MODEL_REQ_UNVERIFIED` about an `approved` requirement that has no incoming `verifies` link; there is no warning when the model has no `test.*` element. A retired test item creates no `verifies` link.
 
 View `requirements`: arguments `group` and `status` (each one value or a list), `variant`, `columns`, `table`. Default columns `[id, text, variants]`. Rows stay in load order; a filter that matches nothing is `E_MODEL_VIEW_EMPTY`.
+
+````markdown
+```model
+view: requirements
+group: NET
+columns: [id, text, status, priority, verified-by]
+```
+````
+
+![Requirements table for the network group](images/examples/requirements.png)
 
 | Column | Heading |
 | --- | --- |
@@ -305,6 +317,17 @@ Views:
 | `test-items` | `suite`, `area`, `category` (each one value or a list), `variant` | `[id, title, summary, expected]` |
 | `test-cases` | `variant` | `[id, level, category, input, expected, requirements, priority]` |
 | `test-coverage` | `suite` (required), `columns`, `table` (no `variant`) | `[doc, number, heading, status, items, reason]` |
+
+````markdown
+```model
+view: test-items
+suite: sys
+area: PWR
+columns: [id, title, class, summary]
+```
+````
+
+![Test items table for the power area](images/examples/test-items.png)
 
 All three accept `columns` and `table` (and `test-items` and `test-cases` accept `variant`). `test-items` leaves retired items out, checks that each named `suite` is a `test.suite` element, and needs at least one `test.item` in the model (`E_MODEL_VIEW_TARGET` when the model has none). Its `id` column is the item id inside the suite (`PWR-001` of `sys/PWR-001`), and `steps` numbers the steps from 1 and joins them with `<br>` (each step is escaped). `test-cases` needs at least one `test.case` in the model and shows their ids as written. `test-coverage` names a `test.suite` and shows its computed `coverage-rows`; a missing suite is `E_MODEL_VIEW_TARGET`, and no rows is `E_MODEL_VIEW_EMPTY`.
 
@@ -414,6 +437,54 @@ Default columns: `io-map` `[number, name, net, direction, active, function, conn
 
 `block-diagram` writes a `mermaid` `flowchart` (`LR`, or `TD` with `direction`). The board's components in the variant must not be empty (`E_MODEL_VIEW_EMPTY`). Components are nodes labelled `<ref>: <title>` (or `<ref>` without a title), grouped in a `subgraph` per `groups` entry of the board (in their order; groups with no member are skipped; a component whose group is not listed is drawn as a plain node), with the group title (or id) as the subgraph label. Each bus in the variant adds an edge from its controller to each device (not to itself), labelled with the bus's local id. With `nets: true`, each net in the variant that no bus on the board lists in `nets`, and that no `exclude-nets` glob matches (globs are matched against the local net id; an invalid glob is `E_MODEL_VIEW`), adds edges from the component of its first pin to each other component in the net, once per target and not to itself, labelled with the net id; a net whose first pin is malformed or has no component is skipped. Pipes in edge labels are written `&#124;` and line breaks become spaces.
 
+````markdown
+```model
+view: io-map
+board: main
+component: U1
+```
+````
+
+![I/O map table of the main MCU pins](images/examples/io-map.png)
+
+````markdown
+```model
+view: connector
+board: main
+component: J1
+```
+````
+
+![Connector table for the USB-C receptacle](images/examples/connector.png)
+
+````markdown
+```model
+view: block-diagram
+board: main
+exclude-nets: [GND]
+```
+````
+
+![Block diagram of the main board components](images/examples/block-diagram.png)
+
+````markdown
+```model
+view: bus-map
+board: main
+```
+````
+
+![Bus map table of the main board](images/examples/bus-map.png)
+
+````markdown
+```model
+view: nets
+board: main
+```
+````
+
+![Nets table of the main board](images/examples/nets.png)
+
 ## Software
 
 ```yaml
@@ -464,6 +535,32 @@ All six table views accept `columns`, `table` and `variant`; the two diagram vie
 | `state-table` | `machine` (required) | `from` (遷移元), `event` (イベント), `guard` (条件), `action` (動作), `to` (遷移先) |
 
 Every table view defaults to all its columns in the order shown. `component-diagram` draws `flowchart LR` with a subgraph per non-empty `layer` in first-appearance order (node label is the component title or id), unlayered components outside, and one `depends-on` edge per distinct pair (no label); no components is `E_MODEL_VIEW_EMPTY`. `state-diagram` and `state-table` name a `software.state-machine` (`E_MODEL_VIEW_TARGET` otherwise). Their states are those of `states` that apply to `variant` (checked against the `software.state` element `<machine>.<state>` when it exists); a transition is shown when both ends are visible. In `state-diagram`, the initial arrow `[*] --> <state>` is written when `initial` is visible, state labels are the state title or local id, and a transition label adds ` [guard]` when `guard` is non-empty and ` / action` when `action` is non-empty; no visible state is `E_MODEL_VIEW_EMPTY`.
+
+````markdown
+```model
+view: component-diagram
+```
+````
+
+![Component diagram of the software layers](images/examples/component-diagram.png)
+
+````markdown
+```model
+view: state-diagram
+machine: mode
+```
+````
+
+![State diagram of the operating mode machine](images/examples/state-diagram.png)
+
+````markdown
+```model
+view: state-table
+machine: mode
+```
+````
+
+![State transition table of the operating mode machine](images/examples/state-table.png)
 
 ## Memory
 
@@ -522,6 +619,44 @@ The colour of a region in `memory-map` is its `tone`, or by `kind`: `partition` 
 
 `registers` needs a `memory.register-block` for `block` that applies to `variant`; `register` (if given) matches a register of the block by local id or full id, and no match is `E_MODEL_VIEW_TARGET`. Rows are in register order, filtered by `variant`. A register with no visible field produces one row with the register's local id, offset, address, no `bits` or `field`, and the register's `access`, `reset` and `description`; a register with fields produces one row per field with the register's local id, offset and address, and the field's `bits` (as written), local `field` id, `access`, `reset` (as written), `values` (`value: meaning`, joined by the separator) and `description`. `address` is `base + offset`; addresses are upper-case hex with `0x`, offsets padded to the block's highest offset with at least two digits, and addresses padded to the width of the highest address of the block (`base + highest offset + width bytes - 1`). Default columns are all nine in the order above.
 
+````markdown
+```model
+view: memory-map
+space: flash
+title: Flash layout
+```
+````
+
+![Memory map of the flash address space](images/examples/memory-map.png)
+
+````markdown
+```model
+view: regions
+space: flash
+```
+````
+
+![Regions table of the flash address space](images/examples/regions.png)
+
+````markdown
+```model
+view: register-map
+register: ctrl.MODE
+title: Mode register
+```
+````
+
+![Register map of the mode register](images/examples/register-map.png)
+
+````markdown
+```model
+view: registers
+block: ctrl
+```
+````
+
+![Registers table of the control register block](images/examples/registers.png)
+
 ## Protocol
 
 Protocols are standard OpenAPI 3.0/3.1 and AsyncAPI 3.0 documents, so other tools can read them. Puzzle checks their `$ref`s and the `x-puzzle-*` keys below; their format schema otherwise only requires a mapping. `openapi` must start with `3.0.` or `3.1.` and `asyncapi` with `3.0.` to be recognized (otherwise `E_MODEL_FORMAT`).
@@ -579,6 +714,35 @@ The shape of `x-puzzle-frame` is validated against the frame schema: a violation
 
 `frame-table` needs the same schema; a schema that does not apply to `variant` is `E_MODEL_VIEW_EMPTY`, and each row has `offset` (decimal start byte, from 0 while all previous fields are fixed, and `-` for fields after the first variable field), `size` (the fixed byte count or `variable`), `name`, `bits` (each `<bits>: <name>`, for example `7: ack`, from the field's bit list, joined by the separator), `value` (the fixed value as written or as a decimal integer), and `description` (the `description` of the property of that name in the schema's `properties`, when present). No fields is `E_MODEL_VIEW_EMPTY`.
 
+````markdown
+```model
+view: operation
+id: gw-api.listReadings
+tables: [parameters, responses]
+```
+````
+
+![Operation tables for listing readings](images/examples/operation.png)
+
+````markdown
+```model
+view: frame
+id: mqtt-gw.ReadingFrame
+title: Reading frame
+```
+````
+
+![Frame diagram of a reading message](images/examples/frame.png)
+
+````markdown
+```model
+view: frame-table
+id: mqtt-gw.ReadingFrame
+```
+````
+
+![Frame field table of a reading message](images/examples/frame-table.png)
+
 The existing `apidoc` fence is separate and unchanged ([Diagrams](diagrams.md)).
 
 ## Parameters, events, glossary, hazards
@@ -605,6 +769,14 @@ parameters:
 Kind `parameters.parameter`; `title` is `title`. A `default` outside numeric `min` and `max`, or an enum `default` that is not exactly one of `values[].value`, is `E_MODEL_PARAM_VALUE`. A repeated `key` within one storage `kind` and `namespace` (across the whole model) is `E_MODEL_PARAM_KEY`, and so is an `nvs` key longer than 15 characters (counted in characters, the ESP-IDF limit).
 
 View `parameters` accepts `variant`, `columns`, `table` and defaults to all eleven columns in this order: `id` (ID), `title` (名前), `type` (型), `unit` (単位), `default` (既定値), `range` (範囲), `values` (値の意味), `storage` (保存先), `access` (アクセス), `applies` (反映), `description` (説明). `range` is `min〜max`, `min〜` when only `min` is given, `〜max` when only `max` is given, and `-` when neither; `values` joins `value: meaning` entries with the separator; `storage` is `kind:namespace/key`.
+
+````markdown
+```model
+view: parameters
+```
+````
+
+![Parameters table](images/examples/parameters.png)
 
 ### Events
 
@@ -665,6 +837,14 @@ hazards:
 Kind `hazards.hazard`; `title` is `title`, and `attrs` gets `rpn` (severity × occurrence × detection) and, when `residual` is present, `residual-rpn`. Each mitigation becomes a `mitigated-by` link. A hazard with no `mitigated-by` link (from `mitigations` or an explicit `links` entry) is `W_MODEL_HAZARD_UNMITIGATED`.
 
 View `fmea` accepts `variant`, `columns`, `table` and defaults to all eleven columns in the order `id` (ID), `title` (故障モード), `cause` (原因), `effect` (影響), `severity` (S), `occurrence` (O), `detection` (D), `rpn` (RPN), `mitigations` (対策; the `mitigated-by` link targets), `residual-rpn` (対策後 RPN), `status` (状態). Rows are sorted by `rpn`, highest first; equal RPNs stay in load order.
+
+````markdown
+```model
+view: fmea
+```
+````
+
+![FMEA table of the hazards](images/examples/fmea.png)
 
 ## Records
 
@@ -801,3 +981,7 @@ Errors fail the build of the targets that use the model, and `puzzle model check
 | `W_MODEL_SW_CYCLE` | A cycle of `depends-on` between components |
 | `W_MODEL_SW_UNREACHABLE` | A state that cannot be reached from `initial` |
 | `W_MODEL_HAZARD_UNMITIGATED` | A hazard with no mitigation |
+
+## Regenerating the images
+
+The example images on this page and in [Diagrams](diagrams.md) are generated from `fixtures/model` and the examples in the docs by `python3 scripts/doc-images.py`. It needs Python 3 with Pillow and poppler's `pdftoppm`.

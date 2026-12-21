@@ -1,0 +1,31 @@
+format: puzzle-records/v1
+kinds:
+  - id: timer
+    title: Timer
+    fields:
+      - id: channel
+        type: string
+        required: true
+      - id: mode
+        type: enum
+        values: [oneshot, periodic]
+      - id: owner
+        type: ref
+        ref-kind: software.task
+      - id: period-us
+        type: integer
+records:
+  - kind: timer
+    id: TMR0
+    title: Sensor sampling timer
+    channel: "0"
+    mode: periodic
+    owner: sensor-task
+    period-us: 1000000
+  - kind: timer
+    id: TMR1
+    title: MQTT retry timer
+    channel: "1"
+    mode: oneshot
+    owner: comm-task
+    period-us: 30000000

@@ -1,0 +1,98 @@
+format: puzzle-software/v1
+components:
+  - id: app
+    title: Application
+    layer: application
+    description: Schedules measurements and publications.
+    depends-on: [comm.mqtt, sensor.sht40]
+  - id: comm.mqtt
+    title: MQTT client
+    layer: service
+    description: Publishes readings and keeps the offline buffer.
+    depends-on: [driver.net]
+  - id: sensor.sht40
+    title: Sensor driver
+    layer: driver
+    description: Reads the SHT40 over I2C and scales the value.
+    depends-on: [driver.i2c]
+  - id: driver.i2c
+    title: I2C driver
+    layer: driver
+    description: I2C master on IO4 and IO5.
+  - id: driver.net
+    title: Network driver
+    layer: driver
+    description: Wi-Fi station and socket layer.
+interfaces:
+  - id: app.reading-queue
+    title: Reading queue
+    kind: queue
+    provider: app
+  - id: sensor.read
+    title: Read temperature
+    kind: function
+    provider: sensor.sht40
+  - id: comm.mqtt.publish
+    title: Publish reading
+    kind: function
+    provider: comm.mqtt
+tasks:
+  - id: sensor-task
+    title: Sensor task
+    component: sensor.sht40
+    priority: 5
+    stack-bytes: 4096
+    core: 0
+    period-ms: 1000
+    links:
+      allocated-to: [main.U1]
+  - id: comm-task
+    title: MQTT task
+    component: comm.mqtt
+    priority: 4
+    stack-bytes: 8192
+    core: any
+    trigger: Reading queue is not empty
+    links:
+      allocated-to: [main.U1]
+state-machines:
+  - id: mode
+    title: Operating mode
+    component: app
+    initial: idle
+    states:
+      - id: idle
+        title: Idle
+        entry: Stop the sensor timer
+      - id: measure
+        title: Measure
+        entry: Start one conversion
+      - id: publish
+        title: Publish
+        entry: Send the reading
+      - id: fault
+        title: Fault
+        entry: Turn the status LED red
+    transitions:
+      - from: idle
+        to: measure
+        event: tick
+        action: Read the sensor
+      - from: measure
+        to: publish
+        event: conversion-done
+        guard: value valid
+      - from: measure
+        to: fault
+        event: conversion-timeout
+      - from: publish
+        to: idle
+        event: published
+      - from: publish
+        to: fault
+        event: publish-error
+        guard: retry exhausted
+      - from: fault
+        to: idle
+        event: reset
+        action: Clear the error

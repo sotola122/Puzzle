@@ -584,3 +584,193 @@ source: specs/api.yml
         assert!(!f.exists("dist/a/a.html"));
     }
 }
+
+/// The design model in a build, on a copy of `fixtures/model`.
+mod model {
+    use super::*;
+
+    /// The workspace the tests copy, from the crate directory.
+    const FIXTURE: &str = "../../fixtures/model";
+    /// A target of the fixture whose document has `model` fences, including the
+    /// `io-map` view.
+    // The orchestrator fills the constants below from `fixtures/model`.
+    const MODEL_TARGET: &str = "spec";
+    /// Two cells of one row of that `io-map` table: the pin's name and its net.
+    const IO_MAP_PIN_NAME: &str = "IO4";
+    const IO_MAP_NET: &str = "I2C0_SDA";
+    /// A model file that holds hardware data, relative to the workspace.
+    const HARDWARE_FILE: &str = "model/hardware.yaml";
+    /// A model file that holds requirements data, relative to the workspace.
+    const REQUIREMENTS_FILE: &str = "model/requirements.yaml";
+    /// A target added by the tests; its document has no `model` fence.
+    const PLAIN_TARGET: &str = "plain";
+
+    fn copy(from: &std::path::Path, to: &std::path::Path) {
+        fs::create_dir_all(to).unwrap();
+        for entry in fs::read_dir(from).unwrap() {
+            let entry = entry.unwrap();
+            let target = to.join(entry.file_name());
+            if entry.file_type().unwrap().is_dir() {
+                copy(&entry.path(), &target);
+            } else {
+                fs::copy(entry.path(), target).unwrap();
+            }
+        }
+    }
+
+    /// A temporary copy of the fixture with the extra target `plain`.
+    fn workspace() -> Fixture {
+        use std::fmt::Write as _;
+        let dir = tempfile::tempdir().unwrap();
+        copy(
+            &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(FIXTURE),
+            dir.path(),
+        );
+        let f = Fixture { dir };
+        let mut targets = fs::read_to_string(f.path("build-targets.toml")).unwrap();
+        let _ = writeln!(
+            targets,
+            "\n[[targets]]\nid = \"{PLAIN_TARGET}\"\nroot = \"{PLAIN_TARGET}\""
+        );
+        f.write("build-targets.toml", &targets);
+        f.document(PLAIN_TARGET, "# Plain\n\n## Section\n\nNo model here.\n");
+        f
+    }
+
+    fn build_one(f: &Fixture, target: &str) -> puzzle_build::TargetReport {
+        let mut report = build(
+            &f.workspace(),
+            &[target.to_owned()],
+            HTML_ONLY,
+            &BuildOptions::default(),
+            &Silent,
+        );
+        assert_eq!(report.targets.len(), 1);
+        report.targets.remove(0)
+    }
+
+    fn break_hardware(f: &Fixture) {
+        f.write(HARDWARE_FILE, "format: puzzle-hardware/v1\ndevices: [\n");
+    }
+
+    /// Two schema violations, at two different lines of the requirements file.
+    fn break_requirements(f: &Fixture) {
+        f.write(
+            REQUIREMENTS_FILE,
+            "format: puzzle-requirements/v1\nrequirements:\n  - id: REQ-GW-001\n    \
+             text: one\n    status: nonsense\n  - id: REQ-GW-002\n    text: two\n    \
+             status: nonsense\n",
+        );
+    }
+
+    #[test]
+    fn a_model_fence_becomes_a_table_in_the_html() {
+        let f = workspace();
+        let report = build_one(&f, MODEL_TARGET);
+        assert!(report.ok(), "{:?}", report.diagnostics);
+        let html = fs::read_to_string(report.html.as_ref().unwrap()).unwrap();
+        assert!(html.contains(IO_MAP_PIN_NAME), "{IO_MAP_PIN_NAME}");
+        assert!(html.contains(IO_MAP_NET), "{IO_MAP_NET}");
+        assert!(html.contains("<table"), "a generated table");
+    }
+
+    #[test]
+    fn a_broken_model_fails_a_target_that_uses_it() {
+        let f = workspace();
+        break_hardware(&f);
+        let report = build_one(&f, MODEL_TARGET);
+        assert!(!report.ok());
+        let found = codes_of(&report.diagnostics);
+        assert!(found.iter().any(|c| c.starts_with("E_MODEL_")), "{found:?}");
+        assert!(report.html.is_none());
+        assert!(!f.exists(&format!("dist/{MODEL_TARGET}/{MODEL_TARGET}.html")));
+    }
+
+    #[test]
+    fn a_model_load_error_is_reported_in_full_once_across_fences() {
+        const SHORT: &str = "the model failed to load; run `puzzle model check`";
+        let f = workspace();
+        break_requirements(&f);
+        f.document(
+            MODEL_TARGET,
+            "# Model\n\n## First\n\n```model\nview: requirements\n```\n\n## Second\n\n\
+             ```model\nview: requirements\n```\n",
+        );
+        let report = build_one(&f, MODEL_TARGET);
+        assert!(!report.ok());
+
+        let full: Vec<&puzzle_diag::Diagnostic> = report
+            .diagnostics
+            .iter()
+            .filter(|d| d.message != SHORT)
+            .collect();
+        let mut errors: Vec<(&str, &str)> =
+            full.iter().map(|d| (d.code, d.message.as_str())).collect();
+        errors.sort_unstable();
+        assert!(errors.len() >= 2, "{errors:?}");
+        for pair in errors.windows(2) {
+            assert_ne!(pair[0], pair[1], "a load error repeated: {errors:?}");
+        }
+
+        let short: Vec<&puzzle_diag::Diagnostic> = report
+            .diagnostics
+            .iter()
+            .filter(|d| d.message == SHORT)
+            .collect();
+        assert_eq!(short.len(), 1, "{:?}", report.diagnostics);
+        assert_eq!(short[0].code, full[0].code);
+        assert_eq!(short[0].severity, puzzle_diag::Severity::Error);
+    }
+
+    #[test]
+    fn the_model_files_are_inputs_when_the_model_fails_to_load() {
+        let f = workspace();
+        break_requirements(&f);
+        let report = build_one(&f, MODEL_TARGET);
+        assert!(!report.ok());
+        for file in ["model/index.yaml", REQUIREMENTS_FILE, HARDWARE_FILE] {
+            assert!(
+                report.inputs.iter().any(|p| p.ends_with(file)),
+                "{file} in {:?}",
+                report.inputs
+            );
+        }
+    }
+
+    #[test]
+    fn a_target_without_model_fences_never_reads_the_model() {
+        let f = workspace();
+        break_hardware(&f);
+        let report = build_one(&f, PLAIN_TARGET);
+        assert!(report.ok(), "{:?}", report.diagnostics);
+        assert!(report.html.is_some());
+    }
+
+    #[test]
+    fn the_model_files_are_inputs_of_the_target() {
+        let f = workspace();
+        let report = build_one(&f, MODEL_TARGET);
+        assert!(report.ok(), "{:?}", report.diagnostics);
+        for file in ["model/index.yaml", HARDWARE_FILE] {
+            assert!(
+                report.inputs.iter().any(|p| p.ends_with(file)),
+                "{file} in {:?}",
+                report.inputs
+            );
+        }
+    }
+
+    #[test]
+    fn a_build_reports_model_warnings_nowhere() {
+        let f = workspace();
+        let report = build_one(&f, MODEL_TARGET);
+        assert!(
+            report
+                .diagnostics
+                .iter()
+                .all(|d| !d.code.starts_with("W_MODEL_")),
+            "{:?}",
+            report.diagnostics
+        );
+    }
+}

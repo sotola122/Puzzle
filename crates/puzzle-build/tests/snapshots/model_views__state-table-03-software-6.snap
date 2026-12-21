@@ -1,0 +1,12 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| 遷移元 | イベント | 条件 | 動作 | 遷移先 |
+| --- | --- | --- | --- | --- |
+| idle | tick | - | Read the sensor | measure |
+| measure | conversion-done | value valid | - | publish |
+| measure | conversion-timeout | - | - | fault |
+| publish | published | - | - | idle |
+| publish | publish-error | retry exhausted | - | fault |
+| fault | reset | - | Clear the error | idle |

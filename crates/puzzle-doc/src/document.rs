@@ -158,6 +158,35 @@ pub struct Document {
     pub(crate) meta: Meta,
     pub(crate) text: String,
     pub(crate) map: LineMap,
+    /// The site of each heading in `query_blocks` order; empty when unknown.
+    pub(crate) heading_sites: Vec<read::HeadingSite>,
+}
+
+/// The title and the headings of a document, as the manuscript numbers them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Outline {
+    /// The text of the first H1.
+    pub title: String,
+    /// H2 to H6 in document order. An H1 after the first counts as a chapter (level 2).
+    pub headings: Vec<OutlineHeading>,
+}
+
+/// A heading of an [`Outline`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OutlineHeading {
+    /// 2 for a chapter to 6.
+    pub level: u8,
+    /// `7.4.1.` when the numbering is dotted, `7.4.1` otherwise; empty for a heading below
+    /// the numbering depth, or when the numbering is disabled.
+    pub number: String,
+    /// The heading text as written in the Markdown (`` `code` ``, `**bold**` and so on),
+    /// without the number written in the manuscript, the `#` marks and a `{#id}` block.
+    /// When the source text cannot be cut out, the plain text of the heading.
+    pub text: String,
+    /// The index (in `headings`) of the nearest previous heading with a smaller level.
+    pub parent: Option<usize>,
+    /// The heading line in the original file, when known.
+    pub span: Option<Span>,
 }
 
 /// The comment that marks a page break between `parse` and `render`.
@@ -187,7 +216,7 @@ pub fn parse(assembled: &Assembled) -> Result<Document, Diagnostics> {
             }
         }
     }
-    let (blocks, fences) = match read::read(&text, &assembled.map) {
+    let (blocks, fences, heading_sites) = match read::read(&text, &assembled.map) {
         Ok(r) => r,
         Err(e) => {
             diags.extend(e);
@@ -204,6 +233,7 @@ pub fn parse(assembled: &Assembled) -> Result<Document, Diagnostics> {
         meta,
         text,
         map: assembled.map.clone(),
+        heading_sites,
     })
 }
 
@@ -230,6 +260,52 @@ fn mark_page_breaks(lines: &mut [String]) {
     }
 }
 
+/// Calls `f` for each block that section numbering walks, in document order: the
+/// top-level blocks and the blocks inside block quotes, divs and lists. Tables,
+/// definition lists, figures and headings inside them do not take part.
+pub(crate) fn visit_numbered(blocks: &[Block], f: &mut impl FnMut(&Block)) {
+    for b in blocks {
+        f(b);
+        match b {
+            Block::BlockQuote(x) => visit_numbered(x, f),
+            Block::Div(d) => visit_numbered(&d.1, f),
+            Block::BulletList(items) => {
+                for item in items {
+                    visit_numbered(item, f);
+                }
+            }
+            Block::OrderedList(o) => {
+                for item in &o.1 {
+                    visit_numbered(item, f);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+/// [`visit_numbered`] with mutable blocks.
+pub(crate) fn visit_numbered_mut(blocks: &mut [Block], f: &mut impl FnMut(&mut Block)) {
+    for b in blocks {
+        f(b);
+        match b {
+            Block::BlockQuote(x) => visit_numbered_mut(x, f),
+            Block::Div(d) => visit_numbered_mut(&mut d.1, f),
+            Block::BulletList(items) => {
+                for item in items {
+                    visit_numbered_mut(item, f);
+                }
+            }
+            Block::OrderedList(o) => {
+                for item in &mut o.1 {
+                    visit_numbered_mut(item, f);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
 impl Document {
     pub fn meta(&self) -> &Meta {
         &self.meta
@@ -243,6 +319,56 @@ impl Document {
     /// `fences` has one entry for each of `self.fences()`.
     pub fn render(&self, format: Format, opts: &RenderOptions, fences: &[FenceOutput]) -> Body {
         render::render(self, format, opts, fences)
+    }
+
+    /// The title and the numbered headings, counted as `render` counts them for the HTML
+    /// output: H2 is a chapter and the numbers go down to `numbering.depth`.
+    pub fn outline(&self, numbering: &Numbering) -> Outline {
+        let mut headings: Vec<OutlineHeading> = Vec::new();
+        let mut sections = render::Sections::default();
+        let mut index = 0;
+        let title = render::title_index(&self.blocks);
+        visit_numbered(&self.blocks, &mut |b| {
+            let Block::Header(h) = b else { return };
+            let at = index;
+            index += 1;
+            let (level, _, inlines) = &**h;
+            // The first top-level H1 is the title; later ones and H1s in containers
+            // are chapters, as `take_title` leaves them.
+            if title.is_some_and(|i| std::ptr::eq(&raw const self.blocks[i], b)) {
+                return;
+            }
+            let rel = ((*level).clamp(2, 6) - 1) as usize;
+            let number = sections
+                .heading(rel, *numbering)
+                .map_or_else(String::new, |n| {
+                    if numbering.dotted { format!("{n}.") } else { n }
+                });
+            let site = self.heading_sites.get(at);
+            let text = match site.and_then(|s| s.source.as_deref()) {
+                Some(source) => {
+                    render::strip_number_text(source, rel, numbering.dotted).to_string()
+                }
+                None => render::Ctx::plain(&render::strip_number(
+                    inlines.clone(),
+                    rel,
+                    numbering.dotted,
+                )),
+            };
+            let level = rel as u8 + 1;
+            let parent = headings.iter().rposition(|p| p.level < level);
+            headings.push(OutlineHeading {
+                level,
+                number,
+                text,
+                parent,
+                span: site.and_then(|s| s.span.clone()),
+            });
+        });
+        Outline {
+            title: self.meta.title.clone(),
+            headings,
+        }
     }
 }
 
@@ -306,6 +432,218 @@ mod tests {
         assert_eq!(l[8], "***");
         assert_eq!(l[12], "---", "inside a fence");
         assert_eq!(l[16], format!("  {PAGE_BREAK}"));
+    }
+
+    fn numbering(enabled: bool, depth: u8, dotted: bool) -> Numbering {
+        Numbering {
+            enabled,
+            depth,
+            dotted,
+        }
+    }
+
+    const SPEC: &str = "# Gateway Spec\n\n## Overview\n\n### Purpose\n\n### Scope\n\n#### Detail\n\n## Layout\n\n### Parts\n";
+
+    #[test]
+    fn outline_has_title_levels_parents_and_dotted_numbers() {
+        let o = doc(SPEC).unwrap().outline(&numbering(true, 4, true));
+        assert_eq!(o.title, "Gateway Spec");
+        let rows: Vec<(u8, &str, &str, Option<usize>)> = o
+            .headings
+            .iter()
+            .map(|h| (h.level, h.number.as_str(), h.text.as_str(), h.parent))
+            .collect();
+        assert_eq!(
+            rows,
+            [
+                (2, "1.", "Overview", None),
+                (3, "1.1.", "Purpose", Some(0)),
+                (3, "1.2.", "Scope", Some(0)),
+                (4, "1.2.1.", "Detail", Some(2)),
+                (2, "2.", "Layout", None),
+                (3, "2.1.", "Parts", Some(4)),
+            ]
+        );
+    }
+
+    #[test]
+    fn outline_numbers_without_a_trailing_dot() {
+        let o = doc(SPEC).unwrap().outline(&numbering(true, 4, false));
+        let numbers: Vec<&str> = o.headings.iter().map(|h| h.number.as_str()).collect();
+        assert_eq!(numbers, ["1", "1.1", "1.2", "1.2.1", "2", "2.1"]);
+    }
+
+    #[test]
+    fn outline_numbers_stop_at_the_depth_and_when_disabled() {
+        let d = doc(SPEC).unwrap();
+        let numbers = |n: Numbering| -> Vec<String> {
+            d.outline(&n)
+                .headings
+                .into_iter()
+                .map(|h| h.number)
+                .collect()
+        };
+        assert_eq!(
+            numbers(numbering(true, 2, true)),
+            ["1.", "1.1.", "1.2.", "", "2.", "2.1."]
+        );
+        assert_eq!(
+            numbers(numbering(true, 1, true)),
+            ["1.", "", "", "", "2.", ""]
+        );
+        assert_eq!(numbers(numbering(false, 4, true)), ["", "", "", "", "", ""]);
+    }
+
+    #[test]
+    fn outline_text_drops_the_manuscript_number() {
+        let md =
+            "# Spec\n\n## 1. Overview\n\n### 1.1. Purpose\n\n#### 3.4 GHz band\n\n## 2 Layout\n";
+        let o = doc(md).unwrap().outline(&numbering(true, 4, true));
+        let text: Vec<&str> = o.headings.iter().map(|h| h.text.as_str()).collect();
+        // A number of another shape stays in the text.
+        assert_eq!(text, ["Overview", "Purpose", "3.4 GHz band", "2 Layout"]);
+        let o = doc(md).unwrap().outline(&numbering(true, 4, false));
+        let text: Vec<&str> = o.headings.iter().map(|h| h.text.as_str()).collect();
+        assert_eq!(
+            text,
+            ["1. Overview", "1.1. Purpose", "3.4 GHz band", "Layout"]
+        );
+    }
+
+    fn texts(md: &str, n: Numbering) -> Vec<String> {
+        doc(md)
+            .unwrap()
+            .outline(&n)
+            .headings
+            .into_iter()
+            .map(|h| h.text)
+            .collect()
+    }
+
+    #[test]
+    fn outline_text_keeps_the_inline_markdown_as_written() {
+        let md = "# Spec\n\n## 7. Parts\n\n### 7.15. `sample_log` capacity\n\n#### 7.15.1. **Bold** term and *soft* one\n\n#### 7.15.2. [link](https://example.com) text\n";
+        assert_eq!(
+            texts(md, numbering(true, 4, true)),
+            [
+                "Parts",
+                "`sample_log` capacity",
+                "**Bold** term and *soft* one",
+                "[link](https://example.com) text",
+            ]
+        );
+    }
+
+    #[test]
+    fn outline_text_drops_closing_hashes_and_attribute_blocks() {
+        let md = "# Spec\n\n## Alpha ##\n\n## Beta #hash\n\n## Gamma ### \n\n## Delta {#delta .wide}\n\n## `{x}` and {y}\n\n## Epsilon\\#\n";
+        assert_eq!(
+            texts(md, numbering(true, 4, true)),
+            [
+                "Alpha",
+                "Beta #hash",
+                "Gamma",
+                "Delta",
+                "`{x}` and {y}",
+                "Epsilon\\#",
+            ]
+        );
+    }
+
+    #[test]
+    fn outline_text_of_setext_and_container_headings() {
+        let md = "Spec\n====\n\nFirst part\n----------\n\n> ## Quoted *one*\n\n- item\n\n  ### In list\n";
+        let t = texts(md, numbering(true, 4, true));
+        assert_eq!(t[0], "First part");
+        assert_eq!(t[1], "Quoted *one*");
+        assert_eq!(t[2], "In list");
+    }
+
+    #[test]
+    fn outline_text_numbers_are_removed_from_the_source_text_too() {
+        let md = "# Spec\n\n## 1. `a` b\n\n### 1.1 `c`\n\n## 2. 3.4 GHz\n";
+        assert_eq!(
+            texts(md, numbering(true, 4, true)),
+            ["`a` b", "1.1 `c`", "3.4 GHz"]
+        );
+    }
+
+    #[test]
+    fn outline_counts_a_later_h1_as_a_chapter() {
+        let o = doc("# Title\n\n## A\n\n# B\n\n## C\n")
+            .unwrap()
+            .outline(&numbering(true, 4, true));
+        let rows: Vec<(u8, &str, &str)> = o
+            .headings
+            .iter()
+            .map(|h| (h.level, h.number.as_str(), h.text.as_str()))
+            .collect();
+        assert_eq!(rows, [(2, "1.", "A"), (2, "2.", "B"), (2, "3.", "C")]);
+    }
+
+    #[test]
+    fn outline_without_h1_has_an_empty_title() {
+        let o = doc("## A\n").unwrap().outline(&numbering(true, 4, true));
+        assert_eq!(o.title, "");
+        assert_eq!(o.headings.len(), 1);
+    }
+
+    #[test]
+    fn outline_matches_html_numbering_and_title() {
+        let md = "> # Quoted\n\n# Title\n\n## Real\n\n- item\n\n  ### In list\n";
+        let mut d = doc(md).unwrap();
+        // The reader does not enable definition lists, so put a heading in one.
+        let heading = Block::header(
+            3,
+            weavon_ast::Attr::default(),
+            vec![weavon_ast::Inline::Str("In definition".into())],
+        );
+        d.blocks.push(Block::DefinitionList(vec![(
+            vec![weavon_ast::Inline::Str("Term".into())],
+            vec![vec![heading]],
+        )]));
+        let numbering = numbering(true, 4, false);
+        let o = d.outline(&numbering);
+        let rows: Vec<(&str, &str)> = o
+            .headings
+            .iter()
+            .map(|h| (h.number.as_str(), h.text.as_str()))
+            .collect();
+        assert_eq!(rows, [("1", "Quoted"), ("2", "Real"), ("2.1", "In list")]);
+        let opts = RenderOptions {
+            numbering,
+            ..RenderOptions::default()
+        };
+        let html = d.render(Format::Html, &opts, &[]).text;
+        let rendered: Vec<&str> = html
+            .split("<span class=\"sec-num\">")
+            .skip(1)
+            .filter_map(|s| s.split('<').next())
+            .collect();
+        let numbers: Vec<&str> = o.headings.iter().map(|h| h.number.as_str()).collect();
+        assert_eq!(rendered, numbers, "{html}");
+    }
+
+    #[test]
+    fn outline_headings_have_their_source_lines() {
+        let o = doc(SPEC).unwrap().outline(&numbering(true, 4, true));
+        let lines: Vec<Option<u32>> = o
+            .headings
+            .iter()
+            .map(|h| h.span.as_ref().map(|s| s.line))
+            .collect();
+        assert_eq!(
+            lines,
+            [Some(3), Some(5), Some(7), Some(9), Some(11), Some(13)]
+        );
+        assert!(
+            o.headings[0]
+                .span
+                .as_ref()
+                .unwrap()
+                .file
+                .ends_with("index.md")
+        );
     }
 
     #[test]

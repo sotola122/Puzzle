@@ -1,0 +1,89 @@
+openapi: 3.1.0
+info:
+  title: Sensor Gateway REST API
+  version: 1.0.0
+  x-puzzle-id: gw-api
+paths:
+  /readings:
+    get:
+      operationId: listReadings
+      summary: List the latest readings
+      x-puzzle-variants: [std, pro]
+      x-puzzle-links:
+        verifies: [REQ-NET-001]
+      parameters:
+        - name: limit
+          in: query
+          description: Number of readings to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 32
+      responses:
+        '200':
+          description: The latest readings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reading'
+  /config:
+    get:
+      operationId: getConfig
+      summary: Read the configuration
+      x-puzzle-links:
+        verifies: [REQ-GW-001]
+      responses:
+        '200':
+          description: The configuration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Config'
+    put:
+      operationId: putConfig
+      summary: Write the configuration
+      x-puzzle-variants: [pro]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Config'
+      responses:
+        '204':
+          description: Applied
+components:
+  schemas:
+    Reading:
+      type: object
+      required: [timestamp, temperature]
+      properties:
+        timestamp:
+          type: integer
+          description: Seconds since boot
+        temperature:
+          type: number
+          description: Degrees Celsius
+        sensor:
+          $ref: '#/components/schemas/Sensor'
+    Sensor:
+      type: object
+      properties:
+        serial:
+          type: string
+          example: SG-0001
+        state:
+          type: string
+          enum: [ok, fault]
+    Config:
+      type: object
+      properties:
+        interval:
+          type: integer
+          minimum: 10
+          maximum: 3600
+        qos:
+          type: integer
+          enum: [0, 1]

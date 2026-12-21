@@ -128,6 +128,7 @@ fn rust_result(dir: &Path, files: &[(&str, String)]) -> Vec<String> {
         entry: &entry,
         target_root: dir,
         workspace_root: dir,
+        expand: None,
     };
     match assemble(&source) {
         Ok(assembled) => {

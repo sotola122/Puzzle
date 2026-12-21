@@ -1,0 +1,8 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| ID | タスク | 部品 | 優先度 | スタック | コア | 周期 | 起動条件 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| sensor-task | Sensor task | sensor.sht40 | 5 | 4096 | 0 | 1000 | - |
+| comm-task | MQTT task | comm.mqtt | 4 | 8192 | any | - | Reading queue is not empty |

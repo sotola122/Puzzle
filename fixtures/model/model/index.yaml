@@ -1,0 +1,23 @@
+format: puzzle-model/v1
+id: sensor-gateway
+title: Sensor Gateway
+variants:
+  - id: std
+    title: Standard
+  - id: pro
+    title: Professional
+sources:
+  - requirements.yaml
+  - hardware.yaml
+  - software.yaml
+  - memory.yaml
+  - parameters.yaml
+  - events.yaml
+  - glossary.yaml
+  - hazards.yaml
+  - records.yaml
+  - api/openapi.yaml
+  - api/asyncapi.yaml
+  - test/suite.yml
+  - test/items.yml
+  - test/cases.yaml

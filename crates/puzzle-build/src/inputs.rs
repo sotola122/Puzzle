@@ -11,14 +11,19 @@ use puzzle_theme::{
     Theme,
 };
 
+/// How the profile numbers headings.
+pub(crate) fn numbering(profile: &Profile) -> Numbering {
+    Numbering {
+        enabled: profile.numbering.enabled,
+        depth: profile.numbering.depth,
+        dotted: profile.numbering.style == NumberingStyle::Dotted,
+    }
+}
+
 /// `body_width_mm` is the text width of the theme's page.
 pub(crate) fn render_options(profile: &Profile, body_width_mm: f64) -> RenderOptions {
     RenderOptions {
-        numbering: Numbering {
-            enabled: profile.numbering.enabled,
-            depth: profile.numbering.depth,
-            dotted: profile.numbering.style == NumberingStyle::Dotted,
-        },
+        numbering: numbering(profile),
         toc: Toc {
             enabled: profile.toc.enabled,
             depth: profile.toc.depth,

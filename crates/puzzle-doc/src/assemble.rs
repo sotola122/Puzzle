@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 use puzzle_diag::{Diagnostic, Diagnostics, Span, codes};
 use regex::Regex;
 
-use crate::scan::{Fences, LineKind};
+use crate::scan::{Fences, LineKind, fence_parts, opening_info};
 
 /// Where to read a target from.
 #[derive(Debug, Clone, Copy)]
@@ -19,6 +19,30 @@ pub struct Source<'a> {
     pub target_root: &'a Path,
     /// The base of `/workspace/` image paths.
     pub workspace_root: &'a Path,
+    /// Replaces each `model` fence outside other fences by Markdown. With `None`, a
+    /// `model` fence is ordinary code.
+    pub expand: Option<&'a dyn Expand>,
+}
+
+/// Turns the body of a `model` fence into Markdown.
+pub trait Expand: std::fmt::Debug + Sync {
+    /// `body` is what is inside the fence, without the opening and closing lines. A
+    /// diagnostic's line, when it has a span, is a line of `body` (1-based).
+    fn expand(&self, body: &str) -> Result<Expansion, Diagnostics>;
+
+    /// Files the expansion read, reported even when [`Expand::expand`] fails. They are
+    /// inputs of the target.
+    fn inputs(&self) -> Vec<PathBuf> {
+        Vec::new()
+    }
+}
+
+/// The Markdown that replaces a `model` fence.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Expansion {
+    pub markdown: String,
+    /// Files the Markdown was made from; they are inputs of the target.
+    pub inputs: Vec<PathBuf>,
 }
 
 /// A directory of files the build draws again for each document, such as the
@@ -114,6 +138,23 @@ fn is_blank(line: &str) -> bool {
     line.trim().is_empty()
 }
 
+/// The indentation (spaces and tabs) at the start of `line`.
+fn indentation(line: &str) -> &str {
+    let rest = line.trim_start();
+    &line[..line.len() - rest.len()]
+}
+
+/// The content of a block-quote line after its `>` markers, or `None` outside a quote.
+fn block_quote_content(line: &str) -> Option<&str> {
+    let mut s = line.trim_start();
+    let mut quoted = false;
+    while let Some(rest) = s.strip_prefix('>') {
+        quoted = true;
+        s = rest.trim_start();
+    }
+    quoted.then_some(s)
+}
+
 /// An `[include](…)` line of a Markdown text.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IncludeLine {
@@ -150,12 +191,27 @@ pub fn include_lines(text: &str) -> Vec<IncludeLine> {
 }
 
 pub fn assemble(source: &Source) -> Result<Assembled, Diagnostics> {
-    assemble_redrawn(source, None)
+    run(source, None, true)
 }
 
 /// [`assemble`] with the images in one directory pointed at the build's own
 /// copies of them (see [`Redraw`]).
 pub fn assemble_redrawn(source: &Source, redraw: Option<Redraw>) -> Result<Assembled, Diagnostics> {
+    run(source, redraw, true)
+}
+
+/// [`assemble`] for reading the text only (headings): image links are rewritten
+/// but not required to exist, so generated drawings that are not built yet do
+/// not stop it.
+pub fn assemble_text(source: &Source) -> Result<Assembled, Diagnostics> {
+    run(source, None, false)
+}
+
+fn run(
+    source: &Source,
+    redraw: Option<Redraw>,
+    check_images: bool,
+) -> Result<Assembled, Diagnostics> {
     let entry = normalize(source.entry);
     if !entry.is_file() {
         return Err(Diagnostic::new(
@@ -168,6 +224,8 @@ pub fn assemble_redrawn(source: &Source, redraw: Option<Redraw>) -> Result<Assem
         target_root: normalize(source.target_root),
         workspace_root: normalize(source.workspace_root),
         redraw: redraw.map(|r| (normalize(r.dir), r.to.trim_matches('/').to_owned())),
+        expander: source.expand,
+        check_images,
         lines: Vec::new(),
         map: LineMap::default(),
         inputs: Vec::new(),
@@ -221,11 +279,14 @@ impl<N> IncludeStack<N> {
     }
 }
 
-struct Assembler {
+struct Assembler<'a> {
     target_root: PathBuf,
     workspace_root: PathBuf,
     /// `Redraw` with the directory normalised and the destination without slashes.
     redraw: Option<(PathBuf, String)>,
+    expander: Option<&'a dyn Expand>,
+    /// Whether a missing image is an error (false for [`assemble_text`]).
+    check_images: bool,
     lines: Vec<String>,
     map: LineMap,
     inputs: Vec<PathBuf>,
@@ -250,7 +311,7 @@ impl At<'_> {
     }
 }
 
-impl Assembler {
+impl Assembler<'_> {
     fn display(&self, path: &Path) -> String {
         let rel = path
             .strip_prefix(&self.target_root)
@@ -324,14 +385,61 @@ impl Assembler {
         let dir = path.parent().unwrap_or(Path::new("")).to_path_buf();
 
         let mut fences = Fences::default();
-        for (i, raw) in text.split('\n').enumerate() {
-            let line = raw.strip_suffix('\r').unwrap_or(raw);
-            let lno = i as u32 + 1;
+        let lines: Vec<&str> = text
+            .split('\n')
+            .map(|raw| raw.strip_suffix('\r').unwrap_or(raw))
+            .collect();
+        let mut in_fence = false;
+        let mut quoted: Option<(char, usize)> = None;
+        let mut next = 0;
+        while next < lines.len() {
+            let line = lines[next];
+            let lno = next as u32 + 1;
+            next += 1;
             let at = At {
                 file: path,
                 line: lno,
             };
-            match fences.step(line) {
+            let kind = fences.step(line);
+            let opens = kind == LineKind::Delimiter && !in_fence;
+            in_fence = match kind {
+                LineKind::Outside => false,
+                LineKind::Delimiter => !in_fence,
+                LineKind::Inside { .. } => true,
+            };
+            if opens
+                && let Some(expander) = self.expander
+                && opening_info(line).and_then(|info| info.split_whitespace().next())
+                    == Some("model")
+            {
+                let indent = indentation(line);
+                let mut body: Vec<&str> = Vec::new();
+                let mut closed = false;
+                while next < lines.len() {
+                    let inner = lines[next];
+                    next += 1;
+                    if fences.step(inner) == LineKind::Delimiter {
+                        closed = true;
+                        break;
+                    }
+                    body.push(inner);
+                }
+                in_fence = false;
+                if closed {
+                    self.model_fence(expander, &body.join("\n"), at, file, indent);
+                } else {
+                    self.fail(
+                        codes::E_MODEL_VIEW,
+                        "model fence is not closed".to_string(),
+                        Some(at),
+                    );
+                }
+                continue;
+            }
+            if self.expander.is_some() && matches!(kind, LineKind::Outside) {
+                self.block_quote_line(line, at, &mut quoted);
+            }
+            match kind {
                 LineKind::Delimiter | LineKind::Inside { html: false } => {
                     self.push(line.to_string(), file, lno);
                 }
@@ -355,6 +463,84 @@ impl Assembler {
             }
         }
         stack.pop();
+    }
+
+    /// Replaces a `model` fence by one blank line, the generated Markdown without blank
+    /// lines at its ends, one blank line. Every generated line maps to the opening line of
+    /// the fence, and the Markdown is not scanned again for includes or images. The
+    /// generated lines are indented as the opening fence was.
+    fn model_fence(&mut self, expander: &dyn Expand, body: &str, at: At, file: u32, indent: &str) {
+        match expander.expand(body) {
+            Ok(expansion) => {
+                self.push(String::new(), file, at.line);
+                let generated: Vec<&str> = expansion
+                    .markdown
+                    .split('\n')
+                    .map(|l| l.strip_suffix('\r').unwrap_or(l))
+                    .collect();
+                let first = generated.iter().position(|l| !is_blank(l));
+                let last = generated.iter().rposition(|l| !is_blank(l));
+                if let (Some(first), Some(last)) = (first, last) {
+                    for l in &generated[first..=last] {
+                        let out = if l.is_empty() {
+                            String::new()
+                        } else {
+                            format!("{indent}{l}")
+                        };
+                        self.push(out, file, at.line);
+                    }
+                }
+                self.push(String::new(), file, at.line);
+                for input in expansion.inputs {
+                    self.add_input(input);
+                }
+            }
+            Err(diags) => {
+                for mut d in diags {
+                    // A line of the diagnostic is a line of the body, which starts on
+                    // the line after the opening one.
+                    d.span = Some(Span {
+                        file: at.file.to_path_buf(),
+                        line: at.line + d.span.as_ref().map_or(0, |s| s.line),
+                        column: d.span.as_ref().map_or(1, |s| s.column),
+                    });
+                    self.diags.push(d);
+                }
+            }
+        }
+        for input in expander.inputs() {
+            self.add_input(input);
+        }
+    }
+
+    /// Reports a `model` fence inside a block quote on `line`. Fences in block quotes are
+    /// tracked so that only the opening fence is reported.
+    fn block_quote_line(&mut self, line: &str, at: At, quoted: &mut Option<(char, usize)>) {
+        let Some(content) = block_quote_content(line) else {
+            *quoted = None;
+            return;
+        };
+        let fence = fence_parts(content);
+        if let Some((open_marker, open_len)) = *quoted {
+            if let Some((marker, len, rest)) = fence
+                && marker == open_marker
+                && len >= open_len
+                && rest.is_empty()
+            {
+                *quoted = None;
+            }
+            return;
+        }
+        if let Some((marker, len, rest)) = fence {
+            if rest.split_whitespace().next() == Some("model") {
+                self.fail(
+                    codes::E_MODEL_VIEW,
+                    "model fences are not supported inside block quotes".to_string(),
+                    Some(at),
+                );
+            }
+            *quoted = Some((marker, len));
+        }
     }
 
     /// Replaces an include line by one blank line, the trimmed content, one blank line.
@@ -441,7 +627,7 @@ impl Assembler {
         };
         if abs.is_file() {
             self.add_input(abs);
-        } else {
+        } else if self.check_images {
             self.diags.push(
                 Diagnostic::new(
                     codes::E_DOC_IMAGE_NOT_FOUND,
@@ -489,13 +675,42 @@ mod tests {
 
         /// `docs` is the target root and the temporary directory the workspace root.
         fn run(&self) -> Result<Assembled, Diagnostics> {
+            self.run_with(None)
+        }
+
+        fn run_with(&self, expand: Option<&dyn Expand>) -> Result<Assembled, Diagnostics> {
             let target = self.root.join("docs");
             let entry = target.join("src/index.md");
             assemble(&Source {
                 entry: &entry,
                 target_root: &target,
                 workspace_root: &self.root,
+                expand,
             })
+        }
+    }
+
+    /// Echoes the body, or fails when the body names a failure.
+    #[derive(Debug)]
+    struct Echo;
+
+    impl Expand for Echo {
+        fn expand(&self, body: &str) -> Result<Expansion, Diagnostics> {
+            let span = |line| Span {
+                file: PathBuf::from("generator"),
+                line,
+                column: 3,
+            };
+            match body.trim() {
+                "no-span" => Err(Diagnostic::new(codes::E_MODEL_VIEW, "no position").into()),
+                "line-2" => Err(Diagnostic::new(codes::E_MODEL_VIEW, "second line")
+                    .with_span(span(2))
+                    .into()),
+                _ => Ok(Expansion {
+                    markdown: format!("\n\nGEN[{body}]\nGEN-2\n\n"),
+                    inputs: vec![PathBuf::from("/model/index.yaml")],
+                }),
+            }
         }
     }
 
@@ -653,6 +868,7 @@ mod tests {
             entry: &entry,
             target_root: &target,
             workspace_root: &ws.root,
+            expand: None,
         };
         let redraw = Redraw {
             dir: &dir,
@@ -687,6 +903,21 @@ mod tests {
         assert_eq!(v[0].span.as_ref().unwrap().column, 8);
         assert!(v[0].message.starts_with("image not found"));
         assert!(v[1].message.starts_with("image is outside the workspace"));
+    }
+
+    #[test]
+    fn text_only_assembly_does_not_need_the_images() {
+        let ws = Ws::new(&[("docs/src/index.md", "# T\n\n![a](gone.svg)\n")]);
+        let target = ws.root.join("docs");
+        let entry = target.join("src/index.md");
+        let a = assemble_text(&Source {
+            entry: &entry,
+            target_root: &target,
+            workspace_root: &ws.root,
+            expand: None,
+        })
+        .unwrap();
+        assert_eq!(a.text, "# T\n\n![a](/target/src/gone.svg)\n");
     }
 
     #[test]
@@ -741,6 +972,187 @@ mod tests {
         assert_eq!(a.map.span(6, 1).unwrap().line, 3);
         assert!(a.map.span(0, 1).is_none());
         assert!(a.map.span(99, 1).is_none());
+    }
+
+    #[test]
+    fn model_fence_is_replaced_by_generated_lines_between_blank_lines() {
+        let ws = Ws::new(&[(
+            "docs/src/index.md",
+            "# T\n```model\nview: a\nx: 1\n```\nend\n```model\nview: b\n```\n",
+        )]);
+        let a = ws.run_with(Some(&Echo)).unwrap();
+        assert_eq!(
+            a.text,
+            "# T\n\nGEN[view: a\nx: 1]\nGEN-2\n\nend\n\nGEN[view: b]\nGEN-2\n\n"
+        );
+        // The blank lines and the generated lines all point at the opening line.
+        let lines: Vec<u32> = (1..=a.text.split('\n').count() as u32)
+            .map(|l| a.map.span(l, 1).unwrap().line)
+            .collect();
+        assert_eq!(lines, [1, 2, 2, 2, 2, 2, 6, 7, 7, 7, 7, 10]);
+        // The inputs of the expansion are added once, after the entry.
+        assert_eq!(a.inputs.len(), 2);
+        assert!(a.inputs[0].ends_with("docs/src/index.md"));
+        assert_eq!(a.inputs[1], PathBuf::from("/model/index.yaml"));
+    }
+
+    #[test]
+    fn model_fence_without_expander_is_code() {
+        let text = "```model\nview: a\n```\n";
+        let ws = Ws::new(&[("docs/src/index.md", text)]);
+        assert_eq!(ws.run().unwrap().text, text);
+    }
+
+    #[test]
+    fn only_a_model_fence_outside_other_fences_is_expanded() {
+        let text =
+            "~~~~\n```model\nview: a\n```\n~~~~\n```modeling\nx\n```\n```mermaid\nmodel\n```\n";
+        let ws = Ws::new(&[("docs/src/index.md", text)]);
+        assert_eq!(ws.run_with(Some(&Echo)).unwrap().text, text);
+    }
+
+    #[test]
+    fn model_fence_info_may_carry_more_words() {
+        let ws = Ws::new(&[("docs/src/index.md", "~~~ model extra\nq\n~~~\n")]);
+        let a = ws.run_with(Some(&Echo)).unwrap();
+        assert_eq!(a.text, "\nGEN[q]\nGEN-2\n\n");
+    }
+
+    #[test]
+    fn unclosed_model_fence_is_an_error_at_the_opening_line() {
+        let ws = Ws::new(&[("docs/src/index.md", "a\n```model\nview: a\n")]);
+        let err = ws.run_with(Some(&Echo)).unwrap_err();
+        assert_eq!(codes_of(&err), [codes::E_MODEL_VIEW]);
+        let d = err.iter().next().unwrap();
+        assert_eq!(d.message, "model fence is not closed");
+        assert_eq!(d.span.as_ref().unwrap().line, 2);
+        assert!(d.span.as_ref().unwrap().file.ends_with("docs/src/index.md"));
+    }
+
+    #[test]
+    fn expander_diagnostics_are_placed_in_the_markdown_source() {
+        let ws = Ws::new(&[
+            ("docs/src/index.md", "x\n[include](a.md)\n"),
+            (
+                "docs/src/a.md",
+                "y\n\n```model\nno-span\n```\n\n```model\nline-2\n```\n",
+            ),
+        ]);
+        let err = ws.run_with(Some(&Echo)).unwrap_err();
+        let at: Vec<(String, u32, u32)> = err
+            .iter()
+            .map(|d| {
+                let s = d.span.as_ref().unwrap();
+                (
+                    s.file.file_name().unwrap().to_string_lossy().into_owned(),
+                    s.line,
+                    s.column,
+                )
+            })
+            .collect();
+        // Without a position: the opening line (3). With line 2 of the body: the
+        // opening line (7) plus 2, and the column of the diagnostic.
+        assert_eq!(at, [("a.md".to_owned(), 3, 1), ("a.md".to_owned(), 9, 3)]);
+    }
+
+    #[test]
+    fn model_fence_in_an_included_file_and_generated_text_is_not_rescanned() {
+        #[derive(Debug)]
+        struct Include;
+        impl Expand for Include {
+            fn expand(&self, _: &str) -> Result<Expansion, Diagnostics> {
+                Ok(Expansion {
+                    markdown: "[include](nope.md)\n![x](nope.png)".to_owned(),
+                    inputs: Vec::new(),
+                })
+            }
+        }
+        let ws = Ws::new(&[
+            ("docs/src/index.md", "[include](a.md)\n"),
+            ("docs/src/a.md", "p\n```model\nq\n```\n"),
+        ]);
+        let a = ws.run_with(Some(&Include)).unwrap();
+        assert_eq!(a.text, "\np\n\n[include](nope.md)\n![x](nope.png)\n\n");
+        let s = a.map.span(4, 1).unwrap();
+        assert!(s.file.ends_with("docs/src/a.md"));
+        assert_eq!(s.line, 2);
+    }
+
+    #[test]
+    fn model_fence_in_a_list_item_keeps_the_indentation() {
+        let ws = Ws::new(&[(
+            "docs/src/index.md",
+            "- item\n\n  ```model\n  view: a\n  ```\n- next\n",
+        )]);
+        let a = ws.run_with(Some(&Echo)).unwrap();
+        assert_eq!(a.text, "- item\n\n\n  GEN[  view: a]\n  GEN-2\n\n- next\n");
+    }
+
+    #[test]
+    fn model_fence_inside_a_block_quote_is_an_error_at_that_line() {
+        let ws = Ws::new(&[("docs/src/index.md", "a\n\n> ```model\n> view: a\n> ```\n")]);
+        let err = ws.run_with(Some(&Echo)).unwrap_err();
+        assert_eq!(codes_of(&err), [codes::E_MODEL_VIEW]);
+        let d = err.iter().next().unwrap();
+        assert_eq!(
+            d.message,
+            "model fences are not supported inside block quotes"
+        );
+        assert_eq!(d.span.as_ref().unwrap().line, 3);
+        assert!(d.span.as_ref().unwrap().file.ends_with("docs/src/index.md"));
+    }
+
+    #[test]
+    fn a_model_line_inside_a_quoted_code_fence_is_not_an_error() {
+        let text = "> ```bash\n> ```model\n> ```\n";
+        let ws = Ws::new(&[("docs/src/index.md", text)]);
+        let a = ws.run_with(Some(&Echo)).unwrap();
+        assert_eq!(a.text, text);
+    }
+
+    #[test]
+    fn expander_inputs_are_added_on_success_and_failure() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        #[derive(Debug)]
+        struct Reporting {
+            fail: bool,
+            calls: AtomicUsize,
+        }
+        impl Expand for Reporting {
+            fn expand(&self, _: &str) -> Result<Expansion, Diagnostics> {
+                if self.fail {
+                    Err(Diagnostic::new(codes::E_MODEL_VIEW, "bad").into())
+                } else {
+                    Ok(Expansion {
+                        markdown: "X".to_owned(),
+                        inputs: Vec::new(),
+                    })
+                }
+            }
+            fn inputs(&self) -> Vec<PathBuf> {
+                self.calls.fetch_add(1, Ordering::SeqCst);
+                vec![PathBuf::from("/model/index.yaml")]
+            }
+        }
+
+        let ws = Ws::new(&[("docs/src/index.md", "```model\nx\n```\n")]);
+        let ok = Reporting {
+            fail: false,
+            calls: AtomicUsize::new(0),
+        };
+        let a = ws.run_with(Some(&ok)).unwrap();
+        assert_eq!(a.inputs.len(), 2);
+        assert_eq!(a.inputs[1], PathBuf::from("/model/index.yaml"));
+        assert_eq!(ok.calls.load(Ordering::SeqCst), 1);
+
+        let bad = Reporting {
+            fail: true,
+            calls: AtomicUsize::new(0),
+        };
+        let err = ws.run_with(Some(&bad)).unwrap_err();
+        assert_eq!(codes_of(&err), [codes::E_MODEL_VIEW]);
+        assert_eq!(bad.calls.load(Ordering::SeqCst), 1);
     }
 
     #[test]

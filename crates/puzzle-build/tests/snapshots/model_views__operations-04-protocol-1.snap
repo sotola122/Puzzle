@@ -1,0 +1,9 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| ID | メソッド | パスかチャンネル | 概要 | 送受信 |
+| --- | --- | --- | --- | --- |
+| gw-api.listReadings | GET | /readings | List the latest readings | - |
+| gw-api.getConfig | GET | /config | Read the configuration | - |
+| gw-api.putConfig | PUT | /config | Write the configuration | - |

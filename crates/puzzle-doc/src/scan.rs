@@ -29,6 +29,19 @@ fn fence_line(line: &str) -> Option<FenceLine<'_>> {
     })
 }
 
+/// The marker, run length and info string of a fence line. Only meaningful for an
+/// opening line.
+pub(crate) fn fence_parts(line: &str) -> Option<(char, usize, &str)> {
+    let f = fence_line(line)?;
+    Some((f.marker, f.len, f.rest))
+}
+
+/// The info string of a fence line (what follows the marker run, trimmed), or `None` when
+/// `line` is not a fence line. Only meaningful for an opening line.
+pub(crate) fn opening_info(line: &str) -> Option<&str> {
+    fence_line(line).map(|f| f.rest)
+}
+
 /// How a line relates to the fenced code blocks around it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum LineKind {

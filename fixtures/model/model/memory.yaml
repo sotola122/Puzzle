@@ -1,0 +1,100 @@
+format: puzzle-memory/v1
+spaces:
+  - id: flash
+    title: Flash
+    base: 0x0
+    size: 0x800000
+    regions:
+      - id: boot
+        title: Bootloader
+        start: 0x0
+        size: 0x10000
+        kind: partition
+        access: rx
+      - id: partition-table
+        title: Partition table
+        start: 0x10000
+        size: 0x1000
+        kind: partition
+        access: r
+      - id: factory
+        title: Factory image
+        start: 0x20000
+        size: 0x200000
+        kind: partition
+        access: rx
+      - id: ota-0
+        title: OTA slot 0
+        start: 0x220000
+        size: 0x200000
+        kind: partition
+        access: rx
+      - id: config
+        title: Configuration
+        start: 0x420000
+        size: 0x10000
+        kind: partition
+        access: rw
+      - id: logs
+        title: Log ring
+        start: 0x430000
+        size: 0x20000
+        kind: partition
+        access: rw
+      - id: reserved
+        title: Reserved
+        start: 0x450000
+        size: 0x3B0000
+        kind: reserved
+        access: r
+register-blocks:
+  - id: ctrl
+    title: Control registers
+    base: 0x40000000
+    width: 32
+    registers:
+      - id: MODE
+        offset: 0x00
+        access: rw
+        reset: 0x0
+        fields:
+          - id: EN
+            bits: "0"
+            access: rw
+            reset: 0
+            values:
+              - value: 0
+                meaning: Disabled
+              - value: 1
+                meaning: Enabled
+          - id: RATE
+            bits: "3:1"
+            access: rw
+            reset: 0
+            values:
+              - value: 0
+                meaning: 1 Hz
+              - value: 1
+                meaning: 10 Hz
+          - id: RESET
+            bits: "8"
+            access: rw
+            reset: 0
+            values:
+              - value: 0
+                meaning: Idle
+              - value: 1
+                meaning: Reset the sensor
+      - id: STATUS
+        offset: 0x04
+        access: r
+        reset: 0x1
+        fields:
+          - id: READY
+            bits: "0"
+            access: r
+            reset: 1
+          - id: FAULT
+            bits: "1"
+            access: r
+            reset: 0

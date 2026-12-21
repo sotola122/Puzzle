@@ -29,6 +29,7 @@ fn load() -> (Assembled, Document) {
         entry: &entry,
         target_root: &target,
         workspace_root: &root,
+        expand: None,
     })
     .unwrap();
     let doc = parse(&assembled).unwrap();

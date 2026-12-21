@@ -1,0 +1,16 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| 名前 | 場所 | 型 | 必須 | 説明 | 例 |
+| --- | --- | --- | --- | --- | --- |
+| limit | query | integer | - | Number of readings to return | - |
+
+| ステータス | 名前 | 型 | 必須 | 説明 | 例 |
+| --- | --- | --- | --- | --- | --- |
+| 200 | - | - | - | The latest readings | - |
+| 200 | sensor | object | - | - | - |
+| 200 | └ serial | string | - | - | SG-0001 |
+| 200 | └ state | string | - | - | - |
+| 200 | temperature | number | yes | Degrees Celsius | - |
+| 200 | timestamp | integer | yes | Seconds since boot | - |

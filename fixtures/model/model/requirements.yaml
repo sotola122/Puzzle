@@ -1,0 +1,49 @@
+format: puzzle-requirements/v1
+id-pattern: 'REQ-[A-Z]+-\d{3}'
+groups:
+  - id: GW
+    title: System
+  - id: PWR
+    title: Power
+  - id: NET
+    title: Network
+  - id: SNS
+    title: Sensing
+requirements:
+  - id: REQ-GW-001
+    group: GW
+    text: The gateway shall reach idle mode within 2 s of power-on.
+    priority: must
+  - id: REQ-GW-002
+    group: GW
+    text: The gateway shall report its reset reason after every boot.
+    status: draft
+    priority: should
+  - id: REQ-PWR-001
+    group: PWR
+    text: The gateway shall draw less than 40 mA in idle mode at 3.3 V.
+    priority: must
+    rationale: The enclosure has no active cooling and the supply is a 500 mA adapter.
+  - id: REQ-NET-001
+    group: NET
+    text: The gateway shall publish a reading every 60 s while the broker is reachable.
+    priority: must
+  - id: REQ-NET-002
+    group: NET
+    text: The gateway shall buffer up to 32 readings while the broker is unreachable.
+    priority: should
+  - id: REQ-SNS-001
+    group: SNS
+    text: The gateway shall measure temperature from -10 C to 60 C with an accuracy of +/- 0.5 C.
+    priority: must
+    variants: [std, pro]
+  - id: REQ-SNS-002
+    group: SNS
+    text: The pro variant shall log every measurement to flash at 1 Hz.
+    priority: should
+    variants: [pro]
+  - id: REQ-SNS-003
+    group: SNS
+    text: The gateway shall recover from a sensor timeout within 5 s.
+    priority: must
+    variants: [std]

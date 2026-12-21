@@ -1,0 +1,7 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| バス | 方式 | 速度 | 部品 | 名前 | アドレス |
+| --- | --- | --- | --- | --- | --- |
+| i2c0 | i2c | 400 kHz | U2 | Temperature sensor | 0x44 |

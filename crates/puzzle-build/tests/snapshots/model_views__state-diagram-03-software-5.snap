@@ -1,0 +1,18 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+```mermaid
+stateDiagram-v2
+  idle : Idle
+  measure : Measure
+  publish : Publish
+  fault : Fault
+  [*] --> idle
+  idle --> measure : tick / Read the sensor
+  measure --> publish : conversion-done [value valid]
+  measure --> fault : conversion-timeout
+  publish --> idle : published
+  publish --> fault : publish-error [retry exhausted]
+  fault --> idle : reset / Clear the error
+```

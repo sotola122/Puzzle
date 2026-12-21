@@ -543,6 +543,7 @@ mod document {
             entry: &src.join("index.md"),
             target_root: &fx.path("target"),
             workspace_root: &fx.path("ws"),
+            expand: None,
         })
         .unwrap();
         let doc = puzzle_doc::parse(&assembled).unwrap();

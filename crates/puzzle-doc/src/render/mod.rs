@@ -29,7 +29,9 @@ use crate::document::{Body, Document, FenceOutput, Format, RenderOptions};
 use crate::emit;
 use locate::Locator;
 
-pub(crate) use title::first_title;
+pub(crate) use heading::{strip_number, strip_number_text};
+pub(crate) use number::Sections;
+pub(crate) use title::{first_title, title_index};
 
 /// State of one `render` call.
 pub(crate) struct Ctx<'a> {
@@ -204,7 +206,7 @@ impl Ctx<'_> {
     }
 
     /// Plain text with white space folded to single spaces.
-    pub(super) fn plain(inlines: &[Inline]) -> String {
+    pub(crate) fn plain(inlines: &[Inline]) -> String {
         stringify(inlines)
             .split_whitespace()
             .collect::<Vec<_>>()

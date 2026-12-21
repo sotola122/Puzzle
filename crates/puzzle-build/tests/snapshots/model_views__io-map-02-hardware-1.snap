@@ -1,0 +1,12 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| ピン | 端子名 | ネット | 方向 | 有効 | 機能 | 接続先 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 6 | IO0 | - | in | low | Boot mode strap | - |
+| 8 | IO2 | USB_DM | inout | - | USB data minus | J1.DM |
+| 9 | IO3 | USB_DP | inout | - | USB data plus | J1.DP |
+| 10 | IO4 | I2C0_SDA | inout | - | I2C data | U2.SDA |
+| 11 | IO5 | I2C0_SCL | inout | - | I2C clock | U2.SCL |
+| 12 | IO6 | SENSOR_ALERT | in | low | Sensor alert | U2.ALERT |

@@ -1,0 +1,168 @@
+format: puzzle-test/v1
+suite: sys
+defaults:
+  category: FUNC
+  environment: bench
+  method: auto
+items:
+  - id: PWR-001
+    area: PWR
+    group: Boot
+    title: Boot current at 25 C
+    class: normal
+    summary: The gateway boots and stays below the idle current limit.
+    preconditions:
+      - The board is at room temperature with the debug probe detached.
+    steps:
+      - Connect the supply to J1 at 3.3 V.
+      - Record the current for 10 s after the boot banner.
+    expected:
+      - The current stays below 40 mA after 2 s.
+    basis:
+      - tests#Power > Boot current
+    requirements: [REQ-PWR-001, REQ-GW-001]
+    case: TC-PWR-001
+    quality: [accuracy]
+  - id: PWR-002
+    area: PWR
+    group: Rails
+    title: 3.3 V rail tolerance
+    class: boundary
+    summary: The gateway keeps running at the rail extremes.
+    preconditions:
+      - The supply can be set from 3.0 V to 3.6 V.
+    steps:
+      - Set the supply to 3.0 V and wait 30 s.
+      - Set the supply to 3.6 V and wait 30 s.
+    expected:
+      - No reset occurs and the log reports both voltages.
+    basis:
+      - tests#Power > Rail tolerance
+    requirements: [REQ-PWR-001]
+    quality: [accuracy]
+  - id: NET-001
+    area: NET
+    group: Uplink
+    title: MQTT publication interval
+    class: normal
+    summary: One reading is published per configured interval.
+    preconditions:
+      - procedure: P-NET-001
+    steps:
+      - Subscribe to sensors/+/reading.
+      - Wait for ten publications.
+    expected:
+      - Ten messages arrive within 610 s and the interval is 60 +/- 1 s.
+    basis:
+      - tests#Network > MQTT publish
+    requirements: [REQ-NET-001]
+    case: TC-NET-001
+    quality: [timing]
+  - id: NET-002
+    area: NET
+    group: Uplink
+    title: Buffered readings during a broker outage
+    class: abnormal
+    summary: Readings are kept while the broker is unreachable.
+    preconditions:
+      - procedure: P-NET-002
+    after: NET-001
+    steps:
+      - Stop the broker.
+      - Let the gateway take 40 readings.
+      - Start the broker and count the messages.
+    expected:
+      - At least 32 buffered readings are delivered after the broker returns.
+    basis:
+      - tests#Network > MQTT publish
+    requirements: [REQ-NET-002]
+    quality: [timing]
+  - id: SNS-001
+    area: SNS
+    group: Conversion
+    title: Temperature accuracy at 25 C
+    class: normal
+    summary: The reported temperature matches the reference.
+    preconditions:
+      - procedure: P-SNS-001
+    steps:
+      - Hold the chamber at 25 C for 10 min.
+      - Compare five publications with the reference.
+    expected:
+      - Every reading is within +/- 0.5 C of the reference.
+    basis:
+      - tests#Sensing > Temperature accuracy
+    requirements: [REQ-SNS-001]
+    case: TC-SNS-001
+    quality: [accuracy, repeatability]
+  - id: SNS-002
+    area: SNS
+    group: Conversion
+    title: Sensor timeout recovery
+    class: abnormal
+    summary: A missing sensor answer is reported and recovery is bounded.
+    preconditions:
+      - procedure: P-SNS-002
+    after: SNS-001
+    steps:
+      - Disconnect the alert line while the sensor is idle.
+      - Trigger three conversions.
+    expected:
+      - A sensor timeout event is logged and measurements resume within 5 s.
+    basis:
+      - tests#Sensing > Sensor timeout
+    requirements: [REQ-SNS-003]
+    quality: [accuracy, repeatability]
+  - id: SNS-003
+    area: SNS
+    group: Conversion
+    title: Accuracy at {temp} C
+    class: normal
+    summary: Accuracy holds at the chamber extremes.
+    preconditions:
+      - procedure: P-SNS-001
+    matrix:
+      temp: ["25", "85"]
+    steps:
+      - Set the chamber to {temp} C and hold it for 10 min.
+      - Compare five publications with the reference.
+    expected:
+      - Every reading is within +/- 0.5 C of the reference.
+    basis:
+      - tests#Sensing > Temperature accuracy
+    requirements: [REQ-SNS-001]
+    quality: [accuracy, repeatability]
+  - id: SNS-004
+    area: SNS
+    group: Conversion
+    title: Edge temperature sweep
+    class: normal
+    summary: Sweep from -20 C to 90 C to look for a drift.
+    preconditions:
+      - procedure: P-SNS-001
+    steps:
+      - Sweep the chamber from -20 C to 90 C.
+    expected:
+      - The reported temperature follows the chamber without a step.
+    basis:
+      - tests#Sensing > Temperature accuracy
+    requirements: [REQ-SNS-001]
+    retired: Superseded by SNS-003
+  - id: SNS-005
+    area: SNS
+    group: Logging
+    title: Pro logging rate
+    class: normal
+    variants: [pro]
+    summary: The pro variant writes one log record per second.
+    preconditions:
+      - The pro build is installed on the test board.
+    steps:
+      - Publish five readings.
+      - Read the log ring back over the console.
+    expected:
+      - Five log records are stored within 5 s.
+    basis:
+      - tests#Sensing > Temperature accuracy
+    requirements: [REQ-SNS-002]
+    quality: [accuracy, repeatability]

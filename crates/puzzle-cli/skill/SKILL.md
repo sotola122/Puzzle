@@ -15,6 +15,7 @@ A workspace is the directory that holds `build-targets.toml`. Run commands there
 - `config/build-profile.toml`: settings shared by every document. A target may add an overlay file, and a document's front matter overrides both.
 - `<root>/src/index.md`: the document. Other files join it through `[include](path)` lines.
 - `<root>/assets/resources/`: the sources of drawings, `drawio/*.drawio` and `wavedrom/json/*.json`.
+- Design data, when the workspace has any, is kept in `model/index.yaml` and the YAML files it lists, outside every target.
 - `<root>/assets/generated/`, `.puzzle/` and `dist/`: written by the build. Change the source and rebuild.
 
 ## Work loop
@@ -40,6 +41,7 @@ Leave out `--target` to take every enabled target.
 - Raw HTML is limited to a few inline tags and the block elements `<table>` and `<img>`. Any other block is `E_DOC_HTML_UNSUPPORTED`.
 - `@` and `$` are plain text: there are no cross references and no math.
 - Diagrams are fences: `mermaid`, `packet`, `registermap`, `memorymap`, `dipsw` and `apidoc`; their aliases and the routing of `mermaid` fences are on the diagrams page. A fence that cannot be drawn stops the build with `E_DSL_RENDER`.
+- Design data is the YAML under `model/`; it is the original. Tables and diagrams come from it through `model` fences, so do not copy them into the Markdown. After changing the data, run `puzzle model check`.
 - Japanese fonts come from the system or from `[fonts] dirs`. A missing font is `E_FONT_MISSING`.
 - `[theme] id` picks the design, `[theme] colors` the colour theme, and tables such as `[theme.heading]`, `[theme.list]` and `[theme.alert]` the component styles of headings, captions, quotes, lists, alerts, code blocks and tables (`puzzle theme list` shows every one). The three choices are independent.
 - Front matter holds the document's own values (`doc-id`, `version`, `date`, `revisions`, `features`) and overrides the profile for the settings both have (`author`, `confidential`, `watermark`, `stamps`, `cover-theme`, `cover-seed`, `color-theme`).
@@ -48,6 +50,8 @@ Leave out `--target` to take every enabled target.
 
 - `puzzle --help` and `puzzle <command> --help`: commands and flags.
 - `puzzle schema profile` and `puzzle schema targets`: every configuration key with its type, default and limits.
+- `puzzle model schema <kind>`: the JSON Schema of a design data file (`model`, `requirements`, `test`, `hardware`, `software`, `memory`, `parameters`, `events`, `glossary`, `hazards`, `records`, `frame`, `view`, `export`).
+- `puzzle model show <ID>`: one element of the design data with its links.
 - `puzzle theme list` and `puzzle theme show <id>`: the designs, colour themes and component styles, and their defaults.
 - `puzzle theme use <id> --colors <name> --alert <name>`: changes the design, colour theme or component styles by writing the profile; `puzzle theme use --help` lists every option.
 
@@ -62,4 +66,5 @@ Print a page when its condition holds:
 - `puzzle --skill commands`: options, exit codes or the exact behaviour of a command.
 - `puzzle --skill themes`: choosing a design, colour theme, cover or component style.
 - `puzzle --skill lint`: choosing lint rules or dictionaries, or reading a lint finding.
+- `puzzle --skill model`: writing data under `model/` or a `model` fence, or fixing an `E_MODEL_*` diagnostic.
 - `puzzle --skill migrating`: an `E_CONFIG_VERSION` diagnostic or a version 1 profile; run `puzzle migrate --dry-run` first.

@@ -1,0 +1,22 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+```mermaid
+flowchart LR
+  subgraph application [application]
+    app[Application]
+  end
+  subgraph service [service]
+    comm_mqtt[MQTT client]
+  end
+  subgraph driver [driver]
+    sensor_sht40[Sensor driver]
+    driver_i2c[I2C driver]
+    driver_net[Network driver]
+  end
+  app --> comm_mqtt
+  app --> sensor_sht40
+  comm_mqtt --> driver_net
+  sensor_sht40 --> driver_i2c
+```

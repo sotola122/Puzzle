@@ -1,0 +1,10 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| ピン | 端子名 | ネット | 接続先 | 備考 |
+| --- | --- | --- | --- | --- |
+| A9 | VBUS | USB_VBUS | - | - |
+| A7 | DM | USB_DM | U1.IO2 | - |
+| A6 | DP | USB_DP | U1.IO3 | - |
+| A1 | GND | GND | U2.GND | - |

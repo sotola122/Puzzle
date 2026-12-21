@@ -1,0 +1,10 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+```registermap
+width: 32
+[0] EN = 0
+[3:1] RATE = 0
+[8] RESET = 0
+```

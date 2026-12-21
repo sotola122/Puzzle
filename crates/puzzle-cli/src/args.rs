@@ -67,6 +67,8 @@ pub enum Command {
     Theme(ThemeArgs),
     /// Print the JSON Schema of a configuration file
     Schema(SchemaArgs),
+    /// Check, export and look up the design model
+    Model(ModelArgs),
 }
 
 #[derive(Debug, Args)]
@@ -237,6 +239,67 @@ pub struct SchemaArgs {
     pub kind: SchemaArg,
 }
 
+#[derive(Debug, Args)]
+pub struct ModelArgs {
+    #[command(subcommand)]
+    pub command: ModelCommand,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum ModelCommand {
+    /// Read the design model and check it
+    Check,
+    /// Print the design model as JSON for tools and agents
+    Export {
+        /// Write the JSON to this file instead of standard output
+        #[arg(long, value_name = "PATH")]
+        out: Option<PathBuf>,
+    },
+    /// Show one element of the model and the elements it links to
+    Show {
+        /// The element's ID, for example `REQ-PWR-001`
+        id: String,
+
+        /// How many links to follow from the element
+        #[arg(long, value_name = "N", default_value_t = 1)]
+        depth: u32,
+
+        /// Print JSON instead of text
+        #[arg(long)]
+        json: bool,
+    },
+    /// Give the test items that have no ID one, and write the files
+    Ids {
+        /// Only this test suite
+        #[arg(long, value_name = "ID")]
+        suite: Option<String>,
+    },
+    /// Print the JSON Schema of a design data file
+    Schema {
+        /// Which schema to print
+        #[arg(value_enum)]
+        kind: ModelSchemaArg,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum ModelSchemaArg {
+    Model,
+    Requirements,
+    Test,
+    Hardware,
+    Software,
+    Memory,
+    Parameters,
+    Events,
+    Glossary,
+    Hazards,
+    Records,
+    Frame,
+    View,
+    Export,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum ColorArg {
     Auto,
@@ -387,5 +450,26 @@ mod tests {
         assert!(parse(&["schema", "targets"]).is_ok());
         assert!(parse(&["schema", "other"]).is_err());
         assert!(parse(&["format", "--section-numbers", "sideways"]).is_err());
+    }
+
+    #[test]
+    fn model_subcommands() {
+        let cli = parse(&["model", "show", "REQ-A-001"]).unwrap();
+        let Some(Command::Model(ModelArgs {
+            command: ModelCommand::Show { id, depth, json },
+        })) = cli.command
+        else {
+            panic!("not model show");
+        };
+        assert_eq!((id.as_str(), depth, json), ("REQ-A-001", 1, false));
+        assert!(parse(&["model", "show"]).is_err());
+        assert!(parse(&["model", "show", "a", "--depth", "2", "--json"]).is_ok());
+        assert!(parse(&["model", "check"]).is_ok());
+        assert!(parse(&["model", "export", "--out", "x.json"]).is_ok());
+        assert!(parse(&["model", "ids", "--suite", "sys"]).is_ok());
+        assert!(parse(&["model", "schema", "frame"]).is_ok());
+        assert!(parse(&["model", "schema"]).is_err());
+        assert!(parse(&["model", "schema", "other"]).is_err());
+        assert!(parse(&["model"]).is_err());
     }
 }

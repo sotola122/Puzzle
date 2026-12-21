@@ -1,0 +1,13 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| ネット | 端子 | 有効 | 説明 |
+| --- | --- | --- | --- |
+| I2C0_SDA | U1.IO4、U2.SDA | high | I2C data |
+| I2C0_SCL | U1.IO5、U2.SCL | high | I2C clock |
+| SENSOR_ALERT | U2.ALERT、U1.IO6 | low | Sensor alert |
+| USB_DM | J1.DM、U1.IO2 | - | USB data minus |
+| USB_DP | J1.DP、U1.IO3 | - | USB data plus |
+| USB_VBUS | J1.VBUS | high | 5 V supply |
+| GND | U2.GND、J1.GND | - | Ground |

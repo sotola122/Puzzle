@@ -3,10 +3,11 @@
 use puzzle_diag::{Diagnostic, Diagnostics, Span, codes};
 use weavon_ast::walk::walk_blocks_mut;
 use weavon_ast::{Attr, Block, Pandoc};
+use weavon_core::shared::stringify;
 use weavon_core::{Context, FormatSpec, Reader, ReaderOptions, Sources};
 
 use crate::assemble::LineMap;
-use crate::document::Fence;
+use crate::document::{Fence, visit_numbered};
 
 /// `gfm` without alerts, emoji, math and YAML metadata, with `{#id}` attributes.
 ///
@@ -60,18 +61,107 @@ fn start_of(data_pos: &str) -> Option<(u32, u32)> {
     Some((line.parse().ok()?, column.parse().ok()?))
 }
 
+/// Where a heading is and what it says.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct HeadingSite {
+    /// The heading line in the original file.
+    pub(crate) span: Option<Span>,
+    /// The text of the heading as written: inline Markdown, without the `#` marks (or
+    /// the setext underline), the closing `#`s and a trailing `{#id}` attribute block.
+    pub(crate) source: Option<String>,
+}
+
+/// The AST, its fences and the site of each heading (see [`read`]).
+type Read = (Vec<Block>, Vec<Fence>, Vec<HeadingSite>);
+
+/// The heading text as written, from the line and column where the heading starts in
+/// `lines` (the lines of the parsed text). `None` when the lines do not look like a heading.
+fn heading_source(lines: &[&str], line: u32, column: u32) -> Option<String> {
+    let first = *lines.get(line.checked_sub(1)? as usize)?;
+    let from = first
+        .get(column.saturating_sub(1) as usize..)
+        .unwrap_or(first)
+        .trim_start_matches(|c: char| c == '>' || c.is_whitespace());
+    let content = if from.starts_with('#') {
+        atx_content(from)
+    } else {
+        // Setext: the content lines run up to the underline.
+        let mut parts = vec![from.trim()];
+        let mut found = false;
+        for raw in &lines[line as usize..] {
+            let t = raw
+                .trim_start_matches(|c: char| c == '>' || c.is_whitespace())
+                .trim_end();
+            if t.is_empty() {
+                break;
+            }
+            if t.chars().all(|c| c == '=') || t.chars().all(|c| c == '-') {
+                found = true;
+                break;
+            }
+            parts.push(t);
+        }
+        if !found || parts[0].is_empty() {
+            return None;
+        }
+        parts.join(" ")
+    };
+    Some(strip_attributes(&content).trim().to_string())
+}
+
+/// The text of an ATX heading line without the opening and the closing `#`s.
+fn atx_content(line: &str) -> String {
+    let s = line.trim_start_matches('#').trim();
+    let body = s.trim_end_matches('#');
+    if body.len() < s.len() && (body.is_empty() || body.ends_with(char::is_whitespace)) {
+        body.trim_end().to_string()
+    } else {
+        s.to_string()
+    }
+}
+
+/// Removes a trailing `{#id .class key=value}` block.
+fn strip_attributes(s: &str) -> &str {
+    let Some(t) = s.strip_suffix('}') else {
+        return s;
+    };
+    let Some(open) = t.rfind('{') else {
+        return s;
+    };
+    let (before, inner) = (&t[..open], &t[open + 1..]);
+    let attributes = inner.starts_with(['#', '.']) || inner.contains('=');
+    if attributes && (before.is_empty() || before.ends_with(char::is_whitespace)) {
+        before.trim_end()
+    } else {
+        s
+    }
+}
+
 /// Parses `text` for rendering and lists its fences in document order.
 ///
-/// A first parse with `sourcepos` gives the position of each fence. The second parse,
-/// without it, is the AST that is kept; its fences get a number in `FENCE_ATTR`. When the
-/// two parses disagree on the number of fences, no fence has a position.
-pub(crate) fn read(text: &str, map: &LineMap) -> Result<(Vec<Block>, Vec<Fence>), Diagnostics> {
+/// A first parse with `sourcepos` gives the position of each fence and each heading. The
+/// second parse, without it, is the AST that is kept; its fences get a number in
+/// `FENCE_ATTR`. When the two parses disagree on the number of fences, no fence has a
+/// position. The third value has one entry for each numbered heading of the kept AST, in
+/// document order; a heading the source-position parse cannot be matched with gets a
+/// default site. A heading whose text cannot be cut out of the lines has no `source`.
+pub(crate) fn read(text: &str, map: &LineMap) -> Result<Read, Diagnostics> {
     let mut with_pos = read_markdown(text, true)?;
     let mut positions: Vec<Option<(u32, u32)>> = Vec::new();
+    let mut heading_entries: Vec<(Option<(u32, u32)>, String)> = Vec::new();
     walk_blocks_mut(&mut with_pos, |b| {
-        if is_listed(b) {
-            let Block::CodeBlock(c) = b else { return };
-            positions.push(c.0.get("data-pos").and_then(start_of));
+        if !is_listed(b) {
+            return;
+        }
+        let Block::CodeBlock(c) = b else { return };
+        positions.push(c.0.get("data-pos").and_then(start_of));
+    });
+    visit_numbered(&with_pos.blocks, &mut |b| {
+        if let Block::Header(h) = b {
+            heading_entries.push((
+                h.1.get("data-pos").and_then(start_of),
+                stringify(&h.2).to_string(),
+            ));
         }
     });
     drop(with_pos);
@@ -97,7 +187,50 @@ pub(crate) fn read(text: &str, map: &LineMap) -> Result<(Vec<Block>, Vec<Fence>)
             fence.span = pos.and_then(|(line, column)| -> Option<Span> { map.span(line, column) });
         }
     }
-    Ok((doc.blocks, fences))
+    let mut headings: Vec<String> = Vec::new();
+    visit_numbered(&doc.blocks, &mut |b| {
+        if let Block::Header(h) = b {
+            headings.push(stringify(&h.2).to_string());
+        }
+    });
+    let lines: Vec<&str> = text.split('\n').collect();
+    let heading_sites = align_heading_sites(&heading_entries, &headings, &lines, map);
+    Ok((doc.blocks, fences, heading_sites))
+}
+
+/// Aligns the heading sites of the source-position parse with the headings of the kept
+/// AST by heading text in source order. Only a heading without a counterpart gets a
+/// default site.
+fn align_heading_sites(
+    entries: &[(Option<(u32, u32)>, String)],
+    headings: &[String],
+    lines: &[&str],
+    map: &LineMap,
+) -> Vec<HeadingSite> {
+    let mut sites = Vec::with_capacity(headings.len());
+    let mut next = 0;
+    for text in headings {
+        let matched = entries
+            .iter()
+            .enumerate()
+            .skip(next)
+            .find(|(_, (_, entry_text))| entry_text == text)
+            .map(|(i, (pos, _))| (i, *pos));
+        match matched {
+            Some((i, pos)) => {
+                next = i + 1;
+                sites.push(match pos {
+                    Some((line, column)) => HeadingSite {
+                        span: map.span(line, column),
+                        source: heading_source(lines, line, column),
+                    },
+                    None => HeadingSite::default(),
+                });
+            }
+            None => sites.push(HeadingSite::default()),
+        }
+    }
+    sites
 }
 
 #[cfg(test)]
@@ -160,7 +293,7 @@ mod tests {
     #[test]
     fn heading_ids_follow_attributes() {
         let map = crate::assemble::Assembled::from_text("").map;
-        let (blocks, _) = read("## 概要 {#overview}\n\n## 用語\n", &map).unwrap();
+        let (blocks, _, _) = read("## 概要 {#overview}\n\n## 用語\n", &map).unwrap();
         let ids: Vec<String> = blocks
             .iter()
             .filter_map(|b| match b {
@@ -169,5 +302,39 @@ mod tests {
             })
             .collect();
         assert_eq!(ids, ["overview", "用語"]);
+    }
+
+    #[test]
+    fn heading_sites_align_by_position_when_parses_disagree() {
+        let text = "## A\n\n## C\n";
+        let map = crate::assemble::Assembled::from_text(text).map;
+        let lines: Vec<&str> = text.split('\n').collect();
+        let entries = vec![
+            (Some((1, 1)), "A".to_string()),
+            (Some((3, 1)), "C".to_string()),
+        ];
+        let headings = vec!["A".to_string(), "B".to_string(), "C".to_string()];
+        let sites = align_heading_sites(&entries, &headings, &lines, &map);
+        assert_eq!(sites.len(), 3);
+        let a = sites[0].span.as_ref().unwrap();
+        assert_eq!(a.line, 1);
+        assert_eq!(sites[0].source.as_deref(), Some("A"));
+        assert!(sites[1].span.is_none());
+        assert!(sites[1].source.is_none());
+        let c = sites[2].span.as_ref().unwrap();
+        assert_eq!(c.line, 3);
+        assert_eq!(sites[2].source.as_deref(), Some("C"));
+
+        // An extra heading in the source-position parse is skipped, not shifted.
+        let entries = vec![
+            (Some((1, 1)), "A".to_string()),
+            (Some((2, 1)), "Extra".to_string()),
+            (Some((3, 1)), "C".to_string()),
+        ];
+        let headings = vec!["A".to_string(), "C".to_string()];
+        let sites = align_heading_sites(&entries, &headings, &lines, &map);
+        assert_eq!(sites.len(), 2);
+        assert_eq!(sites[1].span.as_ref().unwrap().line, 3);
+        assert_eq!(sites[1].source.as_deref(), Some("C"));
     }
 }

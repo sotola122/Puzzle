@@ -1,0 +1,192 @@
+format: puzzle-hardware/v1
+devices:
+  - id: esp32-c5
+    title: ESP32-C5
+    kind: mcu
+    pins:
+      - name: IO0
+        number: "6"
+        functions: [gpio, adc1.ch0]
+        capabilities: [input, output, open-drain, analog, interrupt]
+        strap: boot mode
+      - name: IO2
+        number: "8"
+        functions: [gpio, usb.dm]
+        capabilities: [input, output, open-drain, interrupt]
+      - name: IO3
+        number: "9"
+        functions: [gpio, usb.dp]
+        capabilities: [input, output, open-drain, interrupt]
+      - name: IO4
+        number: "10"
+        functions: [gpio, i2c0.sda]
+        capabilities: [input, output, open-drain, interrupt]
+      - name: IO5
+        number: "11"
+        functions: [gpio, i2c0.scl]
+        capabilities: [input, output, open-drain, interrupt]
+      - name: IO6
+        number: "12"
+        functions: [gpio]
+        capabilities: [input, interrupt]
+      - name: IO7
+        number: "13"
+        functions: [gpio]
+        capabilities: [input, output, interrupt]
+      - name: IO8
+        number: "14"
+        functions: [gpio]
+        capabilities: [input, output]
+  - id: sht40
+    title: SHT40
+    kind: ic
+    pins:
+      - name: SDA
+        number: "1"
+        functions: [i2c.sda]
+        capabilities: [input, output, open-drain]
+      - name: SCL
+        number: "2"
+        functions: [i2c.scl]
+        capabilities: [input]
+      - name: ALERT
+        number: "3"
+        functions: [gpio]
+        capabilities: [output, open-drain]
+      - name: VDD
+        number: "4"
+        capabilities: [power]
+      - name: GND
+        number: "5"
+        capabilities: [power]
+  - id: usb-c
+    title: USB-C receptacle
+    kind: connector
+    pins:
+      - name: VBUS
+        number: "A9"
+        capabilities: [power]
+      - name: DM
+        number: "A7"
+        capabilities: [input, output]
+      - name: DP
+        number: "A6"
+        capabilities: [input, output]
+      - name: GND
+        number: "A1"
+        capabilities: [power]
+boards:
+  - id: main
+    title: Main board
+    groups:
+      - id: control
+        title: Control
+      - id: sensing
+        title: Sensing
+      - id: power
+        title: Power
+    components:
+      - ref: U1
+        device: esp32-c5
+        title: Main MCU
+        group: control
+      - ref: U2
+        device: sht40
+        title: Temperature sensor
+        group: sensing
+      - ref: J1
+        device: usb-c
+        title: USB-C receptacle
+        group: power
+    nets:
+      - id: I2C0_SDA
+        title: I2C data
+        pins: [U1.IO4, U2.SDA]
+        active: high
+      - id: I2C0_SCL
+        title: I2C clock
+        pins: [U1.IO5, U2.SCL]
+        active: high
+      - id: SENSOR_ALERT
+        title: Sensor alert
+        pins: [U2.ALERT, U1.IO6]
+        active: low
+      - id: USB_DM
+        title: USB data minus
+        pins: [J1.DM, U1.IO2]
+      - id: USB_DP
+        title: USB data plus
+        pins: [J1.DP, U1.IO3]
+      - id: USB_VBUS
+        title: 5 V supply
+        pins: [J1.VBUS]
+        active: high
+      - id: GND
+        title: Ground
+        pins: [U2.GND, J1.GND]
+    buses:
+      - id: i2c0
+        protocol: i2c
+        frequency-hz: 400000
+        controller: U1
+        nets:
+          sda: I2C0_SDA
+          scl: I2C0_SCL
+        devices:
+          - ref: U2
+            address: "0x44"
+    io:
+      - pin: U1.IO0
+        direction: in
+        pull: up
+        active: low
+        function: Boot mode strap
+        note: Sampled at reset only.
+      - pin: U1.IO2
+        direction: inout
+        drive: open-drain
+        function: USB data minus
+      - pin: U1.IO3
+        direction: inout
+        drive: open-drain
+        function: USB data plus
+      - pin: U1.IO4
+        direction: inout
+        drive: open-drain
+        pull: up
+        function: I2C data
+      - pin: U1.IO5
+        direction: inout
+        drive: open-drain
+        pull: up
+        function: I2C clock
+      - pin: U1.IO6
+        direction: in
+        pull: up
+        active: low
+        interrupt: falling
+        function: Sensor alert
+      - pin: U2.SDA
+        direction: inout
+        drive: open-drain
+        function: I2C data
+      - pin: U2.SCL
+        direction: in
+        function: I2C clock
+      - pin: U2.ALERT
+        direction: out
+        drive: open-drain
+        active: low
+        function: Alert output
+      - pin: J1.VBUS
+        direction: power
+        function: 5 V supply
+      - pin: J1.DM
+        direction: inout
+        function: USB data minus
+      - pin: J1.DP
+        direction: inout
+        function: USB data plus
+      - pin: J1.GND
+        direction: power
+        function: Ground

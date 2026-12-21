@@ -1,0 +1,9 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| ID | 故障モード | 原因 | 影響 | S | O | D | RPN | 対策 | 対策後 RPN | 状態 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| HZ-SENSOR-STUCK | Temperature reading stuck at the last value | The I2C clock line is held low by a bus lockup. | The server uses a stale temperature for hours. | 8 | 3 | 4 | 96 | REQ-SNS-003、sensor-task | 16 | mitigated |
+| HZ-BROWNOUT | Brownout during transmission | The supply drops when the radio starts. | The gateway restarts and loses buffered readings. | 7 | 2 | 3 | 42 | REQ-PWR-001、main.U1 | 21 | mitigated |
+| HZ-FLASH-WEAR | Configuration partition wears out | The log ring is written every second. | The configuration can no longer be saved. | 5 | 4 | 2 | 40 | REQ-SNS-002 | 20 | mitigated |

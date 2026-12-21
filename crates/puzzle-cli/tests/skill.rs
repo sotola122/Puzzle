@@ -14,7 +14,7 @@ use std::process::Output;
 use assert_cmd::cargo::cargo_bin_cmd;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const TOPICS: [&str; 8] = [
+const TOPICS: [&str; 9] = [
     "getting-started",
     "writing",
     "diagrams",
@@ -22,6 +22,7 @@ const TOPICS: [&str; 8] = [
     "commands",
     "themes",
     "lint",
+    "model",
     "migrating",
 ];
 

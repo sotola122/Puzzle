@@ -1,0 +1,11 @@
+---
+source: crates/puzzle-build/tests/model_views.rs
+expression: markdown
+---
+| 番号 | 小項目 | 概要 | 期待結果 |
+| --- | --- | --- | --- |
+| SNS-001 | Temperature accuracy at 25 C | The reported temperature matches the reference. | Every reading is within +/- 0.5 C of the reference. |
+| SNS-002 | Sensor timeout recovery | A missing sensor answer is reported and recovery is bounded. | A sensor timeout event is logged and measurements resume within 5 s. |
+| SNS-003-25 | Accuracy at 25 C | Accuracy holds at the chamber extremes. | Every reading is within +/- 0.5 C of the reference. |
+| SNS-003-85 | Accuracy at 85 C | Accuracy holds at the chamber extremes. | Every reading is within +/- 0.5 C of the reference. |
+| SNS-005 | Pro logging rate | The pro variant writes one log record per second. | Five log records are stored within 5 s. |

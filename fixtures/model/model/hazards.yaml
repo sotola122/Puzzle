@@ -1,0 +1,41 @@
+format: puzzle-hazards/v1
+hazards:
+  - id: HZ-SENSOR-STUCK
+    title: Temperature reading stuck at the last value
+    cause: The I2C clock line is held low by a bus lockup.
+    effect: The server uses a stale temperature for hours.
+    severity: 8
+    occurrence: 3
+    detection: 4
+    mitigations: [REQ-SNS-003, sensor-task]
+    residual:
+      severity: 8
+      occurrence: 1
+      detection: 2
+    status: mitigated
+  - id: HZ-FLASH-WEAR
+    title: Configuration partition wears out
+    cause: The log ring is written every second.
+    effect: The configuration can no longer be saved.
+    severity: 5
+    occurrence: 4
+    detection: 2
+    mitigations: [REQ-SNS-002]
+    residual:
+      severity: 5
+      occurrence: 2
+      detection: 2
+    status: mitigated
+  - id: HZ-BROWNOUT
+    title: Brownout during transmission
+    cause: The supply drops when the radio starts.
+    effect: The gateway restarts and loses buffered readings.
+    severity: 7
+    occurrence: 2
+    detection: 3
+    mitigations: [REQ-PWR-001, main.U1]
+    residual:
+      severity: 7
+      occurrence: 1
+      detection: 3
+    status: mitigated

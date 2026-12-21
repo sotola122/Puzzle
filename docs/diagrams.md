@@ -10,6 +10,7 @@ Puzzle draws diagrams and tables from text, with renderers built into the binary
 | `memorymap` or `memory-map` | fence | Address regions |
 | `dipsw` | fence | DIP switch settings as a table with a cell per switch |
 | `apidoc` | fence | Interface specification tables from a YAML or JSON spec file |
+| `model` | fence | Tables and diagrams generated from the design model; see [Design model](model.md) |
 | WaveDrom | `assets/resources/wavedrom/json/*.json` | Timing diagrams |
 | draw.io | `assets/resources/drawio/*.drawio` | Any drawing made in draw.io |
 

@@ -2,6 +2,12 @@
 
 All notable changes to Puzzle are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, a minor version may change behaviour.
 
+## Unreleased
+
+### Fixed
+
+- Bold code is bold on every machine. Intel One Mono was bundled in Regular only, so without its Bold installed, bold code was drawn in Regular with no diagnostic. The Bold of the same version (1.5.0) is now bundled too.
+
 ## 0.2.1 - 2026-12-22
 
 ### Added

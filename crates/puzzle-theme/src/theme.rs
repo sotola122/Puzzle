@@ -22,6 +22,8 @@ pub(crate) struct Themes;
 
 /// The Japanese fonts are in Git LFS. A checkout without it has small pointer files in their
 /// place; embedded, they would only show as `E_FONT_MISSING` when a document is built.
+/// Kani builds this crate but reads no font, so its CI job does not fetch them.
+#[cfg(not(kani))]
 const _: () = assert!(
     include_bytes!("../../../themes/_shared/fonts/NotoSansCJK/NotoSansCJK-Regular.ttc").len()
         > 1_000_000

@@ -128,7 +128,7 @@ jobs:
             echo "$HOME/.cargo/bin" >> $GITHUB_PATH
           fi
       - name: "Fetch the fonts from Git LFS"
-        run: "git lfs pull"
+        run: "git lfs install --local && git lfs pull"
         shell: "bash"
       - name: "Install the toolchain from rust-toolchain.toml"
         run: "rustup show"

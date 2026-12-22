@@ -104,7 +104,7 @@ A key that starts with `x-`, at any depth of any file, is taken out before the s
 
 ## Views
 
-A `model` fence is replaced by the generated Markdown. The images of the view examples on this page are generated from `fixtures/model` by `scripts/doc-images.py`. The body is YAML:
+A `model` fence is replaced by the generated Markdown. The body is YAML:
 
 ````markdown
 ```model
@@ -981,7 +981,3 @@ Errors fail the build of the targets that use the model, and `puzzle model check
 | `W_MODEL_SW_CYCLE` | A cycle of `depends-on` between components |
 | `W_MODEL_SW_UNREACHABLE` | A state that cannot be reached from `initial` |
 | `W_MODEL_HAZARD_UNMITIGATED` | A hazard with no mitigation |
-
-## Regenerating the images
-
-The example images on this page and in [Diagrams](diagrams.md) are generated from `fixtures/model` and the examples in the docs by `python3 scripts/doc-images.py`. It needs Python 3 with Pillow and poppler's `pdftoppm`.

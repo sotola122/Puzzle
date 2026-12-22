@@ -99,7 +99,7 @@ fn theme(id: &str) -> Theme {
     puzzle_theme::resolve(&format!("@puzzle/{id}"), Path::new(".")).unwrap()
 }
 
-/// The one family every bundled theme bundles; the formal theme's own families are system fonts.
+/// A family every bundled theme bundles; the serif family of `formal` and `classic` is not.
 fn bundled_fonts() -> FontFamilies {
     FontFamilies {
         body: vec!["Intel One Mono".into()],
@@ -247,8 +247,8 @@ fn a_theme_changes_the_page() {
 
 #[test]
 fn the_formal_theme_names_a_missing_japanese_system_font() {
-    // Only Intel One Mono is bundled with the formal theme; the serif and sans faces come from
-    // the system. Without them the build is an `E_FONT_MISSING`, not a silent substitute.
+    // The serif face of the formal theme comes from the system. Without it the build is an
+    // `E_FONT_MISSING`, not a silent substitute.
     let formal = theme("formal");
     let wanted = formal.tokens().fonts.all();
     let err = FontSet::load_isolated(&formal, &[], &wanted).unwrap_err();

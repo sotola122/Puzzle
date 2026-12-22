@@ -27,7 +27,7 @@ logo = "config/assets/logo.svg"
 presets = ["ja-spacing"]
 "#;
 
-const GITIGNORE: &str = ".puzzle/\ndist/\n";
+const GITIGNORE: &str = ".puzzle/\ndist/\n.env\n";
 
 /// A neutral mark and the word "Logo": a stand-in to replace with a real logo.
 const LOGO: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" width="160" height="48" viewBox="0 0 160 48">

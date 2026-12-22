@@ -21,10 +21,17 @@ fn theme() -> puzzle_theme::Theme {
 fn the_bundled_fonts_are_enough_for_the_bundled_families() {
     let theme = theme();
     let set = FontSet::load_isolated(&theme, &[], &common::bundled_families()).unwrap();
-    assert_eq!(set.faces(), 4);
     assert!(set.has_family("Inter"));
     assert!(set.has_family("intel one mono"));
-    assert!(!set.has_family("Noto Sans CJK JP"));
+    assert!(!set.has_family("Noto Serif CJK JP"));
+}
+
+#[test]
+fn the_sans_designs_need_no_system_font() {
+    for id in ["blueprint", "datasheet", "report"] {
+        let theme = puzzle_theme::resolve(&format!("@puzzle/{id}"), Path::new(".")).unwrap();
+        FontSet::load_isolated(&theme, &[], &theme.tokens().fonts.all()).expect(id);
+    }
 }
 
 #[test]
@@ -33,7 +40,7 @@ fn a_missing_family_names_the_places_searched() {
     let missing_dir = PathBuf::from("/nonexistent/puzzle/fonts");
     let families = [
         "Inter".to_string(),
-        "Noto Sans CJK JP".to_string(),
+        "Noto Serif CJK JP".to_string(),
         "Other".to_string(),
     ];
     let errors = FontSet::load_isolated(&theme, std::slice::from_ref(&missing_dir), &families)
@@ -42,9 +49,9 @@ fn a_missing_family_names_the_places_searched() {
     assert_eq!(errors.len(), 2);
     let first = errors.iter().next().unwrap();
     assert_eq!(first.code, codes::E_FONT_MISSING);
-    assert_eq!(first.message, "font family \"Noto Sans CJK JP\" not found");
+    assert_eq!(first.message, "font family \"Noto Serif CJK JP\" not found");
     let hint = first.hint.as_deref().unwrap();
-    assert!(hint.contains("theme fonts (4 files)"), "{hint}");
+    assert!(hint.contains("theme fonts (6 files)"), "{hint}");
     assert!(
         hint.contains("/nonexistent/puzzle/fonts (not found)"),
         "{hint}"
@@ -63,6 +70,7 @@ fn a_directory_of_fonts_adds_to_the_bundled_ones() {
     let source = manifest.join("../../themes/_shared/fonts/IntelOneMono/IntelOneMono-Regular.otf");
     // The same file again under another name: one more face, same family.
     std::fs::copy(&source, dir.join("copy.otf")).unwrap();
+    let bundled = FontSet::load_isolated(&theme, &[], &[]).unwrap().faces();
     let set = FontSet::load_isolated(&theme, &[dir], &common::bundled_families()).unwrap();
-    assert_eq!(set.faces(), 5);
+    assert_eq!(set.faces(), bundled + 1);
 }

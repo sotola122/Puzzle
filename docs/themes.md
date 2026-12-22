@@ -64,7 +64,7 @@ The colours are those of the colour theme: `blue` by default. On A4 paper, with 
 - Running headers and footers with the chapter title, the document number and the page number, and a little of the cover pattern in the corner of each page.
 - Numbered headings with the number in the accent colour, light tables with rules above and below, alerts with a coloured bar, and a tinted code box.
 
-Fonts: Inter and Intel One Mono, bundled, then Noto Sans CJK JP and Noto Sans Mono CJK JP from the system.
+Fonts: Inter and Intel One Mono, then Noto Sans CJK JP and Noto Sans Mono CJK JP, all bundled.
 
 ### Formal
 
@@ -80,7 +80,7 @@ The style of a Japanese design document: restrained, with no decorative pattern.
 - **Tables** have a full grid and a light grey header row. **Figures** have the caption `図 1-2` below. **Code** is in a bordered box with square corners.
 - **Alerts** are plain bordered boxes with the icon and the label. The kinds differ by the border, not by colour: thin solid for a note, dashed for a tip, heavy for important, heavy with a shaded title row for a warning, double with a shaded title row for a caution.
 
-Fonts: the text is Noto Serif CJK JP, and the headings, table headers, header and footer are Noto Sans CJK JP. Code is Intel One Mono (bundled) then Noto Sans Mono CJK JP. None of the Japanese fonts is bundled; see [Fonts](#fonts). Noto Serif CJK JP covers the Latin letters of the text too.
+Fonts: the text is Noto Serif CJK JP, and the headings, table headers, header and footer are Noto Sans CJK JP. Code is Intel One Mono then Noto Sans Mono CJK JP. Noto Serif CJK JP is not bundled; see [Fonts](#fonts). Noto Serif CJK JP covers the Latin letters of the text too.
 
 ### Datasheet
 
@@ -94,7 +94,7 @@ The style of a semiconductor datasheet, compact and dense. A4, text area 174 x 2
 - **Alerts** are a box in the colour of their kind with the label in a solid tab across the top. **Code** has an accent bar at the left.
 - The footer has the confidentiality mark, the company and `page / total`.
 
-Fonts: Inter and Intel One Mono (bundled), then Noto Sans CJK JP and Noto Sans Mono CJK JP from the system.
+Fonts: Inter and Intel One Mono, then Noto Sans CJK JP and Noto Sans Mono CJK JP, all bundled.
 
 ### Report
 
@@ -107,7 +107,7 @@ A modern corporate report. A4, text area 152 x 239 mm.
 - **Tables** have a header row in the dark ink with white text and hairlines between rows. **Alerts** are a faint tint of the accent with an accent bar; the icon tells the kinds apart. **Code** is a light box with rounded corners.
 - A small header with the title and the confidentiality mark, and a footer with the document number and version and the page number.
 
-Fonts: Inter and Intel One Mono (bundled), then Noto Sans CJK JP and Noto Sans Mono CJK JP from the system.
+Fonts: Inter and Intel One Mono, then Noto Sans CJK JP and Noto Sans Mono CJK JP, all bundled.
 
 ### Classic
 
@@ -120,7 +120,7 @@ A framed, traditional Japanese engineering document. Black ink with the `mono` p
 - **Chapters read 第1章**, over the chapter title between two rules, and each starts a new page; sections are numbered `1.1` with a bar at the left. The revision history and the table of contents are headed with the same rules.
 - **Tables** have a full grid and a shaded header row. **Alerts** are a box with the label in a tab at its top left (備考, 参考, 重要, 警告, 注意), like a note on a drawing. **Code** is in a bordered box.
 
-Fonts: a single Mincho face, Noto Serif CJK JP, for the text and the headings; code is Intel One Mono (bundled), then Noto Sans Mono CJK JP.
+Fonts: a single Mincho face, Noto Serif CJK JP, for the text and the headings, which is not bundled; code is Intel One Mono, then Noto Sans Mono CJK JP.
 
 ## Colour themes
 
@@ -407,15 +407,14 @@ stylesheets = ["config/assets/site.css"]
 
 ## Fonts
 
-Inter and Intel One Mono are bundled and used by the themes that name them. The Japanese families are not bundled: install them on the system, or put the font files in a directory listed in `[fonts] dirs` (by default `config/assets/fonts`).
+Inter, Intel One Mono, Noto Sans CJK JP and Noto Sans Mono CJK JP are bundled, the Japanese ones in Regular and Bold. Noto Serif CJK JP is not: install it on the system, or put the font files in a directory listed in `[fonts] dirs` (by default `config/assets/fonts`).
 
 | Theme | Needed from the system |
 | --- | --- |
-| `@puzzle/blueprint`, `@puzzle/datasheet`, `@puzzle/report` | Noto Sans CJK JP, Noto Sans Mono CJK JP |
-| `@puzzle/formal` | Noto Serif CJK JP, Noto Sans CJK JP, Noto Sans Mono CJK JP |
-| `@puzzle/classic` | Noto Serif CJK JP, Noto Sans Mono CJK JP |
+| `@puzzle/blueprint`, `@puzzle/datasheet`, `@puzzle/report` | Nothing |
+| `@puzzle/formal`, `@puzzle/classic` | Noto Serif CJK JP |
 
-On Debian and Ubuntu, the package `fonts-noto-cjk` has all of them. Puzzle looks in the theme, then in `dirs`, then in the system fonts. If a family listed in `[fonts]` or in the theme is missing, the build fails with `E_FONT_MISSING`, naming the family and the places searched. It does not substitute another font. The same fonts are used to draw the text in diagrams.
+On Debian and Ubuntu, the package `fonts-noto-cjk` has it. Puzzle looks in the theme, then in `dirs`, then in the system fonts. If a family listed in `[fonts]` or in the theme is missing, the build fails with `E_FONT_MISSING`, naming the family and the places searched. It does not substitute another font. The same fonts are used to draw the text in diagrams.
 
 Mixed Japanese and English text works as long as the Japanese family covers the Japanese characters.
 

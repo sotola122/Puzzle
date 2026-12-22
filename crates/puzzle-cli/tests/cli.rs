@@ -18,6 +18,7 @@ fn run(args: &[&str]) -> Output {
     cargo_bin_cmd!("puzzle")
         .args(args)
         .env_remove("PUZZLE_PROFILE")
+        .env_remove("PUZZLE_DRAWIO")
         .env_remove("SOURCE_DATE_EPOCH")
         .output()
         .unwrap()

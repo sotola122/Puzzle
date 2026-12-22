@@ -1,6 +1,6 @@
 # Installing Puzzle
 
-Releases are listed on the [Releases page](https://github.com/sotola122/Puzzle/releases); [CHANGELOG.md](../CHANGELOG.md) says what changed in each. To build from source instead, run `cargo install --path crates/puzzle-cli --locked` (Rust 1.100.0, see `rust-toolchain.toml`).
+Releases are listed on the [Releases page](https://github.com/sotola122/Puzzle/releases); [CHANGELOG.md](../CHANGELOG.md) says what changed in each. To build from source instead, clone the repository with [Git LFS](https://git-lfs.com) installed, which holds the Japanese fonts, and run `cargo install --path crates/puzzle-cli --locked` (Rust 1.100.0, see `rust-toolchain.toml`). The source archives GitHub makes do not contain the fonts.
 
 Puzzle is a single binary named `puzzle`. Release builds exist for Linux x86_64 (`x86_64-unknown-linux-gnu`) and Windows x86_64 (`x86_64-pc-windows-msvc`). Other platforms are not supported.
 
@@ -57,9 +57,15 @@ puzzle build
 
 [Getting started](getting-started.md) explains the files `puzzle init` creates.
 
-Puzzle bundles the Inter and Intel One Mono fonts. It does not bundle Japanese fonts: install Noto Sans CJK JP and Noto Sans Mono CJK JP on the system, or put the font files in a directory listed under `[fonts] dirs` in `config/build-profile.toml`. `puzzle build` stops with `E_FONT_MISSING` if a configured font is missing.
+Puzzle bundles the Inter, Intel One Mono, Noto Sans CJK JP and Noto Sans Mono CJK JP fonts. The `formal` and `classic` designs also need Noto Serif CJK JP: install it on the system, or put the font files in a directory listed under `[fonts] dirs` in `config/build-profile.toml`. `puzzle build` stops with `E_FONT_MISSING` if a configured font is missing.
 
-Draw.io drawings need the draw.io desktop application. Point `[tools] drawio` at its executable if it is not on `PATH` as `drawio`.
+Draw.io drawings need the draw.io desktop application. If it is not on `PATH` as `drawio`, name its executable in a `.env` file next to `build-targets.toml`. On Windows, where the executable is `draw.io.exe`, that is usually:
+
+```sh
+PUZZLE_DRAWIO=C:\Program Files\draw.io\draw.io.exe
+```
+
+Keep `.env` out of version control: it describes one machine.
 
 ## Uninstalling
 

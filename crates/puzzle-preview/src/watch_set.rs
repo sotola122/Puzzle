@@ -14,11 +14,13 @@ use puzzle_config::{Target, Workspace};
 use crate::schedule::Request;
 
 const TARGETS_FILE: &str = "build-targets.toml";
+const DOTENV_FILE: &str = ".env";
 const CONFIG_DIR: &str = "config";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct WatchSet {
     targets_file: PathBuf,
+    dotenv_file: PathBuf,
     workspace_root: PathBuf,
     config_dir: PathBuf,
     /// `<target root>/src`: anything in it can be an include or an image the
@@ -37,6 +39,7 @@ impl WatchSet {
     fn from_parts(workspace_root: &Path, source_dir: &Path) -> Self {
         Self {
             targets_file: workspace_root.join(TARGETS_FILE),
+            dotenv_file: workspace_root.join(DOTENV_FILE),
             workspace_root: workspace_root.to_path_buf(),
             config_dir: workspace_root.join(CONFIG_DIR),
             source_dir: source_dir.to_path_buf(),
@@ -56,7 +59,7 @@ impl WatchSet {
 
     /// What a change to `path` asks for; `None` when it is not ours.
     pub fn classify(&self, path: &Path) -> Option<Request> {
-        if path == self.targets_file {
+        if path == self.targets_file || path == self.dotenv_file {
             return Some(Request {
                 reload_config: true,
             });
@@ -150,6 +153,7 @@ mod tests {
     fn config_files_ask_for_a_reload() {
         let set = set();
         assert_eq!(kind(&set, "/w/build-targets.toml"), Some(true));
+        assert_eq!(kind(&set, "/w/.env"), Some(true));
         assert_eq!(kind(&set, "/w/config/build-profile.toml"), Some(true));
         assert_eq!(kind(&set, "/w/config/profiles/docs.toml"), Some(true));
         assert_eq!(kind(&set, "/w/config/assets/fonts/New.otf"), Some(true));

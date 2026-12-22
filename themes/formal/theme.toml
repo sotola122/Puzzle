@@ -5,9 +5,9 @@ cover-themes = ["standard"]
 default-cover = "standard"
 # The colour theme (themes/_colors/<id>.toml) the design uses unless a profile or document names another.
 default-colors = "navy"
-# Folders and files of themes/_shared/ this theme mounts at the same path. The body and
-# heading fonts are Japanese system fonts, so only the monospace face is bundled.
-shared = ["fonts/IntelOneMono", "icons", "typst/text-kit.typ", "typst/components", "html/components.css"]
+# Folders and files of themes/_shared/ this theme mounts at the same path. The body font,
+# Noto Serif CJK JP, is not bundled and comes from the system.
+shared = ["fonts/IntelOneMono", "fonts/NotoSansCJK", "icons", "typst/text-kit.typ", "typst/components", "html/components.css"]
 
 # The styles of the components the design uses unless a profile names others
 # (`puzzle theme list` shows them). `code-line-numbers` lists the back ends that number the

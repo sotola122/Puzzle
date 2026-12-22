@@ -4,6 +4,8 @@
 
 *.ttf binary
 *.otf binary
+# The Japanese fonts are 20 MB each: Git LFS keeps them out of the history.
+*.ttc filter=lfs diff=lfs merge=lfs -text
 *.woff binary
 *.woff2 binary
 *.png binary

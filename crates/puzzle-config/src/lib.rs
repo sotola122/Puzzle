@@ -8,6 +8,7 @@
 //! checked here so that a bad value fails at load time, even when the command
 //! at hand does not use them.
 
+mod dotenv;
 mod edit;
 mod init;
 mod load;

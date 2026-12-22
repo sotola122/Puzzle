@@ -77,6 +77,13 @@ License: SIL Open Font License 1.1 (themes/_shared/fonts/IntelOneMono/OFL-IntelO
 Copyright 2023-2026 The Intel One Mono Project Authors (https://github.com/intel/intel-one-mono), with Reserved Font Name 'Intel'
 
 --------------------------------------------------------------------------------
+Noto Sans CJK 2.004 (Regular and Bold, with Noto Sans Mono CJK; bundled in
+themes/_shared/fonts/NotoSansCJK, used by every theme)
+License: SIL Open Font License 1.1 (themes/_shared/fonts/NotoSansCJK/OFL-NotoSansCJK.txt)
+Copyright 2014-2021 Adobe (http://www.adobe.com/). Noto is a trademark of Google Inc.
+Source: https://github.com/notofonts/noto-cjk
+
+--------------------------------------------------------------------------------
 Primer Octicons (alert icons in themes/_shared/icons, used by every theme)
 License: MIT (themes/_shared/icons/LICENSE-Octicons.txt, and the permission notice above)
 Copyright (c) 2026 GitHub Inc.

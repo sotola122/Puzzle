@@ -470,8 +470,10 @@ fn unknown_cover_theme_stops_before_compiling() {
 #[test]
 fn input_fonts_missing_from_the_font_set_are_reported() {
     let scratch = Scratch::new("fonts");
-    // The default families name CJK fonts that the isolated set does not have.
-    let i = puzzle_theme::TemplateInputs::from_theme(&ENV.theme, "T");
+    // The isolated set has only the bundled fonts.
+    let mut i = puzzle_theme::TemplateInputs::from_theme(&ENV.theme, "T");
+    i.fonts.body = vec!["Inter".into(), "Noto Serif CJK JP".into()];
+    i.fonts.mono = vec!["Intel One Mono".into(), "Other Mono".into()];
     let errors = render_with(
         &scratch,
         BODY,
@@ -485,6 +487,6 @@ fn input_fonts_missing_from_the_font_set_are_reported() {
     let names: Vec<_> = errors.iter().map(|d| d.message.clone()).collect();
     assert_eq!(errors.len(), 2, "{names:?}");
     assert!(errors.iter().all(|d| d.code == codes::E_FONT_MISSING));
-    assert!(names[0].contains("Noto Sans CJK JP"));
-    assert!(names[1].contains("Noto Sans Mono CJK JP"));
+    assert!(names[0].contains("Noto Serif CJK JP"));
+    assert!(names[1].contains("Other Mono"));
 }

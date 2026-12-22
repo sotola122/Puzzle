@@ -77,8 +77,8 @@ puzzle --skill > .agents/skills/puzzle/SKILL.md
 
 ## Requirements
 
-- Fonts. Puzzle bundles Inter and Intel One Mono. It does not bundle Japanese fonts: install Noto Sans CJK JP and Noto Sans Mono CJK JP (and Noto Serif CJK JP for the `formal` and `classic` designs) on the system, or put the font files in a directory listed under `[fonts] dirs`. A missing font stops the build with `E_FONT_MISSING`.
-- Draw.io, only if a document has `.drawio` files: the [draw.io desktop application](https://github.com/jgraph/drawio-desktop/releases). Tested with draw.io 26.2.15 and 32.8.0. On Linux without a display, Puzzle runs it through `xvfb-run` when that is installed.
+- Fonts. Puzzle bundles Inter, Intel One Mono, Noto Sans CJK JP and Noto Sans Mono CJK JP. Only the `formal` and `classic` designs need another: install Noto Serif CJK JP on the system, or put the font files in a directory listed under `[fonts] dirs`. A missing font stops the build with `E_FONT_MISSING`.
+- Draw.io, only if a document has `.drawio` files: the [draw.io desktop application](https://github.com/jgraph/drawio-desktop/releases). Tested with draw.io 26.2.15 and 32.8.0. If it is not on `PATH` as `drawio`, set `PUZZLE_DRAWIO` in the workspace's `.env`. On Linux without a display, Puzzle runs it through `xvfb-run` when that is installed.
 - A dictionary for the part-of-speech lint rules, only if you enable them. See [Linting](docs/lint.md).
 
 ## Status and versioning

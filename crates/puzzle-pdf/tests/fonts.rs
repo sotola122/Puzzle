@@ -34,6 +34,15 @@ fn the_sans_designs_need_no_system_font() {
     }
 }
 
+/// Without a bold face, Typst draws bold code in Regular and reports nothing.
+#[test]
+fn bold_code_uses_a_bundled_bold_face() {
+    let scratch = common::Scratch::new("bold-code");
+    let pdf = common::render(&scratch, "= Chapter\n\n`plain` and *`bold`*\n").unwrap();
+    assert!(common::find(&pdf.bytes, "IntelOneMono-Regular"));
+    assert!(common::find(&pdf.bytes, "IntelOneMono-Bold"));
+}
+
 #[test]
 fn a_missing_family_names_the_places_searched() {
     let theme = theme();
@@ -51,7 +60,7 @@ fn a_missing_family_names_the_places_searched() {
     assert_eq!(first.code, codes::E_FONT_MISSING);
     assert_eq!(first.message, "font family \"Noto Serif CJK JP\" not found");
     let hint = first.hint.as_deref().unwrap();
-    assert!(hint.contains("theme fonts (6 files)"), "{hint}");
+    assert!(hint.contains("theme fonts (7 files)"), "{hint}");
     assert!(
         hint.contains("/nonexistent/puzzle/fonts (not found)"),
         "{hint}"

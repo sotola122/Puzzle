@@ -407,7 +407,7 @@ stylesheets = ["config/assets/site.css"]
 
 ## Fonts
 
-Inter, Intel One Mono, Noto Sans CJK JP and Noto Sans Mono CJK JP are bundled, the Japanese ones in Regular and Bold. Noto Serif CJK JP is not: install it on the system, or put the font files in a directory listed in `[fonts] dirs` (by default `config/assets/fonts`).
+Inter, Intel One Mono, Noto Sans CJK JP and Noto Sans Mono CJK JP are bundled in Regular and Bold, and Inter in Medium as well. Noto Serif CJK JP is not: install it on the system, or put the font files in a directory listed in `[fonts] dirs` (by default `config/assets/fonts`).
 
 | Theme | Needed from the system |
 | --- | --- |

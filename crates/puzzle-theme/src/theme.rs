@@ -801,7 +801,7 @@ mod tests {
     #[test]
     fn bundled_fonts_come_from_the_shared_folder() {
         let blueprint = resolve("@puzzle/blueprint", Path::new(".")).unwrap();
-        assert_eq!(blueprint.fonts().len(), 6);
+        assert_eq!(blueprint.fonts().len(), 7);
         assert!(blueprint.fonts().iter().all(|f| f.len() > 100_000));
         // A theme gets only the fonts it mounts: the formal theme does not use Inter.
         let formal = resolve("@puzzle/formal", Path::new(".")).unwrap();

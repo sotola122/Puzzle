@@ -42,7 +42,8 @@ Leave out `--target` to take every enabled target.
 - `@` and `$` are plain text: there are no cross references and no math.
 - Diagrams are fences: `mermaid`, `packet`, `registermap`, `memorymap`, `dipsw` and `apidoc`; their aliases and the routing of `mermaid` fences are on the diagrams page. A fence that cannot be drawn stops the build with `E_DSL_RENDER`.
 - Design data is the YAML under `model/`; it is the original. Tables and diagrams come from it through `model` fences, so do not copy them into the Markdown. After changing the data, run `puzzle model check`.
-- Japanese fonts come from the system or from `[fonts] dirs`. A missing font is `E_FONT_MISSING`.
+- The fonts of the `blueprint`, `datasheet` and `report` designs are bundled. Noto Serif CJK JP, which `formal` and `classic` use, comes from the system or from `[fonts] dirs`. A missing font is `E_FONT_MISSING`.
+- When draw.io is not on `PATH` as `drawio` (`E_TOOL_DRAWIO`), set `PUZZLE_DRAWIO=<path of the executable>` in the workspace's `.env`, not in the shared profile.
 - `[theme] id` picks the design, `[theme] colors` the colour theme, and tables such as `[theme.heading]`, `[theme.list]` and `[theme.alert]` the component styles of headings, captions, quotes, lists, alerts, code blocks and tables (`puzzle theme list` shows every one). The three choices are independent.
 - Front matter holds the document's own values (`doc-id`, `version`, `date`, `revisions`, `features`) and overrides the profile for the settings both have (`author`, `confidential`, `watermark`, `stamps`, `cover-theme`, `cover-seed`, `color-theme`).
 

@@ -31,6 +31,7 @@ fn run_in(dir: &Path, args: &[&str]) -> Output {
         .current_dir(dir)
         .args(args)
         .env_remove("PUZZLE_PROFILE")
+        .env_remove("PUZZLE_DRAWIO")
         .env_remove("SOURCE_DATE_EPOCH")
         .output()
         .unwrap()

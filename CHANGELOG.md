@@ -2,6 +2,17 @@
 
 All notable changes to Puzzle are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, a minor version may change behaviour.
 
+## Unreleased
+
+### Added
+
+- Noto Sans CJK JP and Noto Sans Mono CJK JP (Regular and Bold) are bundled, so the `blueprint`, `datasheet` and `report` designs build without any font installed. `formal` and `classic` still take Noto Serif CJK JP from the system or from `[fonts] dirs`. The binary grows by about 40 MB.
+- `PUZZLE_DRAWIO` names the draw.io executable of one machine and replaces `[tools] drawio`. It is read from the environment, then from a `.env` file in the workspace, which `puzzle watch` follows and `puzzle init` lists in `.gitignore`. On Windows, where the executable is `draw.io.exe`, this avoids a copy or a shim named `drawio.exe`.
+
+### Changed
+
+- Building from source needs a clone made with Git LFS, which holds the Japanese fonts. Without them the build stops and says to run `git lfs pull`.
+
 ## 0.2.0 - 2026-12-21
 
 ### Added

@@ -5,7 +5,7 @@ default-cover = "mosaic"
 # The colour theme (themes/_colors/<id>.toml) the design uses unless a profile or document names another.
 default-colors = "blue"
 # Folders of themes/_shared/ this theme mounts at the same path.
-shared = ["fonts/Inter", "fonts/IntelOneMono", "icons", "typst/text-kit.typ", "typst/components", "html/components.css"]
+shared = ["fonts/Inter", "fonts/IntelOneMono", "fonts/NotoSansCJK", "icons", "typst/text-kit.typ", "typst/components", "html/components.css"]
 
 # The styles of the components the design uses unless a profile names others
 # (`puzzle theme list` shows them). `code-line-numbers` lists the back ends that number the

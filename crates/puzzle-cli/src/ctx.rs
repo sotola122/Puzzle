@@ -11,6 +11,7 @@ use crate::printer::Printer;
 #[derive(Debug, Default)]
 pub struct Environment {
     pub puzzle_profile: Option<PathBuf>,
+    pub puzzle_drawio: Option<String>,
     pub source_date_epoch: Option<String>,
     pub no_color: bool,
 }
@@ -20,6 +21,7 @@ impl Environment {
         let non_empty = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty());
         Self {
             puzzle_profile: non_empty("PUZZLE_PROFILE").map(PathBuf::from),
+            puzzle_drawio: non_empty("PUZZLE_DRAWIO").map(|v| v.to_string_lossy().into_owned()),
             source_date_epoch: non_empty("SOURCE_DATE_EPOCH")
                 .map(|v| v.to_string_lossy().into_owned()),
             no_color: non_empty("NO_COLOR").is_some(),
@@ -55,6 +57,7 @@ impl Ctx {
     pub fn config_env(&self) -> Env {
         Env {
             profile: self.environment.puzzle_profile.clone(),
+            drawio: self.environment.puzzle_drawio.clone(),
         }
     }
 

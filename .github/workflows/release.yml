@@ -127,6 +127,9 @@ jobs:
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
             echo "$HOME/.cargo/bin" >> $GITHUB_PATH
           fi
+      - name: "Fetch the fonts from Git LFS"
+        run: "git lfs pull"
+        shell: "bash"
       - name: "Install the toolchain from rust-toolchain.toml"
         run: "rustup show"
         shell: "bash"

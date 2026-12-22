@@ -19,6 +19,7 @@ include = [
     "licenses/EPL-2.0.txt",
     "themes/_shared/fonts/Inter/OFL-Inter.txt",
     "themes/_shared/fonts/IntelOneMono/OFL-IntelOneMono.txt",
+    "themes/_shared/fonts/NotoSansCJK/OFL-NotoSansCJK.txt",
     "themes/_shared/icons/LICENSE-Octicons.txt",
     "THIRD-PARTY.html",
 ]

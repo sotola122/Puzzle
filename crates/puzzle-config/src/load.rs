@@ -11,16 +11,20 @@ use crate::profile::{
     RuleSetting, Tools,
 };
 use crate::targets::{self, TargetDef};
-use crate::{normalize_lexically, parse_table, toml_diagnostic};
+use crate::{dotenv, normalize_lexically, parse_table, toml_diagnostic};
 
 const TARGETS_FILE: &str = "build-targets.toml";
 const PROFILE_FILE: &str = "config/build-profile.toml";
+const DOTENV_FILE: &str = ".env";
 
 /// Values read from the environment, passed in by the caller.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Env {
     /// `PUZZLE_PROFILE`: an overlay applied to every target of the run.
     pub profile: Option<PathBuf>,
+    /// `PUZZLE_DRAWIO`: the draw.io executable of this machine. Replaces the
+    /// `PUZZLE_DRAWIO` of `<workspace>/.env` and `[tools] drawio`.
+    pub drawio: Option<String>,
 }
 
 /// One enabled target.
@@ -179,6 +183,12 @@ pub fn load(root: &Path, env: &Env) -> Result<Workspace, Diagnostics> {
 
     let default_patterns: Vec<String> = defs.targets.iter().map(source_pattern).collect();
     let p = &base.profile;
+    let tools = match machine_drawio(&root, env)? {
+        Some(drawio) => Tools {
+            drawio: vec![drawio],
+        },
+        None => p.tools.clone(),
+    };
     Ok(Workspace {
         format: FormatSettings {
             enabled: p.format.enabled,
@@ -198,10 +208,28 @@ pub fn load(root: &Path, env: &Env) -> Result<Workspace, Diagnostics> {
             rules: p.lint.rules.clone(),
         },
         preview: p.preview,
-        tools: p.tools.clone(),
+        tools,
         root,
         targets,
     })
+}
+
+/// The draw.io executable set for this machine: `PUZZLE_DRAWIO` of the
+/// environment, then of `<workspace>/.env`.
+fn machine_drawio(root: &Path, env: &Env) -> Result<Option<String>, Diagnostics> {
+    if env.drawio.is_some() {
+        return Ok(env.drawio.clone());
+    }
+    let path = root.join(DOTENV_FILE);
+    match std::fs::read_to_string(&path) {
+        Ok(text) => Ok(dotenv::value(&text, "PUZZLE_DRAWIO").map(str::to_owned)),
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(Diagnostic::new(
+            codes::E_CONFIG_PARSE,
+            format!("cannot read {}: {e}", path.display()),
+        )
+        .into()),
+    }
 }
 
 fn source_pattern(target: &TargetDef) -> String {
@@ -633,12 +661,36 @@ mod tests {
 
         let env = Env {
             profile: Some(PathBuf::from("config/env.toml")),
+            ..Env::default()
         };
         let w = ok(&f, &env);
         assert_eq!(
             [author(&w, 0), author(&w, 1), author(&w, 2)],
             ["env", "env", "env"]
         );
+    }
+
+    #[test]
+    fn drawio_comes_from_the_environment_then_dotenv_then_the_profile() {
+        let profile = format!("{PROFILE}[tools]\ndrawio = [\"profile\", \"--flag\"]\n");
+        let f = Fixture::new(TARGETS, &profile);
+        f.target("a");
+        assert_eq!(ok(&f, &Env::default()).tools.drawio, ["profile", "--flag"]);
+
+        f.write(".env", "PUZZLE_DRAWIO=C:\\Program Files\\draw.io.exe\n");
+        assert_eq!(
+            ok(&f, &Env::default()).tools.drawio,
+            ["C:\\Program Files\\draw.io.exe"]
+        );
+
+        let env = Env {
+            drawio: Some("environment".to_owned()),
+            ..Env::default()
+        };
+        assert_eq!(ok(&f, &env).tools.drawio, ["environment"]);
+
+        f.write(".env", "PUZZLE_DRAWIO=\n");
+        assert_eq!(ok(&f, &Env::default()).tools.drawio, ["profile", "--flag"]);
     }
 
     #[test]
@@ -682,6 +734,7 @@ mod tests {
         f.write("outside.toml", "[toc]\ndepth = 1\n");
         let env = Env {
             profile: Some(PathBuf::from("outside.toml")),
+            ..Env::default()
         };
         assert_eq!(
             codes_of(&f.load(&env).unwrap_err()),
@@ -689,6 +742,7 @@ mod tests {
         );
         let env = Env {
             profile: Some(PathBuf::from("config/nope.toml")),
+            ..Env::default()
         };
         assert_eq!(
             codes_of(&f.load(&env).unwrap_err()),

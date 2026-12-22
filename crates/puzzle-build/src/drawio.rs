@@ -248,7 +248,7 @@ fn cached(cache: &Path, key: &str) -> Option<String> {
 fn export_page(job: &Job, file: &Path, key: &str, page: Option<&str>) -> Result<String, Failure> {
     let fail = |message: String| {
         Failure::File(Diagnostic::new(codes::E_TOOL_DRAWIO, message).with_hint(
-            "the draw.io desktop application must be installed; [tools] drawio names its command",
+            "the draw.io desktop application must be installed; PUZZLE_DRAWIO in .env names its executable",
         ))
     };
 
@@ -298,7 +298,7 @@ fn export_page(job: &Job, file: &Path, key: &str, page: Option<&str>) -> Result<
                     format!("cannot run draw.io (`{}`): {e}", job.tool.join(" ")),
                 )
                 .with_hint(
-                    "install the draw.io desktop application, or name its command in [tools] drawio",
+                    "install the draw.io desktop application, or set PUZZLE_DRAWIO in .env to its executable",
                 ),
             ));
         }

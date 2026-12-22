@@ -20,6 +20,16 @@ use crate::tokens::{FontFamilies, PageTokens, Tokens};
 #[exclude = "*.md"]
 pub(crate) struct Themes;
 
+/// The Japanese fonts are in Git LFS. A checkout without it has small pointer files in their
+/// place; embedded, they would only show as `E_FONT_MISSING` when a document is built.
+const _: () = assert!(
+    include_bytes!("../../../themes/_shared/fonts/NotoSansCJK/NotoSansCJK-Regular.ttc").len()
+        > 1_000_000
+        && include_bytes!("../../../themes/_shared/fonts/NotoSansCJK/NotoSansCJK-Bold.ttc").len()
+            > 1_000_000,
+    "the fonts in themes/_shared/fonts/NotoSansCJK are Git LFS pointers: run `git lfs pull`"
+);
+
 /// The bundled themes, `@puzzle/blueprint` first (it is the default).
 const BUILTIN_IDS: &[&str] = &["blueprint", "formal", "datasheet", "report", "classic"];
 const BUNDLE_PREFIX: &str = "@puzzle/";
@@ -53,7 +63,7 @@ pub struct Theme {
     component_css: String,
     html_files: Vec<(PathBuf, Vec<u8>)>,
     icons: Vec<(PathBuf, Vec<u8>)>,
-    fonts: Vec<Vec<u8>>,
+    fonts: Vec<Cow<'static, [u8]>>,
     components: ComponentStyles,
 }
 
@@ -132,7 +142,7 @@ impl Theme {
     }
 
     /// The font files under `fonts/`, in ascending path order.
-    pub fn fonts(&self) -> &[Vec<u8>] {
+    pub fn fonts(&self) -> &[Cow<'static, [u8]>] {
         &self.fonts
     }
 }
@@ -172,7 +182,7 @@ pub fn resolve(reference: &str, _workspace_root: &Path) -> Result<Theme, Diagnos
             continue;
         };
         if let Some(rest) = path.strip_prefix(&prefix) {
-            files.insert(rest.to_string(), file.data.into_owned());
+            files.insert(rest.to_string(), file.data);
         } else if let Some(rest) = path
             .strip_prefix(SHARED_DIR)
             .and_then(|r| r.strip_prefix('/'))
@@ -273,8 +283,9 @@ struct RawFonts {
     mono: Vec<String>,
 }
 
-/// The files of `themes/_shared/`, by path relative to it.
-type Shared = BTreeMap<String, Cow<'static, [u8]>>;
+/// Theme files by relative path. The embedded ones stay borrowed: the Japanese fonts alone
+/// are 40 MB.
+type Files = BTreeMap<String, Cow<'static, [u8]>>;
 
 impl Theme {
     /// Builds a theme from its own files (paths relative to the theme root, `/`-separated)
@@ -283,8 +294,8 @@ impl Theme {
     fn from_files(
         reference: &str,
         id: &str,
-        mut files: BTreeMap<String, Vec<u8>>,
-        shared: &Shared,
+        mut files: Files,
+        shared: &Files,
     ) -> Result<Theme, Diagnostics> {
         let invalid = |why: String| {
             Diagnostics::from(Diagnostic::new(
@@ -388,14 +399,14 @@ impl Theme {
                 if std::str::from_utf8(data).is_err() {
                     return Err(invalid(format!("{path} is not valid UTF-8")));
                 }
-                icons.push((PathBuf::from(path), data.clone()));
+                icons.push((PathBuf::from(path), data.to_vec()));
             } else if path.starts_with("typst/") {
-                typst.push((PathBuf::from(path), data.clone()));
+                typst.push((PathBuf::from(path), data.to_vec()));
             } else if path.starts_with("html/")
                 && path != "html/theme.css"
                 && path != "html/components.css"
             {
-                html_files.push((PathBuf::from(path), data.clone()));
+                html_files.push((PathBuf::from(path), data.to_vec()));
             } else if let Some(name) = path.strip_prefix("fonts/") {
                 let ext = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase());
                 if matches!(ext.as_deref(), Some("otf" | "ttf" | "ttc" | "otc")) {
@@ -404,12 +415,12 @@ impl Theme {
             }
         }
         let css = match files.get("html/theme.css") {
-            Some(bytes) => String::from_utf8(bytes.clone())
+            Some(bytes) => String::from_utf8(bytes.to_vec())
                 .map_err(|_| invalid("html/theme.css is not valid UTF-8".into()))?,
             None => String::new(),
         };
         let component_css = match files.get("html/components.css") {
-            Some(bytes) => String::from_utf8(bytes.clone())
+            Some(bytes) => String::from_utf8(bytes.to_vec())
                 .map_err(|_| invalid("html/components.css is not valid UTF-8".into()))?,
             None => String::new(),
         };
@@ -446,11 +457,7 @@ impl Theme {
 
 /// Copies the shared files under each `mounts` path (a file, or a folder and everything below
 /// it) into `files`, at the same path.
-fn mount_shared(
-    mounts: &[String],
-    shared: &Shared,
-    files: &mut BTreeMap<String, Vec<u8>>,
-) -> Result<(), String> {
+fn mount_shared(mounts: &[String], shared: &Files, files: &mut Files) -> Result<(), String> {
     for mount in mounts {
         let well_formed = !mount.is_empty()
             && !mount.starts_with('/')
@@ -469,7 +476,7 @@ fn mount_shared(
         for (path, data) in shared {
             if path == mount || path.starts_with(&folder) {
                 found = true;
-                files.entry(path.clone()).or_insert_with(|| data.to_vec());
+                files.entry(path.clone()).or_insert_with(|| data.clone());
             }
         }
         if !found {
@@ -484,17 +491,17 @@ mod tests {
     use super::*;
 
     /// The own files of a bundled theme.
-    fn own_files(id: &str) -> BTreeMap<String, Vec<u8>> {
+    fn own_files(id: &str) -> Files {
         let prefix = format!("{id}/");
         Themes::iter()
             .filter_map(|p| {
                 let rest = p.strip_prefix(&prefix)?.to_string();
-                Some((rest, Themes::get(&p).unwrap().data.into_owned()))
+                Some((rest, Themes::get(&p).unwrap().data))
             })
             .collect()
     }
 
-    fn shared_files() -> Shared {
+    fn shared_files() -> Files {
         let prefix = format!("{SHARED_DIR}/");
         Themes::iter()
             .filter_map(|p| {
@@ -505,7 +512,7 @@ mod tests {
     }
 
     /// The `blueprint` files, to be edited and built again.
-    fn embedded() -> BTreeMap<String, Vec<u8>> {
+    fn embedded() -> Files {
         own_files("blueprint")
     }
 
@@ -513,7 +520,7 @@ mod tests {
         clippy::needless_pass_by_value,
         reason = "the signature is fixed by the From trait"
     )]
-    fn from(files: BTreeMap<String, Vec<u8>>) -> Result<Theme, Diagnostics> {
+    fn from(files: Files) -> Result<Theme, Diagnostics> {
         Theme::from_files("@puzzle/blueprint", "blueprint", files, &shared_files())
     }
 
@@ -521,10 +528,10 @@ mod tests {
         r.unwrap_err().iter().next().unwrap().code
     }
 
-    fn edited_toml(f: impl Fn(&str) -> String) -> BTreeMap<String, Vec<u8>> {
+    fn edited_toml(f: impl Fn(&str) -> String) -> Files {
         let mut files = embedded();
-        let text = String::from_utf8(files["theme.toml"].clone()).unwrap();
-        files.insert("theme.toml".into(), f(&text).into_bytes());
+        let text = String::from_utf8(files["theme.toml"].to_vec()).unwrap();
+        files.insert("theme.toml".into(), f(&text).into_bytes().into());
         files
     }
 
@@ -597,9 +604,9 @@ mod tests {
     #[test]
     fn lists_html_files_except_the_css() {
         let mut files = embedded();
-        files.insert("html/b.svg".into(), b"<svg/>".to_vec());
-        files.insert("html/a/c.png".into(), vec![1, 2]);
-        files.insert("html/theme.css".into(), b"p{}".to_vec());
+        files.insert("html/b.svg".into(), b"<svg/>".into());
+        files.insert("html/a/c.png".into(), vec![1, 2].into());
+        files.insert("html/theme.css".into(), b"p{}".into());
         let theme = from(files).unwrap();
         assert_eq!(theme.css(), "p{}");
         let paths: Vec<_> = theme.html_files().iter().map(|(p, _)| p.clone()).collect();
@@ -785,18 +792,18 @@ mod tests {
     #[test]
     fn an_icon_that_is_not_text_is_invalid() {
         let mut files = embedded();
-        files.insert("icons/alert-note.svg".into(), vec![0xff, 0xfe]);
+        files.insert("icons/alert-note.svg".into(), vec![0xff, 0xfe].into());
         assert_eq!(code_of(from(files)), codes::E_THEME_INVALID);
     }
 
     #[test]
     fn bundled_fonts_come_from_the_shared_folder() {
         let blueprint = resolve("@puzzle/blueprint", Path::new(".")).unwrap();
-        assert_eq!(blueprint.fonts().len(), 4);
+        assert_eq!(blueprint.fonts().len(), 6);
         assert!(blueprint.fonts().iter().all(|f| f.len() > 100_000));
-        // A theme gets only the fonts it mounts: the formal theme uses system fonts.
+        // A theme gets only the fonts it mounts: the formal theme does not use Inter.
         let formal = resolve("@puzzle/formal", Path::new(".")).unwrap();
-        assert!(formal.fonts().len() <= blueprint.fonts().len());
+        assert!(formal.fonts().len() < blueprint.fonts().len());
         for theme in bundled() {
             assert!(
                 theme.fonts().iter().all(|f| f.len() > 100_000),
@@ -811,7 +818,7 @@ mod tests {
         let mut files = embedded();
         files.insert(
             "icons/alert-note.svg".into(),
-            b"<svg fill=\"currentColor\"/>".to_vec(),
+            b"<svg fill=\"currentColor\"/>".into(),
         );
         let theme = from(files).unwrap();
         assert_eq!(
@@ -910,7 +917,7 @@ mod tests {
             let mut files = embedded();
             files.remove(file);
             // An icon is shared: take it away from the mounts too.
-            let shared: Shared = shared_files()
+            let shared: Files = shared_files()
                 .into_iter()
                 .filter(|(p, _)| p != file)
                 .collect();

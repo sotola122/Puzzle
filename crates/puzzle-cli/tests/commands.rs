@@ -68,6 +68,7 @@ fn run_in(dir: &Path, args: &[&str]) -> Output {
         .arg(dir)
         .args(["--color", "never"])
         .env_remove("PUZZLE_PROFILE")
+        .env_remove("PUZZLE_DRAWIO")
         .env_remove("SOURCE_DATE_EPOCH")
         .env_remove("NO_COLOR")
         .output()

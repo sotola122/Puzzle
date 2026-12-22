@@ -1,6 +1,6 @@
 # Getting started
 
-This page creates a workspace, builds it, and adds a second document. It assumes `puzzle` is installed ([install.md](install.md)) and that Noto Sans CJK JP and Noto Sans Mono CJK JP are on the system.
+This page creates a workspace, builds it, and adds a second document. It assumes `puzzle` is installed ([install.md](install.md)).
 
 ## Create a workspace
 
@@ -25,7 +25,7 @@ my-docs/
 │  └─ assets/resources/
 │     ├─ drawio/                 .drawio drawings
 │     └─ wavedrom/json/          WaveDrom timing diagrams
-└─ .gitignore                    ignores .puzzle/ and dist/
+└─ .gitignore                    ignores .puzzle/, dist/ and .env
 ```
 
 `build-targets.toml` names the target:

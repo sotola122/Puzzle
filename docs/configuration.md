@@ -208,7 +208,7 @@ For `puzzle lint`; see [Linting](lint.md).
 
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `drawio` | list of text | `["drawio"]` | The draw.io executable and the arguments to put before the export flags |
+| `drawio` | list of text | `["drawio"]` | The draw.io executable and the arguments to put before the export flags. [`PUZZLE_DRAWIO`](#environment-variables) replaces it on one machine |
 
 ### A complete profile
 
@@ -293,8 +293,19 @@ drawio = ["drawio"]
 | Variable | Effect |
 | --- | --- |
 | `PUZZLE_PROFILE` | An overlay file applied to every target of the run, before any other overlay. See [Overlays](#overlays) |
+| `PUZZLE_DRAWIO` | The draw.io executable of this machine: a path, or a command on `PATH`. It takes no arguments and replaces `[tools] drawio`. It can also be set in `.env` |
 | `SOURCE_DATE_EPOCH` | Unix time used as the PDF creation date. With it set, the same sources, fonts and Puzzle version give the same PDF byte for byte |
 | `NO_COLOR` | Switches off coloured output. `--color always` overrides it |
+
+### `.env`
+
+`PUZZLE_DRAWIO` can be written in a file named `.env` in the workspace, next to `build-targets.toml`. A variable set in the environment wins over the file. Puzzle reads no other variable from it.
+
+```sh
+PUZZLE_DRAWIO=C:\Program Files\draw.io\draw.io.exe
+```
+
+The value is the rest of the line, taken literally: spaces and backslashes need no quotes or escapes, and quotes around the whole value are removed. Keep the file out of version control; `puzzle init` lists it in `.gitignore`.
 
 ## JSON Schema
 

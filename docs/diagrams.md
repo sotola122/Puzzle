@@ -456,7 +456,13 @@ Reference the SVG like any image:
 
 draw.io drawings keep the colours they were drawn in. They do not follow the colour theme.
 
-Puzzle starts `drawio` from `PATH`. Set `[tools] drawio` in the profile to another executable, with any arguments that must come before the export flags:
+Puzzle starts `drawio` from `PATH`. Where draw.io is installed differs between machines, so name another executable in the environment variable `PUZZLE_DRAWIO` or in a `.env` file next to `build-targets.toml`:
+
+```sh
+PUZZLE_DRAWIO=C:\Program Files\draw.io\draw.io.exe
+```
+
+For a command every machine shares, set `[tools] drawio` in the profile, with any arguments that must come before the export flags. `PUZZLE_DRAWIO` replaces the whole list:
 
 ```toml
 [tools]

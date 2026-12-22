@@ -1,0 +1,42 @@
+apiVersion: interface-spec/v1
+info:
+  id: garden-hub
+  title: Garden Hub REST API
+  version: 1.0.0
+operations:
+  - id: sensors.list
+    title: List sensors
+    summary: Returns the sensors of one garden.
+    interfaceType: api
+    transport: http
+    pattern: requestResponse
+    tags: [sensor]
+    address:
+      kind: path
+      method: GET
+      value: /v1/gardens/{gardenId}/sensors
+    parameters:
+      path:
+        gardenId:
+          type: string
+          required: true
+          description: Garden identifier
+      query:
+        limit:
+          type: integer
+          description: Page size
+    responses:
+      "200":
+        description: Sensor page
+        contentType: application/json
+      "404":
+        description: Garden not found
+    errors:
+      - code: GARDEN_UNKNOWN
+        status: 404
+        retryable: false
+        description: The garden does not exist.
+    examples:
+      - title: Request
+        role: request
+        value: "GET /v1/gardens/g-1/sensors?limit=2"

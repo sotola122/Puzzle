@@ -29,6 +29,8 @@ pub(crate) struct WatchSet {
     source_dir: PathBuf,
     /// The files the last build read.
     inputs: BTreeSet<PathBuf>,
+    /// The comment file of a review. A change to it is not a reason to build.
+    review_file: Option<PathBuf>,
 }
 
 impl WatchSet {
@@ -44,7 +46,16 @@ impl WatchSet {
             config_dir: workspace_root.join(CONFIG_DIR),
             source_dir: source_dir.to_path_buf(),
             inputs: BTreeSet::new(),
+            review_file: None,
         }
+    }
+
+    pub fn set_review_file(&mut self, file: Option<PathBuf>) {
+        self.review_file = file;
+    }
+
+    pub fn is_review_file(&self, path: &Path) -> bool {
+        self.review_file.as_deref() == Some(path)
     }
 
     pub fn set_inputs(&mut self, inputs: impl IntoIterator<Item = PathBuf>) {
@@ -59,6 +70,9 @@ impl WatchSet {
 
     /// What a change to `path` asks for; `None` when it is not ours.
     pub fn classify(&self, path: &Path) -> Option<Request> {
+        if self.is_review_file(path) {
+            return None;
+        }
         if path == self.targets_file || path == self.dotenv_file {
             return Some(Request {
                 reload_config: true,
@@ -84,7 +98,7 @@ impl WatchSet {
         dirs.insert(self.workspace_root.clone(), false);
         dirs.insert(self.config_dir.clone(), true);
         dirs.insert(self.source_dir.clone(), true);
-        for input in &self.inputs {
+        for input in self.inputs.iter().chain(&self.review_file) {
             let Some(parent) = input.parent() else {
                 continue;
             };
@@ -222,6 +236,21 @@ mod tests {
         assert_eq!(dirs.get(Path::new("/w/docs/src")), Some(&true));
         assert_eq!(dirs.get(Path::new("/w/shared")), Some(&false));
         assert_eq!(dirs.len(), 4);
+    }
+
+    #[test]
+    fn the_comment_file_is_watched_and_never_asks_for_a_build() {
+        // Also when it is in a directory where every other file does.
+        for file in ["/w/reviews/docs.json", "/w/config/reviews/docs.json"] {
+            let mut set = set();
+            assert!(!set.is_review_file(Path::new(file)));
+            set.set_review_file(Some(PathBuf::from(file)));
+            assert!(set.is_review_file(Path::new(file)));
+            assert_eq!(kind(&set, file), None);
+        }
+        let mut set = set();
+        set.set_review_file(Some(PathBuf::from("/w/reviews/docs.json")));
+        assert_eq!(set.directories().get(Path::new("/w/reviews")), Some(&false));
     }
 
     #[test]

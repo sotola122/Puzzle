@@ -8,6 +8,7 @@ use weavon_core::{Context, FormatSpec, Reader, ReaderOptions, Sources};
 
 use crate::assemble::LineMap;
 use crate::document::{Fence, visit_numbered};
+use crate::located;
 
 /// `gfm` without alerts, emoji, math and YAML metadata, with `{#id}` attributes.
 ///
@@ -155,7 +156,9 @@ fn strip_attributes(s: &str) -> &str {
 /// `FENCE_ATTR`. When the two parses disagree on the number of fences, no fence has a
 /// position. A heading the source-position parse cannot be matched with gets a default
 /// site. A heading whose text cannot be cut out of the lines has no `source`.
-pub(crate) fn read(text: &str, map: &LineMap) -> Result<Read, Diagnostics> {
+///
+/// With `located`, the blocks of the AST carry their position (see [`crate::located`]).
+pub(crate) fn read(text: &str, map: &LineMap, located: bool) -> Result<Read, Diagnostics> {
     let mut with_pos = read_markdown(text, true)?;
     let mut positions: Vec<Option<(u32, u32)>> = Vec::new();
     let mut heading_entries: Vec<(Option<(u32, u32)>, String)> = Vec::new();
@@ -187,8 +190,6 @@ pub(crate) fn read(text: &str, map: &LineMap) -> Result<Read, Diagnostics> {
             links.push((id.to_string(), span));
         }
     });
-    drop(with_pos);
-
     let mut doc = read_markdown(text, false)?;
     let mut fences: Vec<Fence> = Vec::new();
     walk_blocks_mut(&mut doc, |b| {
@@ -218,6 +219,9 @@ pub(crate) fn read(text: &str, map: &LineMap) -> Result<Read, Diagnostics> {
     });
     let lines: Vec<&str> = text.split('\n').collect();
     let heading_sites = align_heading_sites(&heading_entries, &headings, &lines, map);
+    if located {
+        located::locate_blocks(&mut doc.blocks, with_pos.blocks, map);
+    }
     Ok(Read {
         blocks: doc.blocks,
         fences,
@@ -267,7 +271,7 @@ mod tests {
 
     fn fences(text: &str) -> Vec<Fence> {
         let map = crate::assemble::Assembled::from_text(text).map;
-        read(text, &map).unwrap().fences
+        read(text, &map, false).unwrap().fences
     }
 
     #[test]
@@ -321,7 +325,7 @@ mod tests {
     #[test]
     fn heading_ids_follow_attributes() {
         let map = crate::assemble::Assembled::from_text("").map;
-        let blocks = read("## 概要 {#overview}\n\n## 用語\n", &map)
+        let blocks = read("## 概要 {#overview}\n\n## 用語\n", &map, false)
             .unwrap()
             .blocks;
         let ids: Vec<String> = blocks

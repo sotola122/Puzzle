@@ -66,6 +66,13 @@ pub struct LintSettings {
     pub overrides: Vec<LintOverride>,
 }
 
+/// `[review]` with the path made absolute.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReviewSettings {
+    /// The directory of the comment files.
+    pub dir: PathBuf,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Workspace {
     /// Absolute workspace root.
@@ -75,6 +82,7 @@ pub struct Workspace {
     pub format: FormatSettings,
     pub lint: LintSettings,
     pub preview: Preview,
+    pub review: ReviewSettings,
     pub tools: Tools,
 }
 
@@ -214,6 +222,9 @@ pub fn load(root: &Path, env: &Env) -> Result<Workspace, Diagnostics> {
             overrides: p.lint.overrides.clone(),
         },
         preview: p.preview,
+        review: ReviewSettings {
+            dir: normalize_lexically(&root.join(&p.review.dir)),
+        },
         tools,
         root,
         targets,

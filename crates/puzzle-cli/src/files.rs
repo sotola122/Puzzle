@@ -34,6 +34,35 @@ pub fn select_targets<'a>(
         .collect())
 }
 
+/// `--target` of `command`, which may be left out only when the workspace has one
+/// enabled target.
+pub fn pick_target(
+    workspace: &Workspace,
+    requested: Option<&str>,
+    command: &str,
+) -> Result<String, Diagnostics> {
+    match requested {
+        Some(id) => {
+            let selected = select_targets(workspace, &[id.to_owned()])?;
+            Ok(selected[0].id.clone())
+        }
+        None => match workspace.targets.as_slice() {
+            [only] => Ok(only.id.clone()),
+            targets => {
+                let ids: Vec<&str> = targets.iter().map(|t| t.id.as_str()).collect();
+                Err(Diagnostic::new(
+                    codes::E_USAGE,
+                    format!(
+                        "{command} needs --target when the workspace does not have exactly one enabled target"
+                    ),
+                )
+                .with_hint(format!("enabled targets: {}", ids.join(", ")))
+                .into())
+            }
+        },
+    }
+}
+
 /// Directories that never hold sources.
 const SKIPPED_DIRS: [&str; 3] = [".git", ".puzzle", "node_modules"];
 

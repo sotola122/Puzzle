@@ -76,7 +76,7 @@ Puzzle also leaves working files in `.puzzle/`:
 | `.puzzle/<id>/diagrams/` | One SVG per rendered diagram |
 | `.puzzle/cache/` | Cached diagram and draw.io results |
 
-`puzzle clean` removes the outputs and `.puzzle/`.
+`puzzle clean` removes the outputs and `.puzzle/`, except the comments of [`puzzle review`](review.md).
 
 While you write, run `puzzle watch`. It builds the PDF and the HTML, serves the HTML at `http://127.0.0.1:8000/` (the page reloads after each rebuild) and the PDF at `/pdf`, and rebuilds when a source file, an included file, an image or a configuration file changes. `--port` or `[preview] port` change the port.
 

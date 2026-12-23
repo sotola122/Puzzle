@@ -89,7 +89,8 @@ fn model_views() {
 
     for (name, _, body) in &fences {
         let markdown = puzzle_model::expand_view(&loaded.model, body)
-            .unwrap_or_else(|d| panic!("expanding {name}: {d:?}"));
+            .unwrap_or_else(|d| panic!("expanding {name}: {d:?}"))
+            .markdown;
         insta::assert_snapshot!(name.clone(), markdown);
     }
 }

@@ -9,7 +9,7 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::View;
+use super::{Out, View};
 use crate::model::{Element, Model, Rel};
 
 pub(crate) static VIEWS: &[&dyn View] = &[&TraceView];
@@ -49,7 +49,7 @@ impl View for TraceView {
         crate::schema::view_schema::<Args>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: Args = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let rows = select(model, &args.rows, args.variant.as_deref())?;
@@ -81,7 +81,8 @@ impl View for TraceView {
                 cells
             })
             .collect();
-        super::write_table(out, &headers, &body, &args.table);
+        let ids: Vec<Option<&str>> = rows.iter().map(|row| Some(row.id.as_str())).collect();
+        super::write_table(out, &headers, &body, &ids, &args.table);
         Ok(())
     }
 }

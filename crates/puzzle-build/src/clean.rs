@@ -13,8 +13,9 @@ use crate::assets::generated_dir;
 ///
 /// With `targets`, for each named target: its `.puzzle/<id>/`, its PDF and
 /// HTML, and `<root>/assets/generated/`. With `None`, those of every enabled
-/// target and the whole `.puzzle/` directory, caches included. An empty list
-/// is `None`, like in `build`.
+/// target and the whole `.puzzle/` directory, caches included. The comments of
+/// `puzzle review` stay: no build can make them again. An empty list is
+/// `None`, like in `build`.
 ///
 /// Missing files are not an error. An output's directory is removed too when
 /// that leaves it empty (`dist/<id>/`), unless it is the workspace root.
@@ -30,9 +31,24 @@ pub fn clean(workspace: &Workspace, targets: Option<&[String]>) -> Diagnostics {
         remove_target(workspace, target, &mut diagnostics);
     }
     if names.is_none() {
-        remove(&puzzle, &mut diagnostics);
+        remove_work(&puzzle, &workspace.review.dir, &mut diagnostics);
     }
     diagnostics
+}
+
+/// Removes what is in `.puzzle/` except the review comments, and then the
+/// directory when that leaves it empty.
+fn remove_work(puzzle: &Path, comments: &Path, diagnostics: &mut Diagnostics) {
+    let Ok(entries) = fs::read_dir(puzzle) else {
+        return;
+    };
+    for path in entries.flatten().map(|entry| entry.path()) {
+        // The lock files of the comments are always in `_review`.
+        if path.file_name() != Some("_review".as_ref()) && !comments.starts_with(&path) {
+            remove(&path, diagnostics);
+        }
+    }
+    let _ = fs::remove_dir(puzzle);
 }
 
 fn remove_target(workspace: &Workspace, target: &Target, diagnostics: &mut Diagnostics) {

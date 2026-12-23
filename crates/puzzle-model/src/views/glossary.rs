@@ -8,7 +8,7 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::{Cell, ColumnSpec, View, column, table};
+use super::{Cell, ColumnSpec, Out, View, column, table};
 use crate::domains::glossary::KIND;
 use crate::model::{Element, Model};
 
@@ -73,7 +73,7 @@ impl View for GlossaryView {
         crate::schema::view_schema::<Args>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: Args = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let mut rows: Vec<&Element> = model

@@ -8,6 +8,7 @@ use std::time::Duration;
 
 use puzzle_config::{Env, Target, Workspace};
 use puzzle_diag::{Diagnostic, Diagnostics, codes};
+use puzzle_review::Store;
 use tempfile::TempDir;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
@@ -76,6 +77,15 @@ async fn start(port: u16) -> Result<Running, Diagnostics> {
 }
 
 async fn start_settling(port: u16, settle: Duration) -> Result<Running, Diagnostics> {
+    start_with(port, settle, false, |_| None).await
+}
+
+async fn start_with(
+    port: u16,
+    settle: Duration,
+    any_port: bool,
+    review: impl FnOnce(&Path) -> Option<crate::review::Settings>,
+) -> Result<Running, Diagnostics> {
     let dir = tempfile::tempdir().unwrap();
     workspace(dir.path());
     let fake = Arc::new(Fake {
@@ -93,11 +103,15 @@ async fn start_settling(port: u16, settle: Duration) -> Result<Running, Diagnost
             env,
             target: "docs".into(),
             port,
+            any_port,
             workspace: loaded,
             builder: Arc::new(fake.clone()),
             log,
-            bound: Some(bound_tx),
+            bound: Some(Box::new(move |address| {
+                let _ = bound_tx.send(address);
+            })),
             settle,
+            review: review(dir.path()),
         },
         async {
             let _ = stop_rx.await;
@@ -343,4 +357,60 @@ fn serve_refuses_a_missing_workspace_and_an_unknown_target() {
     let first = error.iter().next().unwrap();
     assert_eq!(first.code, codes::E_TARGET_UNKNOWN);
     assert!(first.hint.as_deref().unwrap().contains("docs"));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_review_takes_a_free_port_when_the_usual_one_is_busy() {
+    let taken = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let port = taken.local_addr().unwrap().port();
+    let running = start_with(port, SETTLE, true, |_| None).await.unwrap();
+    assert_ne!(running.address.port(), port);
+    running.stop().await;
+}
+
+/// The reply of an agent comes from another process, through the comment file.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_change_of_the_comments_reaches_the_page_without_a_build() {
+    let running = start_with(0, SETTLE, false, |root| {
+        let store = Store::new(root, &root.join("reviews"), "docs");
+        store.update(|_| ()).unwrap();
+        Some(crate::review::Settings {
+            store,
+            lint: Arc::new(|_, target| {
+                vec![crate::Finding {
+                    severity: puzzle_diag::Severity::Warning,
+                    rule: "forbid".into(),
+                    message: format!("in {}", target.id),
+                    file: "docs/src/index.md".into(),
+                    line: 1,
+                    column: 1,
+                }]
+            }),
+            token: "t".into(),
+        })
+    })
+    .await
+    .unwrap();
+    let mut events = running.events().await;
+    until_generation(&mut events, 1).await;
+    // The findings of the first build may be there before the page listens.
+    loop {
+        let state = running.get("/review").await;
+        if state.contains("in docs") {
+            assert!(state.contains(r#""severity":"warning""#), "{state}");
+            break;
+        }
+        assert_eq!(next_event(&mut events).await.0, "review");
+    }
+
+    let root = running.path("");
+    Store::new(&root, &root.join("reviews"), "docs")
+        .update(|r| r.add(None, 1))
+        .unwrap();
+    while !running.get("/review").await.contains(r#""turn":"draft""#) {
+        assert_eq!(next_event(&mut events).await.0, "review");
+    }
+    tokio::time::sleep(SETTLE + Duration::from_millis(500)).await;
+    assert_eq!(running.fake.builds.load(Ordering::SeqCst), 1);
+    running.stop().await;
 }

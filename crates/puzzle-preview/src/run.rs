@@ -12,10 +12,11 @@ use notify_debouncer_full::{DebounceEventResult, Debouncer, RecommendedCache, ne
 use puzzle_config::{Env, Workspace};
 use puzzle_diag::{Diagnostic, Diagnostics, codes};
 use tokio::net::TcpListener;
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::mpsc;
 
 use crate::builder::{Builder, Outcome};
 use crate::page;
+use crate::review::{self, Reviewing};
 use crate::schedule::{Request, Scheduler};
 use crate::server::{Shared, router};
 use crate::watch_set::{WatchSet, classify_batch};
@@ -37,14 +38,18 @@ pub(crate) struct Params {
     pub env: Env,
     pub target: String,
     pub port: u16,
+    /// Take a free port when `port` is in use.
+    pub any_port: bool,
     /// Already loaded and checked to contain `target`.
     pub workspace: Workspace,
     pub builder: Arc<dyn Builder>,
     pub log: Log,
     /// Receives the address the server listens on, once it does.
-    pub bound: Option<oneshot::Sender<SocketAddr>>,
+    pub bound: Option<Box<dyn FnOnce(SocketAddr) + Send>>,
     /// The quiet time that ends a burst of changes; [`SETTLE`] when serving.
     pub settle: Duration,
+    /// Serve the page of `puzzle review` instead of the preview.
+    pub review: Option<review::Settings>,
 }
 
 /// What a build thread hands back.
@@ -73,38 +78,50 @@ pub(crate) async fn run(
         env,
         target,
         port,
+        any_port,
         workspace,
         builder,
         log,
         bound,
         settle,
+        review,
     } = params;
 
-    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port))
-        .await
-        .map_err(|e| server_error(format!("cannot listen on 127.0.0.1:{port}: {e}")))?;
+    let mut listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port)).await;
+    if any_port && matches!(&listener, Err(e) if e.kind() == std::io::ErrorKind::AddrInUse) {
+        listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await;
+    }
+    let listener =
+        listener.map_err(|e| server_error(format!("cannot listen on 127.0.0.1:{port}: {e}")))?;
     let address = listener
         .local_addr()
         .map_err(|e| server_error(format!("cannot read the listening address: {e}")))?;
 
     let shared = Shared::new(target.clone());
+    let review = review.map(|settings| Reviewing::new(settings, shared.clone()));
+    let review_file = review.as_ref().map(|r| r.store.path().to_path_buf());
     let server = tokio::spawn({
-        let app = router(shared.clone());
+        let app = match &review {
+            Some(review) => review::router(review.clone()),
+            None => router(shared.clone()),
+        };
         async move { axum::serve(listener, app).await }
     });
 
-    let initial_watch = workspace
+    let mut initial_watch = workspace
         .targets
         .iter()
         .find(|t| t.id == target)
         .map(|t| WatchSet::new(&workspace, t))
         .expect("the caller checked the target");
+    initial_watch.set_review_file(review_file.clone());
     let watch_set = Arc::new(Mutex::new(initial_watch));
 
     let (change_tx, mut change_rx) = mpsc::unbounded_channel::<Request>();
     let mut debouncer = new_debouncer(FOLD, None, {
         let watch_set = watch_set.clone();
         let log = log.clone();
+        let shared = shared.clone();
         move |result: DebounceEventResult| match result {
             Ok(events) => {
                 let set = watch_set.lock().unwrap_or_else(PoisonError::into_inner);
@@ -112,6 +129,9 @@ pub(crate) async fn run(
                     .iter()
                     .filter(|e| !e.kind.is_access())
                     .flat_map(|e| e.paths.iter());
+                if paths.clone().any(|path| set.is_review_file(path)) {
+                    shared.review_changed();
+                }
                 if let Some(request) = classify_batch(&set, paths) {
                     let _ = change_tx.send(request);
                 }
@@ -138,10 +158,15 @@ pub(crate) async fn run(
     );
 
     log(&format!(
-        "Preview of `{target}` at http://{address}/ (Ctrl-C to stop)"
+        "{} of `{target}` at http://{address}/ (Ctrl-C to stop)",
+        if review.is_some() {
+            "Review"
+        } else {
+            "Preview"
+        }
     ));
     if let Some(bound) = bound {
-        let _ = bound.send(address);
+        bound(address);
     }
 
     let (done_tx, mut done_rx) = mpsc::unbounded_channel::<Finished>();
@@ -198,6 +223,7 @@ pub(crate) async fn run(
             Some(finished) = done_rx.recv() => {
                 workspace = finished.workspace;
                 if let Some(mut next) = finished.watch {
+                    next.set_review_file(review_file.clone());
                     if !finished.outcome.ok() {
                         next.keep_inputs_of(&lock(&watch_set));
                     }
@@ -206,6 +232,11 @@ pub(crate) async fn run(
                 }
                 report(&finished.outcome, finished.duration, &root, &log);
                 shared.publish(&finished.outcome, &root);
+                if finished.outcome.ok()
+                    && let (Some(review), Some(workspace)) = (&review, &workspace)
+                {
+                    review.clone().lint(workspace.clone(), target.clone());
+                }
                 if let Some(request) = scheduler.finished() {
                     spawn_build(request, workspace.clone());
                 }

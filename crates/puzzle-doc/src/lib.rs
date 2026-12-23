@@ -9,17 +9,18 @@ mod assemble;
 mod document;
 mod emit;
 mod front_matter;
+mod located;
 mod read;
 mod render;
 mod scan;
 
 pub use assemble::{
-    Assembled, Expand, Expansion, IncludeLine, Redraw, Source, assemble, assemble_redrawn,
-    assemble_text, include_lines,
+    Assembled, ElementLine, Expand, Expansion, IncludeLine, Redraw, Source, assemble,
+    assemble_redrawn, assemble_text, include_lines,
 };
 pub use document::{
     Body, Break, BrokenLink, Document, Fence, FenceOutput, Format, Image, Numbering, Outline,
-    OutlineHeading, Page, RenderOptions, Tables, Toc, parse,
+    OutlineHeading, Page, RenderOptions, Tables, Toc, parse, parse_located,
 };
 pub use front_matter::{Meta, Revision};
 

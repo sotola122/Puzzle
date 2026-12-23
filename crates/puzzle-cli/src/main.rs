@@ -122,6 +122,7 @@ fn dispatch(ctx: &Ctx, command: Command) -> ExitCode {
         Command::Assets(args) => commands::assets::run(ctx, &args),
         Command::Clean(args) => commands::clean::run(ctx, &args),
         Command::Watch(args) => commands::watch::run(ctx, &args),
+        Command::Review(args) => commands::review::run(ctx, args),
         Command::Verify(args) => commands::verify::run(ctx, &args),
         Command::Format(args) => commands::format::run(ctx, &args),
         Command::Unnumber(args) => commands::unnumber::run(ctx, &args),

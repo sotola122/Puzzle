@@ -1,0 +1,56 @@
+/* The rules of `puzzle review` that apply to the page. The panel has its own in review-panel.css. */
+#puzzle-review {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: 360px;
+  z-index: 2147483000;
+}
+#puzzle-review[hidden],
+.puzzle-review-button[hidden] {
+  display: none;
+}
+.puzzle-review-button {
+  position: absolute;
+  z-index: 2147482999;
+  margin: 0;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: #2b5797;
+  color: #fff;
+  font: 13px/1.5 system-ui, sans-serif;
+  cursor: pointer;
+}
+#puzzle-review-open {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+}
+::highlight(puzzle-draft) {
+  background-color: #dfe3ea;
+  color: #1f2430;
+}
+::highlight(puzzle-agent) {
+  background-color: #ffe08a;
+  color: #1f2430;
+}
+::highlight(puzzle-reviewer) {
+  background-color: #cfe8ff;
+  color: #1f2430;
+}
+::highlight(puzzle-active) {
+  background-color: #ffb84d;
+  color: #1f2430;
+}
+@media screen and (min-width: 1000px) {
+  html[data-puzzle-panel] {
+    padding-right: 360px;
+  }
+}
+@media print {
+  #puzzle-review,
+  #puzzle-banner,
+  .puzzle-review-button {
+    display: none !important;
+  }
+}

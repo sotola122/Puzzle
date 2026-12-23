@@ -142,6 +142,44 @@ pub fn build(
     options: &BuildOptions,
     reporter: &dyn Reporter,
 ) -> BuildReport {
+    build_with(workspace, targets, formats, Mode::Output, options, reporter)
+}
+
+/// Builds the HTML of one target for the review in the browser: the text of the normal HTML,
+/// with the source of each block on its element (see [`puzzle_doc::parse_located`]). It is
+/// written to `.puzzle/<id>/review.html`; the files of the target stay as they are.
+pub fn review(workspace: &Workspace, target: &str) -> BuildReport {
+    let formats = Formats {
+        pdf: false,
+        html: true,
+    };
+    build_with(
+        workspace,
+        &[target.to_owned()],
+        formats,
+        Mode::Review,
+        &BuildOptions::default(),
+        &Silent,
+    )
+}
+
+/// What the HTML is for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Mode {
+    /// The files of the target.
+    Output,
+    /// The page of `puzzle review`.
+    Review,
+}
+
+fn build_with(
+    workspace: &Workspace,
+    targets: &[String],
+    formats: Formats,
+    mode: Mode,
+    options: &BuildOptions,
+    reporter: &dyn Reporter,
+) -> BuildReport {
     let mut report = BuildReport::default();
     let selected = match select(workspace, targets) {
         Ok(selected) => selected,
@@ -169,7 +207,7 @@ pub fn build(
 
     report.targets = selected
         .par_iter()
-        .map(|target| build_target(workspace, target, &shared, formats, options, reporter))
+        .map(|target| build_target(workspace, target, &shared, formats, mode, options, reporter))
         .collect();
     report
 }
@@ -295,6 +333,7 @@ fn build_target(
     target: &Target,
     shared: &Shared,
     formats: Formats,
+    mode: Mode,
     options: &BuildOptions,
     reporter: &dyn Reporter,
 ) -> TargetReport {
@@ -304,7 +343,15 @@ fn build_target(
         id: target.id.clone(),
         ..TargetReport::default()
     };
-    run_target(workspace, target, shared, formats, options, &mut report);
+    run_target(
+        workspace,
+        target,
+        shared,
+        formats,
+        mode,
+        options,
+        &mut report,
+    );
     report.duration = start.elapsed();
     reporter.event(Event::TargetFinished {
         id: &target.id,
@@ -349,6 +396,7 @@ fn run_target(
     target: &Target,
     shared: &Shared,
     formats: Formats,
+    mode: Mode,
     options: &BuildOptions,
     report: &mut TargetReport,
 ) {
@@ -430,7 +478,11 @@ fn run_target(
         return;
     }
 
-    let document = match puzzle_doc::parse(&assembled) {
+    let document = match mode {
+        Mode::Output => puzzle_doc::parse(&assembled),
+        Mode::Review => puzzle_doc::parse_located(&assembled),
+    };
+    let document = match document {
         Ok(document) => document,
         Err(d) => {
             add(&mut report.diagnostics, d);
@@ -513,11 +565,15 @@ fn run_target(
         }
     }
     if let Some(html) = html {
-        match write_atomic(&target.html, html.as_bytes()) {
-            Ok(()) => report.html = Some(target.html.clone()),
+        let path = match mode {
+            Mode::Output => target.html.clone(),
+            Mode::Review => work.join("review.html"),
+        };
+        match write_atomic(&path, html.as_bytes()) {
+            Ok(()) => report.html = Some(path),
             Err(e) => report
                 .diagnostics
-                .push(write_error(codes::E_HTML_RENDER, &target.html, &e)),
+                .push(write_error(codes::E_HTML_RENDER, &path, &e)),
         }
     }
 }
@@ -761,6 +817,9 @@ mod tests {
                 overrides: Vec::new(),
             },
             preview: puzzle_config::Preview::default(),
+            review: puzzle_config::ReviewSettings {
+                dir: PathBuf::from("/w/.puzzle/_review"),
+            },
             tools: puzzle_config::Tools::default(),
         };
         let report = build(

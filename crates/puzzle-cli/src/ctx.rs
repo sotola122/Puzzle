@@ -14,6 +14,9 @@ pub struct Environment {
     pub puzzle_drawio: Option<String>,
     pub source_date_epoch: Option<String>,
     pub no_color: bool,
+    /// There is a display to open a browser on (`DISPLAY` or
+    /// `WAYLAND_DISPLAY`; it matters on Linux only).
+    pub display: bool,
 }
 
 impl Environment {
@@ -25,6 +28,9 @@ impl Environment {
             source_date_epoch: non_empty("SOURCE_DATE_EPOCH")
                 .map(|v| v.to_string_lossy().into_owned()),
             no_color: non_empty("NO_COLOR").is_some(),
+            display: ["DISPLAY", "WAYLAND_DISPLAY"]
+                .into_iter()
+                .any(|name| non_empty(name).is_some()),
         }
     }
 }

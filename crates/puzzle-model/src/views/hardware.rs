@@ -10,7 +10,7 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::{Cell, ColumnSpec, Diagram, View, column, fence, table};
+use super::{Cell, ColumnSpec, Diagram, Out, Row, View, column, fence, table};
 use crate::domains::hardware::{
     KIND_BOARD, KIND_BUS, KIND_COMPONENT, KIND_DEVICE, KIND_NET, KIND_PIN,
 };
@@ -167,6 +167,10 @@ struct IoRow<'m> {
     io: Option<&'m Value>,
 }
 
+/// The nets and the functions of a pin are the board's, so its row stands for
+/// the component, not for the pin of the device.
+impl Row for IoRow<'_> {}
+
 struct BusRow<'m> {
     bus: &'m str,
     protocol: Option<&'m str>,
@@ -174,6 +178,12 @@ struct BusRow<'m> {
     reference: Option<&'m str>,
     component: Option<&'m Element>,
     address: Option<&'m str>,
+}
+
+impl Row for BusRow<'_> {
+    fn element(&self) -> Option<&str> {
+        self.component.map(|component| component.id.as_str())
+    }
 }
 
 struct Node<'m> {
@@ -279,7 +289,7 @@ fn build_io_rows<'m>(
 }
 
 fn render_io_table<'m>(
-    out: &mut String,
+    out: &mut Out,
     rows: &[IoRow<'m>],
     column_specs: Option<&[ColumnSpec]>,
     defaults: &[&str],
@@ -327,12 +337,13 @@ impl View for IoMapView {
         crate::schema::view_schema::<IoMapArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: IoMapArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let board = super::target(model, &args.board, KIND_BOARD)?;
         let component_id = format!("{}.{}", board.id, args.component);
         let component = super::target(model, &component_id, KIND_COMPONENT)?;
+        out.about(component);
         let only_connected = args.only_connected.unwrap_or(true);
         let rows: Vec<IoRow<'_>> = build_io_rows(model, board, component, args.variant.as_deref())?
             .into_iter()
@@ -365,12 +376,13 @@ impl View for ConnectorView {
         crate::schema::view_schema::<ConnectorArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: ConnectorArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let board = super::target(model, &args.board, KIND_BOARD)?;
         let component_id = format!("{}.{}", board.id, args.component);
         let component = super::target(model, &component_id, KIND_COMPONENT)?;
+        out.about(component);
         let rows = build_io_rows(model, board, component, args.variant.as_deref())?;
         render_io_table(
             out,
@@ -391,10 +403,11 @@ impl View for NetsView {
         crate::schema::view_schema::<NetsArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: NetsArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let board = super::target(model, &args.board, KIND_BOARD)?;
+        out.about(board);
         let board_id = board.id.as_str();
         let rows: Vec<&Element> = if super::in_variant(board, args.variant.as_deref()) {
             board_children(model, board_id, KIND_NET)
@@ -453,7 +466,7 @@ fn format_frequency(hz: u64) -> String {
 }
 
 fn render_bus_table<'m>(
-    out: &mut String,
+    out: &mut Out,
     rows: &[BusRow<'m>],
     column_specs: Option<&[ColumnSpec]>,
     directives: &[String],
@@ -500,10 +513,11 @@ impl View for BusMapView {
         crate::schema::view_schema::<BusMapArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: BusMapArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let board = super::target(model, &args.board, KIND_BOARD)?;
+        out.about(board);
         let board_id = board.id.as_str();
         let variant = args.variant.as_deref();
         let mut rows: Vec<BusRow<'_>> = Vec::new();
@@ -612,10 +626,11 @@ impl View for BlockDiagramView {
         crate::schema::view_schema::<BlockDiagramArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: BlockDiagramArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let board = super::target(model, &args.board, KIND_BOARD)?;
+        out.about(board);
         let board_id = board.id.as_str();
         let variant = args.variant.as_deref();
         let mut matchers = Vec::new();

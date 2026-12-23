@@ -20,32 +20,42 @@ use tokio::sync::broadcast;
 use tokio_stream::wrappers::BroadcastStream;
 use tokio_stream::{Stream, StreamExt};
 
-use crate::builder::Outcome;
+use crate::builder::{Outcome, ReviewPage};
 use crate::page;
 
 /// What a page needs to be served.
 #[derive(Debug, Clone, Default)]
-struct Snapshot {
+pub(crate) struct Snapshot {
     /// Counts finished builds. A page carries the number it was made from; a
     /// page that learns of a later one reloads.
-    generation: u64,
+    pub generation: u64,
     /// The last output that came from a successful build.
     pdf: Option<PathBuf>,
     html: Option<PathBuf>,
+    /// The page of the review with the build it came from. A failed build
+    /// after it does not change its text.
+    pub page: Option<(u64, Arc<ReviewPage>)>,
     /// The banner element for the latest build.
-    banner: String,
+    pub banner: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Notice {
-    Reload { generation: u64 },
-    Failed { generation: u64, banner: String },
+    Reload {
+        generation: u64,
+    },
+    Failed {
+        generation: u64,
+        banner: String,
+    },
+    /// The comments or the lint findings of a review changed.
+    Review,
 }
 
 pub(crate) struct Shared {
     snapshot: Mutex<Snapshot>,
     notices: broadcast::Sender<Notice>,
-    title: String,
+    pub title: String,
 }
 
 impl Shared {
@@ -61,7 +71,7 @@ impl Shared {
         })
     }
 
-    fn snapshot(&self) -> MutexGuard<'_, Snapshot> {
+    pub fn snapshot(&self) -> MutexGuard<'_, Snapshot> {
         self.snapshot.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
@@ -77,6 +87,7 @@ impl Shared {
             if outcome.ok() {
                 snapshot.pdf.clone_from(&outcome.pdf);
                 snapshot.html.clone_from(&outcome.html);
+                snapshot.page = outcome.page.clone().map(|page| (generation, page));
                 Notice::Reload { generation }
             } else {
                 Notice::Failed { generation, banner }
@@ -84,6 +95,11 @@ impl Shared {
         };
         // No receiver is not an error: no page is open.
         let _ = self.notices.send(notice);
+    }
+
+    /// Tells the open pages to read the comments again.
+    pub fn review_changed(&self) {
+        let _ = self.notices.send(Notice::Review);
     }
 }
 
@@ -100,7 +116,7 @@ pub(crate) fn router(shared: Arc<Shared>) -> Router {
 /// listens on the loopback interface, but a web page on another origin can
 /// still reach it through a DNS name that resolves to 127.0.0.1; its `Host`
 /// header gives it away.
-async fn local_host_only(request: Request, next: Next) -> Response {
+pub(crate) async fn local_host_only(request: Request, next: Next) -> Response {
     let allowed = match request.headers().get(header::HOST) {
         None => true,
         Some(host) => host.to_str().is_ok_and(is_loopback_host),
@@ -112,7 +128,7 @@ async fn local_host_only(request: Request, next: Next) -> Response {
     }
 }
 
-fn is_loopback_host(host: &str) -> bool {
+pub(crate) fn is_loopback_host(host: &str) -> bool {
     let name = match host.strip_prefix('[') {
         Some(rest) => rest.split(']').next().unwrap_or(""),
         None => host.rsplit_once(':').map_or(host, |(name, _)| name),
@@ -120,7 +136,7 @@ fn is_loopback_host(host: &str) -> bool {
     matches!(name, "localhost" | "127.0.0.1" | "::1")
 }
 
-fn no_store<T: IntoResponse>(body: T) -> Response {
+pub(crate) fn no_store<T: IntoResponse>(body: T) -> Response {
     let mut response = body.into_response();
     response
         .headers_mut()
@@ -163,7 +179,7 @@ async fn pdf(State(shared): State<Arc<Shared>>) -> Response {
     }
 }
 
-async fn events(
+pub(crate) async fn events(
     State(shared): State<Arc<Shared>>,
 ) -> Sse<impl Stream<Item = Result<Event, Infallible>>> {
     // Subscribe first: a build that finishes between reading the generation
@@ -179,6 +195,7 @@ async fn events(
                 .event("reload")
                 .data(generation.to_string()),
             Ok(Notice::Failed { banner, .. }) => Event::default().event("failed").data(banner),
+            Ok(Notice::Review) => Event::default().event("review").data("changed"),
             // Fell behind: the page cannot know what it missed.
             Err(_) => Event::default().event("reload").data("lagged"),
         })

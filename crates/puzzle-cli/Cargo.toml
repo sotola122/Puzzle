@@ -20,6 +20,7 @@ puzzle-fmt.workspace = true
 puzzle-lint.workspace = true
 puzzle-model.workspace = true
 puzzle-preview.workspace = true
+puzzle-review.workspace = true
 puzzle-theme.workspace = true
 puzzle-verify.workspace = true
 clap = { version = "4", features = ["derive"] }

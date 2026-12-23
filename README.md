@@ -24,6 +24,7 @@ These pages come from [`fixtures/sample`](fixtures/sample), a short specificatio
 - Japanese and English text in the same document.
 - `puzzle lint`: 35 Japanese prose rules with automatic fixes for many of them, English spelling, broken links, and the words your repository allows or forbids. `puzzle format` formats the Markdown sources.
 - `puzzle watch`: rebuilds on change and serves a live preview.
+- `puzzle review`: opens a document in the browser, takes comments on its text, and gives them to a coding agent with the source lines. The answers show up on the page.
 - Reproducible output: the same sources, fonts and version give the same PDF, and `SOURCE_DATE_EPOCH` fixes the creation date.
 
 ## Install
@@ -72,6 +73,7 @@ puzzle --skill > .agents/skills/puzzle/SKILL.md
 | [Commands](docs/commands.md) | Every subcommand, its options and exit codes |
 | [Themes](docs/themes.md) | The five designs, the eight colour themes, title pages, fonts and HTML stylesheets |
 | [Linting](docs/lint.md) | The rules, presets, options, links, allowed and forbidden words, prh dictionaries, `--fix`, `--json` |
+| [Reviewing](docs/review.md) | Commenting on a document in the browser, and how an agent reads and answers the comments |
 | [Migrating](docs/migrating.md) | Converting a profile version 1 workspace with `puzzle migrate` |
 | [Changelog](CHANGELOG.md) | What changed in each release |
 

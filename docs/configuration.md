@@ -205,7 +205,13 @@ For `puzzle lint`; see [Linting](lint.md).
 
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `port` | 1 to 65535 | `8000` | Port of the `puzzle watch` server. `--port` overrides it |
+| `port` | 1 to 65535 | `8000` | Port of the `puzzle watch` and `puzzle review` servers. `--port` overrides it |
+
+### `[review]`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `dir` | path | `.puzzle/_review` | Where the comments of [`puzzle review`](review.md) are kept, one JSON file for each target |
 
 ### `[tools]`
 
@@ -286,6 +292,9 @@ lint = false
 
 [preview]
 port = 8000
+
+[review]
+dir = ".puzzle/_review"
 
 [tools]
 drawio = ["drawio"]

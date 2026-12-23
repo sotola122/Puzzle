@@ -127,7 +127,7 @@ pub(crate) fn codes_and_lines(diagnostics: &Diagnostics) -> Vec<(&'static str, u
 
 /// Renders one `model` fence body against `model`.
 pub(crate) fn view(model: &Model, body: &str) -> Result<String, Diagnostics> {
-    crate::expand_view(model, body)
+    crate::expand_view(model, body).map(|expanded| expanded.markdown)
 }
 
 /// The first diagnostic's code.

@@ -14,6 +14,7 @@ members = [
     "crates/puzzle-verify",
     "crates/puzzle-diag",
     "crates/puzzle-model",
+    "crates/puzzle-review",
     "crates/dsl/puzzle-dsl",
     "crates/dsl/puzzle-dsl-core",
     "crates/dsl/puzzle-dsl-elk",
@@ -37,12 +38,14 @@ puzzle-config = { path = "crates/puzzle-config" }
 puzzle-diag = { path = "crates/puzzle-diag" }
 puzzle-doc = { path = "crates/puzzle-doc" }
 puzzle-dsl = { path = "crates/dsl/puzzle-dsl" }
+puzzle-html = { path = "crates/puzzle-html" }
 puzzle-pdf = { path = "crates/puzzle-pdf" }
 puzzle-theme = { path = "crates/puzzle-theme" }
 puzzle-fmt = { path = "crates/puzzle-fmt" }
 puzzle-lint = { path = "crates/puzzle-lint" }
 puzzle-model = { path = "crates/puzzle-model" }
 puzzle-preview = { path = "crates/puzzle-preview" }
+puzzle-review = { path = "crates/puzzle-review" }
 puzzle-verify = { path = "crates/puzzle-verify" }
 
 # The profile cargo-dist builds release archives with.

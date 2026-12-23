@@ -4,7 +4,7 @@ expression: "skill().replace(VERSION, \"[version]\")"
 ---
 ---
 name: puzzle
-description: Puzzle (the `puzzle` CLI) builds Markdown workspaces into PDF and HTML. Use when writing or editing documents in a workspace with a build-targets.toml, building PDF or HTML, adding diagrams or tables, changing the profile or theme, fixing [E_...] or [W_...] diagnostics, or migrating a version 1 profile.
+description: Puzzle (the `puzzle` CLI) builds Markdown workspaces into PDF and HTML. Use when writing or editing documents in a workspace with a build-targets.toml, building PDF or HTML, adding diagrams or tables, changing the profile or theme, fixing [E_...] or [W_...] diagnostics, reviewing a document with the user, or migrating a version 1 profile.
 ---
 
 # Puzzle
@@ -71,5 +71,6 @@ Print a page when its condition holds:
 - `puzzle --skill commands`: options, exit codes or the exact behaviour of a command.
 - `puzzle --skill themes`: choosing a design, colour theme, cover or component style.
 - `puzzle --skill lint`: choosing lint rules, allowed or forbidden words or dictionaries, switching a rule off for a file or a line, or reading a lint finding.
+- `puzzle --skill review`: letting the user comment on a document in the browser, or handling the comments (`puzzle review list`).
 - `puzzle --skill model`: writing data under `model/` or a `model` fence, or fixing an `E_MODEL_*` diagnostic.
 - `puzzle --skill migrating`: an `E_CONFIG_VERSION` diagnostic or a version 1 profile; run `puzzle migrate --dry-run` first.

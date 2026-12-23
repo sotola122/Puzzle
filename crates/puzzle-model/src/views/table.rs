@@ -10,7 +10,7 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::{Cell, Column, ColumnSpec, View, scalar_text};
+use super::{Cell, Column, ColumnSpec, Out, View, scalar_text};
 use crate::model::{Element, Model, Rel};
 
 pub(crate) static VIEWS: &[&dyn View] = &[&TableView];
@@ -150,7 +150,7 @@ impl View for TableView {
         crate::schema::view_schema::<Args>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: Args = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         if model.of_kind(&args.kind).next().is_none() {

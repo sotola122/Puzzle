@@ -8,7 +8,7 @@ use std::sync::{Mutex, OnceLock};
 
 use puzzle_config::Workspace;
 use puzzle_diag::{Diagnostic, Diagnostics, Severity, codes, slash_path};
-use puzzle_doc::{Expand, Expansion, Numbering, Source};
+use puzzle_doc::{ElementLine, Expand, Expansion, Numbering, Source};
 
 use crate::inputs;
 
@@ -171,14 +171,27 @@ impl Expand for ModelExpander<'_> {
             Ok(loaded) => loaded,
             Err(diagnostics) => return Err(self.load_failure(diagnostics)),
         };
-        let markdown = puzzle_model::expand_view(&loaded.model, body)?;
+        let expanded = puzzle_model::expand_view(&loaded.model, body)?;
+        let elements = expanded
+            .elements
+            .into_iter()
+            .filter_map(|(line, id)| {
+                let origin = &loaded.model.element(&id)?.source;
+                let source = format!("{}:{}", slash_path(&origin.file), origin.line);
+                Some(ElementLine { line, id, source })
+            })
+            .collect();
 
         let mut inputs = Vec::new();
         push_unique(&mut inputs, self.model_index());
         for file in loaded.model.files() {
             push_unique(&mut inputs, self.workspace.root.join(file));
         }
-        Ok(Expansion { markdown, inputs })
+        Ok(Expansion {
+            markdown: expanded.markdown,
+            inputs,
+            elements,
+        })
     }
 
     fn inputs(&self) -> Vec<PathBuf> {

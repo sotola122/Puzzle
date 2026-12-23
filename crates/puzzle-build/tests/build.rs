@@ -13,7 +13,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use puzzle_build::{BuildOptions, Formats, Silent, build, clean};
+use puzzle_build::{BuildOptions, Formats, Silent, build, clean, review};
 use puzzle_config::{Env, Workspace};
 use puzzle_diag::codes;
 
@@ -773,4 +773,131 @@ mod model {
             report.diagnostics
         );
     }
+}
+
+/// A copy of `fixtures/<name>` without what earlier builds left in it.
+fn fixture_copy(name: &str) -> (tempfile::TempDir, Workspace) {
+    let from = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../fixtures")
+        .join(name);
+    let dir = tempfile::tempdir().unwrap();
+    let mut folders = vec![PathBuf::new()];
+    while let Some(folder) = folders.pop() {
+        fs::create_dir_all(dir.path().join(&folder)).unwrap();
+        for entry in fs::read_dir(from.join(&folder)).unwrap() {
+            let path = folder.join(entry.unwrap().file_name());
+            if path.ends_with(".puzzle") || path.ends_with("dist") {
+                continue;
+            }
+            if from.join(&path).is_dir() {
+                folders.push(path);
+            } else {
+                fs::copy(from.join(&path), dir.path().join(&path)).unwrap();
+            }
+        }
+    }
+    let workspace = puzzle_config::load(dir.path(), &Env::default()).unwrap();
+    (dir, workspace)
+}
+
+/// The page of the review has the text of the normal HTML, writes nothing to `dist/`, and
+/// names lines that hold the text of the block.
+#[test]
+fn the_review_page_has_the_text_of_the_html_and_its_sources() {
+    for name in ["sample", "model"] {
+        let (dir, workspace) = fixture_copy(name);
+        for target in &workspace.targets {
+            let report = review(&workspace, &target.id);
+            assert!(!report.has_errors(), "{name}: {report:?}");
+            assert!(!dir.path().join("dist").exists(), "{name}");
+            let path = report.targets[0].html.clone().unwrap();
+            assert_eq!(
+                path,
+                dir.path()
+                    .join(".puzzle")
+                    .join(&target.id)
+                    .join("review.html")
+            );
+            let located = puzzle_html::page_text(&fs::read_to_string(path).unwrap()).unwrap();
+
+            let ids = [target.id.clone()];
+            let report = build(
+                &workspace,
+                &ids,
+                HTML_ONLY,
+                &BuildOptions::default(),
+                &Silent,
+            );
+            let html = fs::read_to_string(report.targets[0].html.as_ref().unwrap()).unwrap();
+            assert!(!html.contains("data-src="), "{name}");
+            let plain = puzzle_html::page_text(&html).unwrap();
+            assert_eq!(plain.text, located.text, "{name}");
+            assert_eq!(plain.headings, located.headings, "{name}");
+            fs::remove_dir_all(dir.path().join("dist")).unwrap();
+
+            assert!(
+                located.blocks.len() > 20,
+                "{name}: {}",
+                located.blocks.len()
+            );
+            for (at, heading) in &located.headings {
+                let block = located
+                    .blocks
+                    .iter()
+                    .find(|b| b.start == *at)
+                    .unwrap_or_else(|| panic!("{name}: no source for {heading}"));
+                let (file, lines) = block.source.rsplit_once(':').unwrap();
+                let first: usize = lines.split_once('-').unwrap().0.parse().unwrap();
+                let source = fs::read_to_string(dir.path().join(file)).unwrap();
+                let line = source.lines().nth(first - 1).unwrap();
+                let words = heading.trim_start_matches(|c: char| c.is_ascii_digit() || c == '.');
+                assert!(
+                    line.starts_with('#') && line.contains(words.trim()),
+                    "{name}: {heading}: {line}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn rows_and_diagrams_of_model_views_name_their_element() {
+    let (dir, workspace) = fixture_copy("model");
+    let report = review(&workspace, &workspace.targets[0].id);
+    assert!(!report.has_errors(), "{report:?}");
+    let html = fs::read_to_string(dir.path().join(".puzzle/spec/review.html")).unwrap();
+    let page = puzzle_html::page_text(&html).unwrap();
+    let element = |needle: &str| -> Vec<(String, String)> {
+        page.blocks
+            .iter()
+            .filter(|b| String::from_utf16_lossy(&page.text[b.start..b.end]).contains(needle))
+            .filter_map(|b| b.element.clone())
+            .collect()
+    };
+    // The I/O map of U1: the row of a pin stands for the component.
+    let of_pin = element("IO4");
+    assert!(
+        of_pin
+            .iter()
+            .any(|(id, source)| id == "main.U1" && source.starts_with("model/hardware.yaml:")),
+        "{of_pin:?}"
+    );
+    // The block diagram is a figure without text.
+    assert!(html.contains("<figure"));
+    assert!(
+        page.blocks
+            .iter()
+            .any(|b| b.element.as_ref().is_some_and(|(id, _)| id == "main")),
+    );
+}
+
+#[test]
+fn clean_without_targets_keeps_the_review_comments() {
+    let f = Fixture::new("");
+    f.build_html();
+    f.write(".puzzle/_review/a.json", "{}");
+    assert!(clean(&f.workspace(), None).is_empty());
+    assert!(f.exists(".puzzle/_review/a.json"));
+    assert!(!f.exists(".puzzle/a"));
+    assert!(!f.exists(".puzzle/cache"));
 }

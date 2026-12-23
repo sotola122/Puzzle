@@ -55,6 +55,8 @@ pub enum Command {
     Clean(TargetsArgs),
     /// Rebuild on change and serve a preview
     Watch(WatchArgs),
+    /// Read a document in the browser and comment on it
+    Review(ReviewArgs),
     /// Build the PDF and check it
     Verify(TargetsArgs),
     /// Format the Markdown sources
@@ -109,6 +111,76 @@ pub struct WatchArgs {
     /// Port of the preview server (default: `[preview] port`)
     #[arg(long, value_name = "N")]
     pub port: Option<u16>,
+}
+
+#[derive(Debug, Args)]
+#[command(args_conflicts_with_subcommands = true)]
+pub struct ReviewArgs {
+    #[command(subcommand)]
+    pub command: Option<ReviewCommand>,
+
+    #[command(flatten)]
+    pub serve: ReviewServeArgs,
+}
+
+#[derive(Debug, Args)]
+pub struct ReviewServeArgs {
+    /// Target to review. Optional when the workspace has one enabled target
+    #[arg(long = "target", value_name = "ID")]
+    pub target: Option<String>,
+
+    /// Port of the server (default: `[preview] port`, or a free one when it is in use)
+    #[arg(long, value_name = "N")]
+    pub port: Option<u16>,
+
+    /// Do not open the browser
+    #[arg(long)]
+    pub no_open: bool,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum ReviewCommand {
+    /// List the comments that were sent and are not resolved
+    List(ReviewListArgs),
+    /// Answer a comment
+    Reply {
+        /// The comment, as `list` shows it: <target>/<number>
+        id: String,
+        /// The answer; `-` reads it from standard input
+        text: String,
+    },
+    /// Wait until a comment needs an answer
+    Wait(ReviewWaitArgs),
+}
+
+#[derive(Debug, Args)]
+pub struct ReviewListArgs {
+    /// Target whose comments to list; repeat for several. Default: every enabled target
+    #[arg(long = "target", value_name = "ID")]
+    pub targets: Vec<String>,
+
+    /// List the resolved comments too
+    #[arg(long)]
+    pub all: bool,
+
+    /// Print JSON
+    #[arg(long)]
+    pub json: bool,
+}
+
+#[derive(Debug, Args)]
+pub struct ReviewWaitArgs {
+    /// Target whose comments to wait for; repeat for several. Default: every enabled target
+    #[arg(long = "target", value_name = "ID")]
+    pub targets: Vec<String>,
+
+    /// Give up after this many seconds, with an empty list
+    #[arg(long, value_name = "SECONDS", default_value_t = 60)]
+    pub timeout: u64,
+
+    /// Print JSON
+    #[arg(long)]
+    pub json: bool,
 }
 
 #[derive(Debug, Args)]

@@ -429,13 +429,13 @@
       queue: Promise.resolve(true),
       /** Sends what is written and not saved yet. One request at a time, so that the last
        * one is the last one. Gives whether all of it is saved. */
-      save(keepalive = false) {
+      save() {
         clearTimeout(editor.timer);
         editor.queue = editor.queue.then(async () => {
           const value = area.value;
           if (value === editor.saved) return true;
           try {
-            await call('PUT', `/review/comments/${id}/draft`, { body: value }, keepalive);
+            await call('PUT', `/review/comments/${id}/draft`, { body: value });
             editor.saved = value;
             failed.hidden = true;
             return true;
@@ -507,8 +507,13 @@
     return saved.every(Boolean);
   }
 
+  // The page goes away before a request that is still running ends, and takes the queue with
+  // it, so what is not saved is sent at once.
   addEventListener('pagehide', () => {
-    for (const editor of editors.values()) editor.save(true);
+    for (const [id, { area, saved }] of editors) {
+      if (area.value === saved) continue;
+      call('PUT', `/review/comments/${id}/draft`, { body: area.value }, true).catch(() => {});
+    }
   });
 
   // ---- New versions of the document ----

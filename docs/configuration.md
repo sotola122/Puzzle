@@ -211,7 +211,7 @@ For `puzzle lint`; see [Linting](lint.md).
 
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `dir` | path | `.puzzle/_review` | Where the comments of [`puzzle review`](review.md) are kept, one JSON file for each target |
+| `dir` | path | `.puzzle/_review` | Where the comments of [`puzzle review`](review.md) are kept, one JSON file for each target. Not another place in `.puzzle/`, which `puzzle clean` empties |
 
 ### `[tools]`
 

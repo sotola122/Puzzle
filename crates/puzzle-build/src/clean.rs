@@ -31,20 +31,20 @@ pub fn clean(workspace: &Workspace, targets: Option<&[String]>) -> Diagnostics {
         remove_target(workspace, target, &mut diagnostics);
     }
     if names.is_none() {
-        remove_work(&puzzle, &workspace.review.dir, &mut diagnostics);
+        remove_work(&puzzle, &mut diagnostics);
     }
     diagnostics
 }
 
 /// Removes what is in `.puzzle/` except the review comments, and then the
 /// directory when that leaves it empty.
-fn remove_work(puzzle: &Path, comments: &Path, diagnostics: &mut Diagnostics) {
+fn remove_work(puzzle: &Path, diagnostics: &mut Diagnostics) {
     let Ok(entries) = fs::read_dir(puzzle) else {
         return;
     };
     for path in entries.flatten().map(|entry| entry.path()) {
-        // The lock files of the comments are always in `_review`.
-        if path.file_name() != Some("_review".as_ref()) && !comments.starts_with(&path) {
+        // `[review] dir` cannot be anywhere else in here.
+        if path.file_name() != Some("_review".as_ref()) {
             remove(&path, diagnostics);
         }
     }

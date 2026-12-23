@@ -712,6 +712,17 @@ pub(crate) fn is_workspace_relative(value: &str) -> bool {
         && (slashed.len() < 2 || slashed.as_bytes()[1] != b':')
 }
 
+/// True for a path in `.puzzle/` that `puzzle clean` removes: everything but `_review`.
+fn is_cleaned(value: &str) -> bool {
+    let slashed = value.replace('\\', "/");
+    let mut parts = slashed.split('/').filter(|p| !matches!(*p, "" | "."));
+    // The file system may not tell letter cases apart.
+    parts
+        .next()
+        .is_some_and(|p| p.eq_ignore_ascii_case(".puzzle"))
+        && parts.next() != Some("_review")
+}
+
 fn check_depth(problems: &mut Vec<String>, key: &str, depth: u8) {
     if !(1..=5).contains(&depth) {
         problems.push(format!("{key} must be between 1 and 5, got {depth}"));
@@ -828,6 +839,11 @@ impl Profile {
         if !is_workspace_relative(&self.review.dir) {
             problems.push(format!(
                 "review.dir must be a relative path inside the workspace, got \"{}\"",
+                self.review.dir
+            ));
+        } else if is_cleaned(&self.review.dir) {
+            problems.push(format!(
+                "review.dir must not be in .puzzle/ outside .puzzle/_review, because `puzzle clean` removes it, got \"{}\"",
                 self.review.dir
             ));
         }
@@ -1044,6 +1060,8 @@ drawio = ["flatpak", "run", "com.jgraph.drawio.desktop"]
             ("[tables]\nmultiline-cell = 0", "tables.multiline-cell"),
             ("[preview]\nport = 0", "preview.port"),
             ("[review]\ndir = \"../reviews\"", "review.dir"),
+            ("[review]\ndir = \".puzzle\"", "review.dir"),
+            ("[review]\ndir = \"./.puzzle/spec\"", "review.dir"),
             ("[fonts]\nbody = []", "fonts.body"),
             ("[tools]\ndrawio = []", "tools.drawio"),
             ("[lint]\nallow = [\"a\", \"\"]", "lint.allow[1]"),

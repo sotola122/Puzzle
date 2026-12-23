@@ -403,14 +403,23 @@ async fn a_change_of_the_comments_reaches_the_page_without_a_build() {
         assert_eq!(next_event(&mut events).await.0, "review");
     }
 
+    // The watcher can still report the files `start_with` wrote, as a change of its own.
+    let quiet = SETTLE + Duration::from_millis(500);
+    let mut builds = 0;
+    while builds != running.fake.builds.load(Ordering::SeqCst) {
+        builds = running.fake.builds.load(Ordering::SeqCst);
+        tokio::time::sleep(quiet).await;
+    }
+
+    // A new stream has no event of the time before.
+    let mut events = running.events().await;
     let root = running.path("");
     Store::new(&root, &root.join("reviews"), "docs")
         .update(|r| r.add(None, 1))
         .unwrap();
-    while !running.get("/review").await.contains(r#""turn":"draft""#) {
-        assert_eq!(next_event(&mut events).await.0, "review");
-    }
-    tokio::time::sleep(SETTLE + Duration::from_millis(500)).await;
-    assert_eq!(running.fake.builds.load(Ordering::SeqCst), 1);
+    while next_event(&mut events).await.0 != "review" {}
+    assert!(running.get("/review").await.contains(r#""turn":"draft""#));
+    tokio::time::sleep(quiet).await;
+    assert_eq!(running.fake.builds.load(Ordering::SeqCst), builds);
     running.stop().await;
 }

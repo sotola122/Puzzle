@@ -173,7 +173,7 @@ pub struct BrokenLink {
     pub id: String,
     /// The ID of the heading that was probably meant.
     pub suggestion: Option<String>,
-    /// Where the link starts in the original file, when known. The column counts bytes.
+    /// Where the link starts in the original file, when known. The column counts characters.
     pub span: Option<Span>,
 }
 

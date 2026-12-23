@@ -35,16 +35,18 @@ impl LineIndex {
 }
 
 impl LineIndex {
-    /// The byte offset of a 1-based line and byte column, kept inside the line.
+    /// The byte offset of a 1-based line and column in characters, kept inside
+    /// the line.
     pub(crate) fn offset(&self, src: &str, line: u32, column: u32) -> usize {
         let line = (line.max(1) as usize - 1).min(self.starts.len() - 1);
         let start = self.starts[line];
-        let end = src[start..].find('\n').map_or(src.len(), |n| start + n);
-        let mut offset = (start + column.max(1) as usize - 1).min(end);
-        while !src.is_char_boundary(offset) {
-            offset -= 1;
-        }
-        offset
+        let text = src[start..].lines().next().unwrap_or_default();
+        let before = column.max(1) as usize - 1;
+        start
+            + text
+                .char_indices()
+                .nth(before)
+                .map_or(text.len(), |(i, _)| i)
     }
 }
 

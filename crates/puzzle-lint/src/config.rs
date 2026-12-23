@@ -34,7 +34,7 @@ pub struct BrokenHeading {
     pub id: String,
     /// The heading ID that was probably meant.
     pub suggestion: Option<String>,
-    /// Where the link is, 1-based, the column in bytes. Used when the link is
+    /// Where the link is, 1-based, the column in characters. Used when the link is
     /// not written as `[text](#id)`.
     pub line: u32,
     pub column: u32,

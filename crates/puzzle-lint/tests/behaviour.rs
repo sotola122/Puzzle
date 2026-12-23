@@ -817,7 +817,7 @@ fn links_that_lead_nowhere() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("a.md");
     std::fs::write(dir.path().join("b c.md"), "").unwrap();
-    let text = "[1](b%20c.md#x) [2](missing.md?q#y) [3](/abs.md) [4](mailto:a@example.com) [5](#gone)\n\n[include](gone.md)\n\n[6][r] https://dead.example/#top\n\n[r]: other.md\n";
+    let text = "[1](b%20c.md#x) [2](missing.md?q#y) [3](/abs.md) [4](mailto:a@example.com) [5](#gone)\n\n[include](gone.md)\n\n[6][r] https://dead.example/#top\n\n[r]: other.md\n\n[7](%2F)\n\n語 [8][r] [9](#gone)\n";
     std::fs::write(&path, text).unwrap();
     let broken = |id: &str, suggestion: Option<&str>, line| BrokenHeading {
         id: id.into(),
@@ -829,7 +829,19 @@ fn links_that_lead_nowhere() {
         presets: vec![Preset::Links],
         broken_headings: [(
             path.clone(),
-            vec![broken("gone", Some("1-gone"), 1), broken("by-ref", None, 5)],
+            vec![
+                broken("gone", Some("1-gone"), 1),
+                broken("by-ref", None, 5),
+                // The same target again, as `[8][ref]` in another line would be.
+                BrokenHeading {
+                    column: 3,
+                    ..broken("gone", None, 11)
+                },
+                BrokenHeading {
+                    column: 3,
+                    ..broken("other", None, 11)
+                },
+            ],
         )]
         .into(),
         dead_urls: [(
@@ -856,9 +868,12 @@ fn links_that_lead_nowhere() {
             "5:1 links/link-heading: link target `#by-ref` does not exist",
             "5:8 links/link-url: https://dead.example/ did not answer: HTTP 503",
             "7:1 links/link-file: link target `other.md` does not exist",
+            "9:1 links/link-file: link target `%2F` does not exist",
+            "11:3 links/link-heading: link target `#other` does not exist",
+            "11:10 links/link-heading: link target `#gone` does not exist; did you mean `#1-gone`?",
         ]
     );
-    assert_eq!(report.error_count(), 4);
+    assert_eq!(report.error_count(), 7);
     assert_eq!(
         puzzle_lint::external_urls(&[path])
             .into_iter()

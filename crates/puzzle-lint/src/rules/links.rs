@@ -70,19 +70,22 @@ impl Rule for LinkHeading {
                 fix: None,
             }
         };
+        let lines = LineIndex::new(ctx.doc.src);
         let mut found = HashSet::new();
         for node in ctx.doc.nodes.iter().filter(|n| n.kind == Kind::Link) {
             let id = node.url.as_deref().and_then(|url| url.strip_prefix('#'));
             if let Some(heading) = broken.iter().find(|b| Some(b.id.as_str()) == id) {
-                found.insert(heading.id.as_str());
+                let (line, _) = lines.position(ctx.doc.src, node.start);
+                found.insert((heading.id.as_str(), line));
                 out.push(violation(node.start, heading));
             }
         }
         // Links this tree has no `Link` for, such as `[text][ref]`.
-        let lines = LineIndex::new(ctx.doc.src);
-        for heading in broken.iter().filter(|b| !found.contains(b.id.as_str())) {
-            let index = lines.offset(ctx.doc.src, heading.line, heading.column);
-            out.push(violation(index, heading));
+        for heading in broken {
+            if !found.contains(&(heading.id.as_str(), heading.line)) {
+                let index = lines.offset(ctx.doc.src, heading.line, heading.column);
+                out.push(violation(index, heading));
+            }
         }
     }
 }
@@ -131,7 +134,9 @@ impl Rule for LinkFile {
                 continue;
             }
             let file = percent_decode_str(written).decode_utf8_lossy();
-            if !dir.join(Path::new(file.as_ref())).exists() {
+            let file = Path::new(file.as_ref());
+            // `%2Fetc` is not a path from the root, which `join` would make it.
+            if file.has_root() || !dir.join(file).exists() {
                 out.push(Violation {
                     index: node.start,
                     message: format!("link target `{written}` does not exist"),

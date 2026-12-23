@@ -1302,6 +1302,19 @@ mod lint {
     }
 
     #[test]
+    fn a_reference_link_is_reported_where_it_is() {
+        let ws = Workspace::init();
+        ws.write(
+            "docs/src/index.md",
+            "# Title\n\n[inline](#gone)\n\n前文 [ref][q]\n\n[q]: #gone\n",
+        );
+        let shown = stdout(&ws.run(&["lint"]));
+        assert!(shown.contains("3:1 "), "{shown}");
+        assert!(shown.contains("5:4 "), "{shown}");
+        assert!(shown.contains("2 problems"), "{shown}");
+    }
+
+    #[test]
     fn json_of_a_disabled_lint_is_empty() {
         let ws = Workspace::init();
         ws.write("docs/src/index.md", FLAWED);

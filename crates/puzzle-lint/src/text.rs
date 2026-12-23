@@ -34,6 +34,20 @@ impl LineIndex {
     }
 }
 
+impl LineIndex {
+    /// The byte offset of a 1-based line and byte column, kept inside the line.
+    pub(crate) fn offset(&self, src: &str, line: u32, column: u32) -> usize {
+        let line = (line.max(1) as usize - 1).min(self.starts.len() - 1);
+        let start = self.starts[line];
+        let end = src[start..].find('\n').map_or(src.len(), |n| start + n);
+        let mut offset = (start + column.max(1) as usize - 1).min(end);
+        while !src.is_char_boundary(offset) {
+            offset -= 1;
+        }
+        offset
+    }
+}
+
 /// Start of the character that ends at `pos`, or 0.
 pub(crate) fn prev_char_start(src: &str, pos: usize) -> usize {
     src[..pos].char_indices().next_back().map_or(0, |(i, _)| i)

@@ -50,25 +50,30 @@ pub(crate) struct Ctx<'a> {
     heading_levels: Vec<u8>,
 }
 
-pub(crate) fn render(
-    doc: &Document,
-    fmt: Format,
-    opts: &RenderOptions,
-    outs: &[FenceOutput],
-) -> Body {
+/// The IDs of all headings, which `#id` links can point at.
+pub(crate) fn heading_ids(doc: &Document) -> HashSet<String> {
     let mut ids = HashSet::new();
     query_blocks(&doc.blocks, |b| {
         if let Block::Header(h) = b {
             ids.insert(h.1.id.to_string());
         }
     });
+    ids
+}
+
+pub(crate) fn render(
+    doc: &Document,
+    fmt: Format,
+    opts: &RenderOptions,
+    outs: &[FenceOutput],
+) -> Body {
     let mut cx = Ctx {
         fmt,
         opts,
         doc,
         outs,
         diags: Diagnostics::new(),
-        ids,
+        ids: heading_ids(doc),
         locator: Locator::new(&doc.text, &doc.map),
         toc_heading: false,
         extra_h1: false,

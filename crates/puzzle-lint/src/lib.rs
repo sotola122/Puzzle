@@ -1,9 +1,14 @@
-//! Japanese prose lint: the 35 rules of the design. The `ja-spacing` rules,
-//! `prh` and `validate-section-refs` need nothing else. Of the
+//! Prose lint: the 35 Japanese rules of textlint and md-docs, three English
+//! rules, forbidden words and broken links. The `ja-spacing` rules, `prh` and
+//! `validate-section-refs` need nothing else. Of the
 //! `ja-technical-writing` rules, `max-ten` and the rules that read parts of
 //! speech need a morphological analysis dictionary: a `vibrato`-compiled
 //! IPADIC named in [`LintConfig::dictionary`]. Without it, enabling one is an
 //! `E_LINT_DICTIONARY` error that names the rules.
+//!
+//! Whether a heading exists and whether a URL answers is not known from one
+//! file, so the caller finds out and passes [`LintConfig::broken_headings`]
+//! and [`LintConfig::dead_urls`].
 //!
 //! ```
 //! use puzzle_lint::{LintConfig, Preset, lint_text};
@@ -31,11 +36,13 @@ mod sentence;
 mod sentence_english;
 mod strsrc;
 mod stylish;
+mod suppress;
 mod text;
 
-pub use config::{LintConfig, Preset, RuleSetting};
+pub use config::{BrokenHeading, DeadUrl, Forbid, LintConfig, Preset, RuleSetting};
 pub use linter::{Linter, lint};
 pub use report::{FileReport, LintReport, Message};
+pub use rules::external_urls;
 pub use stylish::stylish;
 
 use std::path::Path;

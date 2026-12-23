@@ -49,7 +49,7 @@ logo = "config/assets/logo.svg"
 # watermark = "Draft"
 
 [lint]
-presets = ["ja-spacing"]
+presets = ["ja-spacing", "links"]
 ```
 
 The document starts at `<root>/src/index.md`. Long documents are split into several files that `index.md` pulls in with `[include](path)` lines; see [Writing documents](writing.md).

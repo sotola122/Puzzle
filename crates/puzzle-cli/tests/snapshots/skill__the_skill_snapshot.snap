@@ -29,7 +29,7 @@ Leave out `--target` to take every enabled target.
 1. Find the target: read `build-targets.toml`. Done when you hold its `id` and the files under `<root>/src/` to edit.
 2. Edit the sources. Write headings without numbers and start included files at H2.
 3. `puzzle format --target <id>`. It rewrites each source into one canonical form, so expect a diff beyond your edit: table columns re-aligned, blank lines normalised, `*em*` as `_em_`, `__b__` as `**b**`, Setext headings as `#` headings, trailing spaces dropped, CRLF as LF, bullets set to `[format] list-marker`, ordered lists renumbered, and section numbers written. Code blocks, front matter and HTML blocks stay as written. Done when it exits 0.
-4. `puzzle lint --target <id>`. It checks Japanese prose; `--fix` repairs what it can. Done when it exits 0.
+4. `puzzle lint --target <id>`. It checks the prose and the links; `--fix` repairs what it can, and `--json` prints the findings as JSON. Done when it exits 0.
 5. `puzzle build --target <id> --format all`. Diagnostics print on stderr as `file:line:column [CODE] message`, and a target with an error writes no output. Done when it exits 0 and every warning is fixed or reported to the user as not yours.
 6. `puzzle verify --target <id>`. It rebuilds the PDF and checks it, including at least two pages. Done when it exits 0.
 7. Finish when `puzzle format --target <id> --check` and `puzzle lint --target <id>` exit 0 on the final sources.
@@ -70,6 +70,6 @@ Print a page when its condition holds:
 - `puzzle --skill configuration`: setting a profile key or an overlay, or fixing an `E_CONFIG_*` diagnostic.
 - `puzzle --skill commands`: options, exit codes or the exact behaviour of a command.
 - `puzzle --skill themes`: choosing a design, colour theme, cover or component style.
-- `puzzle --skill lint`: choosing lint rules or dictionaries, or reading a lint finding.
+- `puzzle --skill lint`: choosing lint rules, allowed or forbidden words or dictionaries, switching a rule off for a file or a line, or reading a lint finding.
 - `puzzle --skill model`: writing data under `model/` or a `model` fence, or fixing an `E_MODEL_*` diagnostic.
 - `puzzle --skill migrating`: an `E_CONFIG_VERSION` diagnostic or a version 1 profile; run `puzzle migrate --dry-run` first.

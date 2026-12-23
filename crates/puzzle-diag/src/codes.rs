@@ -28,6 +28,7 @@ pub const E_DSL_FILE_NOT_FOUND: &str = "E_DSL_FILE_NOT_FOUND";
 pub const E_PDF_COMPILE: &str = "E_PDF_COMPILE";
 pub const E_HTML_RENDER: &str = "E_HTML_RENDER";
 pub const E_TOOL_DRAWIO: &str = "E_TOOL_DRAWIO";
+pub const E_TOOL_CURL: &str = "E_TOOL_CURL";
 pub const E_LINT_FAILURE: &str = "E_LINT_FAILURE";
 pub const E_LINT_DICTIONARY: &str = "E_LINT_DICTIONARY";
 pub const E_FORMAT_CHECK: &str = "E_FORMAT_CHECK";

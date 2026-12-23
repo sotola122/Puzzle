@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 use puzzle_diag::{Diagnostic, Diagnostics, codes};
 
 use crate::profile::{
-    LintPreset, ListMarker, OVERLAY_SECTIONS, OverlayShape, PROFILE_VERSION, Preview, Profile,
-    RuleSetting, Tools,
+    ForbidRule, LintOverride, LintPreset, ListMarker, OVERLAY_SECTIONS, OverlayShape,
+    PROFILE_VERSION, Preview, Profile, RuleSetting, Tools,
 };
 use crate::targets::{self, TargetDef};
 use crate::{dotenv, normalize_lexically, parse_table, toml_diagnostic};
@@ -61,6 +61,9 @@ pub struct LintSettings {
     pub prh: Vec<PathBuf>,
     pub dictionary: Option<PathBuf>,
     pub rules: BTreeMap<String, RuleSetting>,
+    pub allow: Vec<String>,
+    pub forbid: Vec<ForbidRule>,
+    pub overrides: Vec<LintOverride>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -206,6 +209,9 @@ pub fn load(root: &Path, env: &Env) -> Result<Workspace, Diagnostics> {
             prh: p.lint.prh.clone(),
             dictionary: p.lint.dictionary.clone(),
             rules: p.lint.rules.clone(),
+            allow: p.lint.allow.clone(),
+            forbid: p.lint.forbid.clone(),
+            overrides: p.lint.overrides.clone(),
         },
         preview: p.preview,
         tools,

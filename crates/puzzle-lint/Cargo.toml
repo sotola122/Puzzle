@@ -11,10 +11,12 @@ publish.workspace = true
 puzzle-diag.workspace = true
 fancy-regex = "0.16.2"
 markdown = "=1.0.0"
+percent-encoding = "2.3.2"
 regex = "1.13.2"
 serde_json = "1.0.154"
 serde-saphyr = "2.2.0"
 ruzstd = "0.9.1"
+spellbook = "0.4.2"
 unicode-normalization = "0.1.26"
 unicode-width = "0.2.3"
 vibrato = "=0.5.3"

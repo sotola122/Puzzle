@@ -24,7 +24,7 @@ logo = "config/assets/logo.svg"
 # watermark = "Draft"
 
 [lint]
-presets = ["ja-spacing"]
+presets = ["ja-spacing", "links"]
 "#;
 
 const GITIGNORE: &str = ".puzzle/\ndist/\n.env\n";

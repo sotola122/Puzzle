@@ -1176,7 +1176,7 @@ mod lint {
         ws.write(
             "config/build-profile.toml",
             &profile.replace(
-                "presets = [\"ja-spacing\"]",
+                "presets = [\"ja-spacing\", \"links\"]",
                 "presets = [\"ja-technical-writing\"]",
             ),
         );
@@ -1200,6 +1200,170 @@ mod lint {
         );
         let out = ws.run(&["lint"]);
         assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+    }
+
+    /// Appends to `[lint]`, which comes last in the seed profile's `lint` keys.
+    fn configure(ws: &Workspace, keys: &str, tables: &str) {
+        let profile = ws.read("config/build-profile.toml");
+        ws.write(
+            "config/build-profile.toml",
+            &format!(
+                "{}\n{tables}",
+                profile.replace("[lint]\n", &format!("[lint]\n{keys}\n"))
+            ),
+        );
+    }
+
+    /// `path:line rule severity` of each finding, and the summary.
+    fn json_findings(ws: &Workspace, args: &[&str]) -> (i32, Vec<String>, serde_json::Value) {
+        let out = ws.run(&[&["lint", "--json"], args].concat());
+        let report: serde_json::Value = serde_json::from_str(&stdout(&out))
+            .unwrap_or_else(|e| panic!("{e}: {}{}", stdout(&out), stderr(&out)));
+        assert_eq!(report["format"], "puzzle-lint/v1");
+        let mut found = Vec::new();
+        for file in report["files"].as_array().unwrap() {
+            for f in file["findings"].as_array().unwrap() {
+                found.push(format!(
+                    "{}:{} {} {}",
+                    file["path"].as_str().unwrap(),
+                    f["line"],
+                    f["rule"].as_str().unwrap(),
+                    f["severity"].as_str().unwrap()
+                ));
+            }
+        }
+        (code(&out), found, report["summary"].clone())
+    }
+
+    const FORBID: &str = "[[lint.forbid]]\npattern = \"適宜\"\nmessage = \"条件を書く\"\n[[lint.forbid]]\npattern = \"等\"\nmessage = \"並べて書く\"\n";
+
+    #[test]
+    fn json_lists_links_and_forbidden_words() {
+        let ws = Workspace::init();
+        configure(&ws, "allow = [\"同等\"]", FORBID);
+        ws.write(
+            "docs/src/index.md",
+            "# Title\n\n[a](#nope)\n\n[b](missing.md)\n\n適宜確認する。\n\n同等\n",
+        );
+        let (code, found, summary) = json_findings(&ws, &[]);
+        assert_eq!(code, 1);
+        assert_eq!(
+            found,
+            [
+                "docs/src/index.md:3 links/link-heading error",
+                "docs/src/index.md:5 links/link-file error",
+                "docs/src/index.md:7 forbid error",
+            ]
+        );
+        assert_eq!(
+            summary,
+            serde_json::json!({"errors": 3, "warnings": 0, "fixable": 0, "fixed": 0})
+        );
+    }
+
+    #[test]
+    fn a_warning_does_not_fail_and_an_override_switches_a_rule_off() {
+        let ws = Workspace::init();
+        let forbid = FORBID.replace("条件を書く\"", "条件を書く\"\nseverity = \"warning\"");
+        configure(&ws, "", &forbid);
+        ws.write("docs/src/index.md", "# Title\n\n適宜確認する。\n");
+        let (code, found, summary) = json_findings(&ws, &[]);
+        assert_eq!((code, found.len()), (0, 1), "{found:?}");
+        assert_eq!(summary["warnings"], 1);
+
+        configure(
+            &ws,
+            "",
+            "[[lint.overrides]]\nfiles = [\"docs/**/index.md\"]\nrules = { forbid = false }\n",
+        );
+        ws.write("docs/src/other.md", "適宜\n");
+        let (_, found, _) = json_findings(&ws, &[]);
+        assert_eq!(found, ["docs/src/other.md:1 forbid warning"]);
+    }
+
+    #[test]
+    fn heading_links_are_checked_over_the_whole_document() {
+        let ws = Workspace::init();
+        ws.write(
+            "docs/src/index.md",
+            "# Title\n\n[in the part](#12-見出し注)\n\n[include](part.md)\n",
+        );
+        ws.write(
+            "docs/src/part.md",
+            "## 1.2. 見出し（注）\n\ntext\n\n[x](#12-見出し（注）)\n",
+        );
+        let out = ws.run(&["lint"]);
+        assert_eq!(code(&out), 1, "{}{}", stdout(&out), stderr(&out));
+        let shown = stdout(&out);
+        assert!(shown.contains("docs/src/part.md"), "{shown}");
+        assert!(!shown.contains("docs/src/index.md"), "{shown}");
+        assert!(shown.contains("5:1"), "{shown}");
+        assert!(shown.contains("did you mean `#12-見出し注`?"), "{shown}");
+    }
+
+    #[test]
+    fn json_of_a_disabled_lint_is_empty() {
+        let ws = Workspace::init();
+        ws.write("docs/src/index.md", FLAWED);
+        configure(&ws, "enabled = false", "");
+        let (code, found, summary) = json_findings(&ws, &[]);
+        assert_eq!((code, found.len()), (0, 0));
+        assert_eq!(summary["errors"], 0);
+    }
+
+    /// Answers every request with the status in its path (`/404`).
+    fn status_server() -> u16 {
+        use std::io::{BufRead, BufReader, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let mut stream = stream.unwrap();
+                let mut lines = BufReader::new(stream.try_clone().unwrap()).lines();
+                let request = lines.next().unwrap().unwrap();
+                while lines.next().is_some_and(|l| l.is_ok_and(|l| !l.is_empty())) {}
+                let status = request.split(['/', ' ']).nth(2).unwrap().to_owned();
+                let _ = write!(
+                    stream,
+                    "HTTP/1.1 {status} X\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                );
+            }
+        });
+        port
+    }
+
+    #[test]
+    fn external_asks_the_urls() {
+        let ws = Workspace::init();
+        let port = status_server();
+        // A port that was free a moment ago: the connection is refused.
+        let closed = std::net::TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap()
+            .port();
+        let at = |path: &str| format!("[x](http://127.0.0.1:{port}/{path})\n\n");
+        ws.write(
+            "docs/src/index.md",
+            &format!(
+                "# Title\n\n{}{}{}[x](http://127.0.0.1:{closed}/)\n",
+                at("200#top"),
+                at("404"),
+                at("503")
+            ),
+        );
+        let (code, found, _) = json_findings(&ws, &["--external"]);
+        assert_eq!(code, 1);
+        assert_eq!(
+            found,
+            [
+                "docs/src/index.md:5 links/link-url error",
+                "docs/src/index.md:7 links/link-url warning",
+                "docs/src/index.md:9 links/link-url error",
+            ]
+        );
+        let (code, found, _) = json_findings(&ws, &[]);
+        assert_eq!((code, found.len()), (0, 0));
     }
 }
 
@@ -1621,7 +1785,7 @@ mod verify {
             "config/build-profile.toml",
             &profile
                 .replace(
-                    "presets = [\"ja-spacing\"]",
+                    "presets = [\"ja-spacing\", \"links\"]",
                     "presets = [\"ja-technical-writing\"]",
                 )
                 .replace("[fonts]", "[verify]\nlint = true\n\n[fonts]"),

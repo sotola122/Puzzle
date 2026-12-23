@@ -319,7 +319,10 @@ fn init_writes_the_documented_files_and_they_load() {
     assert_eq!(target.id, "docs");
     assert_eq!(
         workspace.lint.presets,
-        [puzzle_config::LintPreset::JaSpacing]
+        [
+            puzzle_config::LintPreset::JaSpacing,
+            puzzle_config::LintPreset::Links
+        ]
     );
     assert_eq!(
         target.profile.document.logo.as_deref(),

@@ -1,8 +1,8 @@
 //! The Markdown reader: two parses, fence numbering and positions.
 
 use puzzle_diag::{Diagnostic, Diagnostics, Span, codes};
-use weavon_ast::walk::walk_blocks_mut;
-use weavon_ast::{Attr, Block, Pandoc};
+use weavon_ast::walk::{query_inlines, walk_blocks_mut};
+use weavon_ast::{Attr, Block, Inline, Pandoc};
 use weavon_core::shared::stringify;
 use weavon_core::{Context, FormatSpec, Reader, ReaderOptions, Sources};
 
@@ -71,8 +71,19 @@ pub(crate) struct HeadingSite {
     pub(crate) source: Option<String>,
 }
 
-/// The AST, its fences and the site of each heading (see [`read`]).
-type Read = (Vec<Block>, Vec<Fence>, Vec<HeadingSite>);
+/// The heading ID a link points at, and where the link starts.
+pub(crate) type HeadingLink = (String, Option<Span>);
+
+/// What [`read`] takes from a text.
+pub(crate) struct Read {
+    /// The AST. Its fences carry their number in [`FENCE_ATTR`].
+    pub(crate) blocks: Vec<Block>,
+    pub(crate) fences: Vec<Fence>,
+    /// One entry for each heading `visit_numbered` finds.
+    pub(crate) heading_sites: Vec<HeadingSite>,
+    /// The `#id` links in document order.
+    pub(crate) links: Vec<HeadingLink>,
+}
 
 /// The heading text as written, from the line and column where the heading starts in
 /// `lines` (the lines of the parsed text). `None` when the lines do not look like a heading.
@@ -142,9 +153,8 @@ fn strip_attributes(s: &str) -> &str {
 /// A first parse with `sourcepos` gives the position of each fence and each heading. The
 /// second parse, without it, is the AST that is kept; its fences get a number in
 /// `FENCE_ATTR`. When the two parses disagree on the number of fences, no fence has a
-/// position. The third value has one entry for each numbered heading of the kept AST, in
-/// document order; a heading the source-position parse cannot be matched with gets a
-/// default site. A heading whose text cannot be cut out of the lines has no `source`.
+/// position. A heading the source-position parse cannot be matched with gets a default
+/// site. A heading whose text cannot be cut out of the lines has no `source`.
 pub(crate) fn read(text: &str, map: &LineMap) -> Result<Read, Diagnostics> {
     let mut with_pos = read_markdown(text, true)?;
     let mut positions: Vec<Option<(u32, u32)>> = Vec::new();
@@ -162,6 +172,19 @@ pub(crate) fn read(text: &str, map: &LineMap) -> Result<Read, Diagnostics> {
                 h.1.get("data-pos").and_then(start_of),
                 stringify(&h.2).to_string(),
             ));
+        }
+    });
+    let mut links: Vec<HeadingLink> = Vec::new();
+    query_inlines(&with_pos.blocks, |i| {
+        if let Inline::Link(link) = i
+            && let Some(id) = link.2.url.strip_prefix('#')
+        {
+            let span = link
+                .0
+                .get("data-pos")
+                .and_then(start_of)
+                .and_then(|(line, column)| map.span(line, column));
+            links.push((id.to_string(), span));
         }
     });
     drop(with_pos);
@@ -195,7 +218,12 @@ pub(crate) fn read(text: &str, map: &LineMap) -> Result<Read, Diagnostics> {
     });
     let lines: Vec<&str> = text.split('\n').collect();
     let heading_sites = align_heading_sites(&heading_entries, &headings, &lines, map);
-    Ok((doc.blocks, fences, heading_sites))
+    Ok(Read {
+        blocks: doc.blocks,
+        fences,
+        heading_sites,
+        links,
+    })
 }
 
 /// Aligns the heading sites of the source-position parse with the headings of the kept
@@ -239,7 +267,7 @@ mod tests {
 
     fn fences(text: &str) -> Vec<Fence> {
         let map = crate::assemble::Assembled::from_text(text).map;
-        read(text, &map).unwrap().1
+        read(text, &map).unwrap().fences
     }
 
     #[test]
@@ -293,7 +321,9 @@ mod tests {
     #[test]
     fn heading_ids_follow_attributes() {
         let map = crate::assemble::Assembled::from_text("").map;
-        let (blocks, _, _) = read("## 概要 {#overview}\n\n## 用語\n", &map).unwrap();
+        let blocks = read("## 概要 {#overview}\n\n## 用語\n", &map)
+            .unwrap()
+            .blocks;
         let ids: Vec<String> = blocks
             .iter()
             .filter_map(|b| match b {

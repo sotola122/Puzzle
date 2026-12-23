@@ -161,6 +161,14 @@ pub struct LintArgs {
     /// Repair the problems that can be repaired
     #[arg(long)]
     pub fix: bool,
+
+    /// Print the findings as JSON
+    #[arg(long)]
+    pub json: bool,
+
+    /// Ask with curl whether the URLs in the sources answer
+    #[arg(long)]
+    pub external: bool,
 }
 
 #[derive(Debug, Args)]

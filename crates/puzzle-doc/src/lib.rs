@@ -18,8 +18,8 @@ pub use assemble::{
     assemble_text, include_lines,
 };
 pub use document::{
-    Body, Break, Document, Fence, FenceOutput, Format, Image, Numbering, Outline, OutlineHeading,
-    Page, RenderOptions, Tables, Toc, parse,
+    Body, Break, BrokenLink, Document, Fence, FenceOutput, Format, Image, Numbering, Outline,
+    OutlineHeading, Page, RenderOptions, Tables, Toc, parse,
 };
 pub use front_matter::{Meta, Revision};
 

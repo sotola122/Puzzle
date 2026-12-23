@@ -9,6 +9,7 @@ mod args;
 mod commands;
 mod ctx;
 mod display;
+mod external;
 mod files;
 mod printer;
 mod skill;

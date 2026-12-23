@@ -1,5 +1,7 @@
 //! `Document` and the options and outputs of `render`.
 
+use std::collections::HashSet;
+
 use puzzle_diag::{Diagnostic, Diagnostics, Span, codes};
 use weavon_ast::Block;
 
@@ -160,6 +162,19 @@ pub struct Document {
     pub(crate) map: LineMap,
     /// The site of each heading in `query_blocks` order; empty when unknown.
     pub(crate) heading_sites: Vec<read::HeadingSite>,
+    /// The `#id` links in document order.
+    pub(crate) links: Vec<read::HeadingLink>,
+}
+
+/// A link to a heading of the document that does not exist.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BrokenLink {
+    /// The link target without `#`.
+    pub id: String,
+    /// The ID of the heading that was probably meant.
+    pub suggestion: Option<String>,
+    /// Where the link starts in the original file, when known. The column counts bytes.
+    pub span: Option<Span>,
 }
 
 /// The title and the headings of a document, as the manuscript numbers them.
@@ -216,7 +231,7 @@ pub fn parse(assembled: &Assembled) -> Result<Document, Diagnostics> {
             }
         }
     }
-    let (blocks, fences, heading_sites) = match read::read(&text, &assembled.map) {
+    let read = match read::read(&text, &assembled.map) {
         Ok(r) => r,
         Err(e) => {
             diags.extend(e);
@@ -226,14 +241,15 @@ pub fn parse(assembled: &Assembled) -> Result<Document, Diagnostics> {
     if diags.has_errors() {
         return Err(diags);
     }
-    meta.title = render::first_title(&blocks);
+    meta.title = render::first_title(&read.blocks);
     Ok(Document {
-        blocks,
-        fences,
+        blocks: read.blocks,
+        fences: read.fences,
         meta,
         text,
         map: assembled.map.clone(),
-        heading_sites,
+        heading_sites: read.heading_sites,
+        links: read.links,
     })
 }
 
@@ -258,6 +274,28 @@ fn mark_page_breaks(lines: &mut [String]) {
             lines[i] = format!("{}{PAGE_BREAK}", " ".repeat(indent));
         }
     }
+}
+
+/// The ID of `ids` that `id` was probably meant to be: the only one with the same letters
+/// and digits, else the only one with the same section number in front (`12-…`).
+fn suggest_id(id: &str, ids: &HashSet<String>) -> Option<String> {
+    fn only<'a>(mut found: impl Iterator<Item = &'a String>) -> Option<String> {
+        let first = found.next()?;
+        found.next().is_none().then(|| first.clone())
+    }
+    fn number(id: &str) -> Option<&str> {
+        let digits = id.split_once('-')?.0;
+        (!digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())).then_some(digits)
+    }
+    let letters = |s: &str| -> String { s.chars().filter(|c| c.is_alphanumeric()).collect() };
+    let key = letters(id);
+    only(ids.iter().filter(|other| letters(other) == key)).or_else(|| {
+        let number_of_id = number(id)?;
+        only(
+            ids.iter()
+                .filter(|other| number(other) == Some(number_of_id)),
+        )
+    })
 }
 
 /// Calls `f` for each block that section numbering walks, in document order: the
@@ -314,6 +352,21 @@ impl Document {
     /// The fences in document order; `html` fences are not listed.
     pub fn fences(&self) -> &[Fence] {
         &self.fences
+    }
+
+    /// The `#id` links that no heading answers to, in document order. The render reports
+    /// the same ones as `W_DOC_LINK_UNRESOLVED`.
+    pub fn broken_links(&self) -> Vec<BrokenLink> {
+        let ids = render::heading_ids(self);
+        self.links
+            .iter()
+            .filter(|(id, _)| !id.is_empty() && !ids.contains(id))
+            .map(|(id, span)| BrokenLink {
+                id: id.clone(),
+                suggestion: suggest_id(id, &ids),
+                span: span.clone(),
+            })
+            .collect()
     }
 
     /// `fences` has one entry for each of `self.fences()`.
@@ -392,6 +445,39 @@ mod tests {
         assert_eq!(d.meta().doc_id.as_deref(), Some("X-1"));
         assert_eq!(d.meta().version.as_deref(), Some("1.0"));
         assert_eq!(d.meta().title, "仕様書 の 題");
+    }
+
+    #[test]
+    fn broken_links_have_positions_and_suggestions() {
+        let d = doc(
+            "# T\n\n## 1.2. 見出し（注）\n\n## 3. Alpha\n\n[ok](#3-alpha) [top](#) [a](#12-見出し（注）)\n\n- see [b](#3-beta) and [c][r]\n\n[r]: #nowhere\n",
+        )
+        .unwrap();
+        let found: Vec<(String, Option<String>, u32)> = d
+            .broken_links()
+            .into_iter()
+            .map(|l| (l.id, l.suggestion, l.span.unwrap().line))
+            .collect();
+        assert_eq!(
+            found,
+            [
+                (
+                    "12-見出し（注）".to_owned(),
+                    Some("12-見出し注".to_owned()),
+                    7
+                ),
+                ("3-beta".to_owned(), Some("3-alpha".to_owned()), 9),
+                ("nowhere".to_owned(), None, 9),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_suggestion_needs_exactly_one_candidate() {
+        let ids = |list: &[&str]| list.iter().map(|s| (*s).to_owned()).collect();
+        assert_eq!(suggest_id("2-x", &ids(&["2-a", "2-b"])), None);
+        assert_eq!(suggest_id("a-b", &ids(&["ab", "a--b"])), None);
+        assert_eq!(suggest_id("x", &ids(&["2-a"])), None);
     }
 
     #[test]

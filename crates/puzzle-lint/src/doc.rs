@@ -28,6 +28,7 @@ pub(crate) enum Kind {
     CodeBlock,
     Definition,
     FootnoteDefinition,
+    TableCell,
     Other,
 }
 
@@ -43,7 +44,7 @@ pub(crate) struct Node {
     /// `InlineCode`, the alternative text of `Image`, the inside of an HTML
     /// comment.
     pub value: Option<String>,
-    /// The target of a `Link`.
+    /// The target of a `Link` or a `Definition`.
     pub url: Option<String>,
 }
 
@@ -154,6 +155,7 @@ fn kind_of(node: &Mdast) -> Kind {
         Mdast::Code(_) => Kind::CodeBlock,
         Mdast::Definition(_) => Kind::Definition,
         Mdast::FootnoteDefinition(_) => Kind::FootnoteDefinition,
+        Mdast::TableCell(_) => Kind::TableCell,
         _ => Kind::Other,
     }
 }
@@ -163,10 +165,12 @@ fn value_of(node: &Mdast) -> Option<String> {
         Mdast::Text(t) => Some(t.value.clone()),
         Mdast::InlineCode(c) => Some(c.value.clone()),
         Mdast::Image(i) => Some(i.alt.clone()),
-        // The text of a comment, which is all an HTML node can give.
+        // The text of a comment, which is all an HTML node can give. The
+        // comments that switch rules off are not part of a sentence.
         Mdast::Html(h) if h.value.starts_with("<!--") => {
             let inner = h.value.strip_prefix("<!--").unwrap_or(&h.value);
-            Some(inner.strip_suffix("-->").unwrap_or(inner).to_string())
+            (!inner.trim_start().starts_with(crate::suppress::PREFIX))
+                .then(|| inner.strip_suffix("-->").unwrap_or(inner).to_string())
         }
         _ => None,
     }
@@ -211,6 +215,7 @@ fn flatten(node: &Mdast, parent: Option<usize>, src: &str, out: &mut Vec<Node>) 
         value: value_of(node),
         url: match node {
             Mdast::Link(l) => Some(l.url.clone()),
+            Mdast::Definition(d) => Some(d.url.clone()),
             _ => None,
         },
     });

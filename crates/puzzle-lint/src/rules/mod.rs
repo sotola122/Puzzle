@@ -1,13 +1,18 @@
 //! The rules. Each reports violations over a parsed document.
 
+use std::path::Path;
+
 use crate::doc::Doc;
 use crate::fixer::Fix;
 use crate::morph::Morph;
 
+mod english;
 mod exclamation;
+mod forbid;
 mod full_width;
 mod half_full;
 mod katakana;
+mod links;
 mod morpheme_dict;
 mod parentheses;
 pub(crate) mod prh;
@@ -18,10 +23,14 @@ mod tw_misc;
 mod tw_pos;
 mod tw_sentence;
 
+pub(crate) use english::{EnArticle, EnRepeatedWord, EnSpelling};
 pub(crate) use exclamation::SpaceAfterMark;
+pub(crate) use forbid::Forbid;
 pub(crate) use full_width::NoSpaceBetweenFullWidth;
 pub(crate) use half_full::HalfAndFullWidth;
 pub(crate) use katakana::KatakanaSpace;
+pub use links::external_urls;
+pub(crate) use links::{LinkFile, LinkHeading, LinkUrl};
 pub(crate) use parentheses::NoSpaceAroundParentheses;
 pub(crate) use section_refs::SectionRefs;
 pub(crate) use space_around::SpaceAround;
@@ -49,6 +58,8 @@ pub(crate) struct Violation {
 /// What a rule is given: the document, and the analyzer when a dictionary is
 /// loaded.
 pub(crate) struct Ctx<'a, 'd, 't> {
+    /// The file; empty for a text without one.
+    pub path: &'a Path,
     pub doc: &'a Doc<'d>,
     pub morph: Option<&'a Morph<'t>>,
 }

@@ -51,15 +51,15 @@ fn serve(version: &'static str, sh: &'static str, ps1: &'static str) -> String {
     base
 }
 
+// Like the real ones, they prefer the other variables.
 const SH: &str = r#"
-test "$PUZZLE_CLI_NO_MODIFY_PATH" = 1 || exit 1
-printf new > "$PUZZLE_CLI_INSTALL_DIR/bin/puzzle.tmp"
-mv "$PUZZLE_CLI_INSTALL_DIR/bin/puzzle.tmp" "$PUZZLE_CLI_INSTALL_DIR/bin/puzzle"
+test -z "$PUZZLE_CLI_INSTALL_DIR$PUZZLE_CLI_DOWNLOAD_URL" || exit 1
+printf new > "$PUZZLE_CLI_UNMANAGED_INSTALL/puzzle"
 "#;
 const PS1: &str = r#"
 $ErrorActionPreference = "Stop"
-if ($env:PUZZLE_CLI_NO_MODIFY_PATH -ne "1") { exit 1 }
-[IO.File]::WriteAllText("$env:PUZZLE_CLI_INSTALL_DIR\bin\puzzle.exe", "new")
+if ($env:PUZZLE_CLI_INSTALL_DIR -or $env:PUZZLE_CLI_DOWNLOAD_URL) { exit 1 }
+[IO.File]::WriteAllText("$env:PUZZLE_CLI_UNMANAGED_INSTALL\puzzle.exe", "new")
 "#;
 
 /// The test binary, where the installer would put it.
@@ -105,6 +105,8 @@ impl Installed {
             .args(args)
             .env("XDG_CONFIG_HOME", config)
             .env("PUZZLE_CLI_INSTALLER_GITHUB_BASE_URL", base)
+            .env("PUZZLE_CLI_INSTALL_DIR", "elsewhere")
+            .env("PUZZLE_CLI_DOWNLOAD_URL", "https://example.invalid")
             .env("NO_PROXY", "127.0.0.1")
             .output()
             .unwrap()
@@ -112,6 +114,16 @@ impl Installed {
 
     fn is_replaced(&self) -> bool {
         fs::metadata(self.puzzle()).unwrap().len() == 3
+    }
+
+    /// The files next to the binary.
+    fn others(&self) -> Vec<String> {
+        fs::read_dir(self.dir.path().join("bin"))
+            .unwrap()
+            .map(|entry| entry.unwrap())
+            .filter(|entry| entry.path() != self.puzzle())
+            .map(|entry| entry.file_name().into_string().unwrap())
+            .collect()
     }
 }
 
@@ -126,10 +138,19 @@ fn stderr(output: &Output) -> String {
 #[test]
 fn a_newer_release_replaces_the_binary() {
     let installed = Installed::with_receipt();
+    let interrupted = installed.puzzle().with_file_name(".puzzle-update-abc");
+    fs::create_dir(&interrupted).unwrap();
+    fs::write(interrupted.join("part"), "").unwrap();
+    let earlier = installed.puzzle().with_file_name(".puzzle-update-1.old");
+    fs::write(&earlier, "").unwrap();
     let output = installed.update(&serve("999.0.0", SH, PS1), &[]);
     assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
     assert!(stdout(&output).contains("puzzle is now 999.0.0"));
     assert!(installed.is_replaced());
+    // Windows keeps the program that was running.
+    let others = installed.others();
+    assert_eq!(others.len(), usize::from(cfg!(windows)), "{others:?}");
+    assert!(!interrupted.exists() && !earlier.exists());
 }
 
 #[test]
@@ -171,12 +192,25 @@ fn a_binary_the_installer_did_not_put_there_is_left_alone() {
 }
 
 #[test]
-fn a_failed_installer_leaves_the_binary_in_place() {
+fn a_failed_installer_changes_nothing_and_shows_what_it_said() {
     let installed = Installed::with_receipt();
-    let output = installed.update(&serve("999.0.0", "exit 3", "exit 3"), &[]);
-    assert_eq!(output.status.code(), Some(1));
-    assert!(stderr(&output).contains("[E_UPDATE_FAILURE] the installer failed"));
-    assert!(!installed.is_replaced());
+    let failing = [
+        // It fails after it wrote the binary, and without writing one.
+        (
+            r#"printf new > "$PUZZLE_CLI_UNMANAGED_INSTALL/puzzle"; echo no space; exit 3"#,
+            r#"[IO.File]::WriteAllText("$env:PUZZLE_CLI_UNMANAGED_INSTALL\puzzle.exe", "new"); Write-Output "no space"; exit 3"#,
+            "no space",
+        ),
+        ("exit 0", "exit 0", "cannot replace"),
+    ];
+    for (sh, ps1, said) in failing {
+        let output = installed.update(&serve("999.0.0", sh, ps1), &[]);
+        assert_eq!(output.status.code(), Some(1));
+        assert!(stderr(&output).contains("[E_UPDATE_FAILURE]"));
+        assert!(stderr(&output).contains(said), "{}", stderr(&output));
+        assert!(!installed.is_replaced());
+        assert_eq!(installed.others(), [] as [String; 0]);
+    }
 }
 
 #[test]

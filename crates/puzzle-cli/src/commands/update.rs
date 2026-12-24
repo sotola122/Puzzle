@@ -1,10 +1,10 @@
-//! `puzzle update`: runs the installer script of the latest release again, for
-//! the place this binary is in.
+//! `puzzle update`: lets the installer script of the latest release put the new
+//! binary in a temporary directory, and swaps it with this one.
 
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode, Stdio};
+use std::process::{Command, ExitCode};
 
 use puzzle_diag::{Diagnostic, Diagnostics, codes};
 use semver::Version;
@@ -22,6 +22,8 @@ const INSTALLER: &str = if cfg!(windows) {
 } else {
     "puzzle-cli-installer.sh"
 };
+/// How the names of the files start that an update puts next to `puzzle`.
+const TEMPORARY: &str = ".puzzle-update-";
 
 pub fn run(ctx: &Ctx, args: &UpdateArgs) -> ExitCode {
     match update(ctx, args) {
@@ -49,16 +51,13 @@ fn update(ctx: &Ctx, args: &UpdateArgs) -> Result<ExitCode, Diagnostic> {
         return Ok(ExitCode::from(EXIT_FAILURE));
     }
 
-    let prefix = install_prefix(ctx.environment.install_receipt.as_deref())?;
-    let dir = tempfile::tempdir()
-        .map_err(|e| failure(format!("cannot make a temporary directory: {e}")))?;
-    let script = dir.path().join(INSTALLER);
-    let url = format!("{releases}/download/v{latest}/{INSTALLER}");
-    curl(&url, |curl| curl.arg("--output").arg(&script))?;
-
+    let puzzle = installed_binary(ctx.environment.install_receipt.as_deref())?;
     ctx.printer
         .info(format!("updating puzzle {current} to {latest}"));
-    install(&script, &prefix, ctx.printer.quiet)?;
+    replace(
+        &puzzle,
+        &format!("{releases}/download/v{latest}/{INSTALLER}"),
+    )?;
     ctx.printer.info(format!("puzzle is now {latest}"));
     Ok(ExitCode::SUCCESS)
 }
@@ -101,17 +100,19 @@ fn curl(url: &str, args: impl FnOnce(&mut Command) -> &mut Command) -> Result<St
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
-/// The directory the installer put `bin/puzzle` in, when that is the binary
-/// that is running.
-fn install_prefix(receipt: Option<&Path>) -> Result<PathBuf, Diagnostic> {
+/// The running binary, when it is the one the installer script put in place.
+fn installed_binary(receipt: Option<&Path>) -> Result<PathBuf, Diagnostic> {
     let running = std::env::current_exe()
         .and_then(fs::canonicalize)
         .map_err(|e| failure(format!("cannot tell where this puzzle is: {e}")))?;
     receipt
         .and_then(|path| fs::read(path).ok())
         .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
-        .and_then(|receipt| receipt["install_prefix"].as_str().map(PathBuf::from))
-        .filter(|prefix| fs::canonicalize(binary(prefix)).is_ok_and(|path| path == running))
+        .and_then(|receipt| {
+            let prefix = Path::new(receipt["install_prefix"].as_str()?);
+            Some(prefix.join("bin").join(binary_name()))
+        })
+        .filter(|path| fs::canonicalize(path).is_ok_and(|path| path == running))
         .ok_or_else(|| {
             Diagnostic::new(
                 codes::E_UPDATE_UNMANAGED,
@@ -126,13 +127,27 @@ fn install_prefix(receipt: Option<&Path>) -> Result<PathBuf, Diagnostic> {
         })
 }
 
-fn binary(prefix: &Path) -> PathBuf {
-    prefix
-        .join("bin")
-        .join(format!("puzzle{}", std::env::consts::EXE_SUFFIX))
+fn binary_name() -> String {
+    format!("puzzle{}", std::env::consts::EXE_SUFFIX)
 }
 
-fn install(script: &Path, prefix: &Path, quiet: bool) -> Result<(), Diagnostic> {
+/// `puzzle` stays as it is until the new binary is complete.
+fn replace(puzzle: &Path, installer: &str) -> Result<(), Diagnostic> {
+    let cannot = |e: io::Error| failure(format!("cannot replace {}: {e}", puzzle.display()));
+    let bin = puzzle.with_file_name("");
+    remove_leftovers(&bin).map_err(cannot)?;
+    // Next to `puzzle`, so that the swap is a rename.
+    let dir = tempfile::Builder::new()
+        .prefix(TEMPORARY)
+        .tempdir_in(&bin)
+        .map_err(cannot)?;
+    let script = dir.path().join(INSTALLER);
+    curl(installer, |curl| curl.arg("--output").arg(&script))?;
+    run_installer(&script, dir.path())?;
+    swap(&dir.path().join(binary_name()), puzzle).map_err(cannot)
+}
+
+fn run_installer(script: &Path, dir: &Path) -> Result<(), Diagnostic> {
     let mut installer = if cfg!(windows) {
         let mut powershell = Command::new("powershell");
         powershell
@@ -143,50 +158,56 @@ fn install(script: &Path, prefix: &Path, quiet: bool) -> Result<(), Diagnostic> 
     } else {
         Command::new("sh")
     };
-    installer
-        .arg(script)
-        .env("PUZZLE_CLI_INSTALL_DIR", prefix)
-        // The first installation has done it, or was told not to.
-        .env("PUZZLE_CLI_NO_MODIFY_PATH", "1");
-    if quiet {
-        installer
-            .env("PUZZLE_CLI_PRINT_QUIET", "1")
-            .stdout(Stdio::null());
+    // These win over the directory below, or over the release that was looked up.
+    for name in [
+        "PUZZLE_CLI_INSTALL_DIR",
+        "CARGO_DIST_FORCE_INSTALL_DIR",
+        "PUZZLE_CLI_DOWNLOAD_URL",
+        "INSTALLER_DOWNLOAD_URL",
+        "PUZZLE_CLI_INSTALLER_GHE_BASE_URL",
+    ] {
+        installer.env_remove(name);
     }
-
-    let puzzle = binary(prefix);
-    let aside = MovedAside::new(&puzzle)
-        .map_err(|e| failure(format!("cannot replace {}: {e}", puzzle.display())))?;
-    let error = match installer.status() {
-        Ok(status) if status.success() => return Ok(()),
-        Ok(status) => failure(format!("the installer failed: {status}")),
-        Err(e) => failure(format!("cannot run the installer: {e}")),
-    };
-    aside
-        .restore()
-        .map_err(|e| failure(format!("cannot put {} back: {e}", puzzle.display())))?;
-    Err(error)
+    let output = installer
+        .arg(script)
+        // Only the binary: no receipt and no change of `PATH`.
+        .env("PUZZLE_CLI_UNMANAGED_INSTALL", dir)
+        .output()
+        .map_err(|e| failure(format!("cannot run the installer: {e}")))?;
+    if output.status.success() {
+        return Ok(());
+    }
+    Err(failure(format!(
+        "the installer failed: {}\n{}{}",
+        output.status,
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr).trim_end()
+    )))
 }
 
-/// Windows does not let a running program be overwritten, but it can be
-/// renamed. The old file stays until the next update, because it cannot be
-/// removed while it runs.
-struct MovedAside<'a>(Option<(&'a Path, PathBuf)>);
-
-impl<'a> MovedAside<'a> {
-    fn new(puzzle: &'a Path) -> io::Result<Self> {
-        if !cfg!(windows) {
-            return Ok(Self(None));
+/// Removes what an interrupted update left, and on Windows the program that
+/// the last update replaced. One that still runs stays.
+fn remove_leftovers(bin: &Path) -> io::Result<()> {
+    for entry in fs::read_dir(bin)?.flatten() {
+        if entry.file_name().to_string_lossy().starts_with(TEMPORARY) {
+            let _ = if entry.path().is_dir() {
+                fs::remove_dir_all(entry.path())
+            } else {
+                fs::remove_file(entry.path())
+            };
         }
-        let old = puzzle.with_extension("exe.old");
-        fs::rename(puzzle, &old)?;
-        Ok(Self(Some((puzzle, old))))
     }
+    Ok(())
+}
 
-    fn restore(self) -> io::Result<()> {
-        self.0
-            .map_or(Ok(()), |(puzzle, old)| fs::rename(old, puzzle))
+fn swap(new: &Path, puzzle: &Path) -> io::Result<()> {
+    if !cfg!(windows) {
+        return fs::rename(new, puzzle);
     }
+    // Windows renames a running program, but does not overwrite or remove it.
+    let old = puzzle.with_file_name(format!("{TEMPORARY}{}.old", std::process::id()));
+    fs::rename(puzzle, &old)?;
+    fs::rename(new, puzzle).or_else(|e| fs::rename(&old, puzzle).and(Err(e)))
 }
 
 fn failure(message: String) -> Diagnostic {

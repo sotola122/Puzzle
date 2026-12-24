@@ -261,12 +261,12 @@ Prints the JSON Schema of `config/build-profile.toml` (the default) or `build-ta
 puzzle update [--check]
 ```
 
-Installs the latest [release](https://github.com/sotola122/Puzzle/releases) in place of this `puzzle`, or says that this is the latest version. It needs no workspace. It gets the installer script of that release with `curl` and runs it for the directory `puzzle` is in; `PATH` is not changed.
+Installs the latest [release](https://github.com/sotola122/Puzzle/releases) in place of this `puzzle`, or says that this is the latest version. It needs no workspace. It gets the installer script of that release with `curl`, lets it put the new program in a temporary directory next to this one, and swaps the two. `PATH` is not changed.
 
 - `--check` says whether there is a newer release and changes nothing. The exit code is 1 when there is one.
 - Only a `puzzle` that an [installer script](install.md#installer-scripts) installed is replaced. Any other is `E_UPDATE_UNMANAGED`: update it with the tool that installed it, for example `mise upgrade github:sotola122/Puzzle`.
-- A failed download or installer is `E_UPDATE_FAILURE`, and the old `puzzle` stays.
-- On Windows the old program stays next to the new one as `puzzle.exe.old`, because a running program cannot be removed. The next update replaces it.
+- A failed download or installer is `E_UPDATE_FAILURE`, and this `puzzle` stays as it was.
+- On Windows the old program stays next to the new one as `.puzzle-update-<number>.old`, because a running program cannot be removed. The next update removes it.
 - `PUZZLE_CLI_INSTALLER_GITHUB_BASE_URL` replaces `https://github.com` for a mirror.
 
 A repository that pins a version, for example in its CI, is not changed.

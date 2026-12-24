@@ -112,7 +112,7 @@
   root.append(document.getElementById('puzzle-review-panel').content.cloneNode(true));
 
   const count = el('span', 'muted');
-  const whole = button('全体へのコメント', '', () => create({}));
+  const whole = button('全体へのコメント', '', () => create(null));
   const submit = button('送信', 'primary', send);
   const close = button('閉じる', '', () => show(false));
   const notices = el('div');
@@ -365,7 +365,7 @@
     show(true);
     let comment;
     try {
-      comment = await call('POST', '/review/comments', selection);
+      comment = await call('POST', '/review/comments', { selection });
     } catch (error) {
       if (error.status === 409) reload();
       else if (error.status === 422) notice('action', '選んだ文字にはコメントを付けられません（長さは2000字まで）');

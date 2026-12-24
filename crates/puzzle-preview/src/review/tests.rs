@@ -90,7 +90,7 @@ fn request(
 }
 
 fn selection(generation: u64) -> Value {
-    json!({"generation": generation, "start": 2, "end": 10, "quote": "送る間隔は60秒"})
+    json!({"selection": {"generation": generation, "start": 2, "end": 10, "quote": "送る間隔は60秒"}})
 }
 
 #[tokio::test]
@@ -170,14 +170,13 @@ async fn a_selection_that_is_not_the_text_of_the_server_is_refused() {
     assert_eq!(post(selection(1)).await.0, StatusCode::CONFLICT);
     // The right build and another text.
     assert_eq!(post(selection(2)).await.0, StatusCode::CONFLICT);
-    let blank = json!({"generation": 2, "start": 3, "end": 3, "quote": ""});
+    let blank = json!({"selection": {"generation": 2, "start": 3, "end": 3, "quote": ""}});
     assert_eq!(post(blank).await.0, StatusCode::UNPROCESSABLE_ENTITY);
-    let outside = json!({"generation": 2, "start": 3, "end": 9000, "quote": "x"});
+    let outside = json!({"selection": {"generation": 2, "start": 3, "end": 9000, "quote": "x"}});
     assert_eq!(post(outside).await.0, StatusCode::UNPROCESSABLE_ENTITY);
-    assert_eq!(
-        post(json!({"start": 1})).await.0,
-        StatusCode::UNPROCESSABLE_ENTITY
-    );
+    for wrong in [json!({"start": 1}), json!({"selection": {"start": 1}})] {
+        assert_eq!(post(wrong).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    }
     assert_eq!(app.state().await["comments"], json!([]));
 
     // A failed build leaves the text, so its page still takes comments.
@@ -185,7 +184,7 @@ async fn a_selection_that_is_not_the_text_of_the_server_is_refused() {
     app.shared
         .publish(&Outcome::failed(failure.into()), app.dir.path());
     let mut body = selection(2);
-    body["quote"] = json!("送る間隔は30秒");
+    body["selection"]["quote"] = json!("送る間隔は30秒");
     assert_eq!(post(body).await.0, StatusCode::CREATED);
 }
 

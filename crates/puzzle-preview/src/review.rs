@@ -265,7 +265,14 @@ async fn read(State(review): App) -> Result<Response, Failure> {
     Ok(no_store(Json(answer)))
 }
 
-/// The selected text, as the page sees it. Nothing at all is the whole document.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NewComment {
+    /// Without one, the comment is on the whole document.
+    selection: Option<Selection>,
+}
+
+/// The selected text, as the page sees it.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Selection {
@@ -277,18 +284,13 @@ struct Selection {
 
 /// Starts a thread. The page has to be of the latest text, and the text at the offsets the one
 /// the reviewer saw; it is loaded again otherwise.
-async fn create(State(review): App, Json(body): Json<Value>) -> Result<Response, Failure> {
+async fn create(
+    State(review): App,
+    Json(NewComment { selection }): Json<NewComment>,
+) -> Result<Response, Failure> {
     let page = review.shared.snapshot().page.clone();
-    let anchor = if body.as_object().is_some_and(serde_json::Map::is_empty) {
-        None
-    } else {
-        let selection: Selection = serde_json::from_value(body)
-            .map_err(|e| Failure(StatusCode::UNPROCESSABLE_ENTITY, e.to_string()))?;
-        Some(anchor(
-            page.as_ref().map(|(g, page)| (*g, &page.text)),
-            &selection,
-        )?)
-    };
+    let text = page.as_ref().map(|(g, page)| (*g, &page.text));
+    let anchor = selection.map(|s| anchor(text, &s)).transpose()?;
     let comment = review
         .change(move |review| {
             let id = review.add(anchor, now());

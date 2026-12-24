@@ -16,7 +16,7 @@ puzzle --skill [TOPIC]
 | [`verify`](#puzzle-verify) | Build the PDF and check it |
 | [`format`](#puzzle-format) | Format the Markdown sources |
 | [`unnumber`](#puzzle-unnumber) | Remove paragraph numbers from the sources |
-| [`lint`](#puzzle-lint) | Check the prose of the sources |
+| [`lint`](#puzzle-lint) | Check the prose and the links of the sources |
 | [`theme`](#puzzle-theme) | List, show and switch themes |
 | [`model`](#puzzle-model) | Check, export and query the design model |
 | [`schema`](#puzzle-schema) | Print the JSON Schema of a configuration file |
@@ -169,10 +169,14 @@ Removes leading numbers such as `1.2.3 ` from body paragraphs, in place. Option 
 ## puzzle lint
 
 ```text
-puzzle lint [--target <ID>]... [--fix]
+puzzle lint [--target <ID>]... [--fix] [--json] [--external]
 ```
 
-Checks the Japanese prose of the sources with the rules set in `[lint]` ([Linting](lint.md)). The report has the same layout as textlint's `stylish` output. Any finding is `E_LINT_FAILURE` and exit code 1. `--fix` writes the repairs that rules can make and reports what remains. When `[lint] enabled` is false, the command prints a message and does nothing.
+Checks the prose and the links of the sources with the rules set in `[lint]` ([Linting](lint.md)). The report has the same layout as textlint's `stylish` output. A finding that is an error gives `E_LINT_FAILURE` and exit code 1; warnings alone leave the exit code 0. When `[lint] enabled` is false, the command prints a message and does nothing.
+
+- `--fix` writes the repairs that rules can make and reports what remains.
+- `--json` prints the findings as [JSON](lint.md#json-output) on standard output. Diagnostics still go to standard error.
+- `--external` asks with `curl` whether the `http` and `https` URLs in the sources answer. Without `curl` it stops with `E_TOOL_CURL`.
 
 ## puzzle theme
 

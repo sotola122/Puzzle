@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use puzzle_diag::{Diagnostic, Diagnostics, codes};
+use puzzle_diag::{Diagnostic, Diagnostics, Severity, codes};
 
 /// One finding.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -10,6 +10,8 @@ pub struct Message {
     /// The rule ID as textlint prints it: `ja-spacing/ja-space-after-question`,
     /// `prh`, `validate-section-refs`.
     pub rule: String,
+    /// Only errors fail the lint.
+    pub severity: Severity,
     pub message: String,
     /// 1-based.
     pub line: u32,
@@ -32,6 +34,15 @@ pub struct FileReport {
     pub applied: Vec<Message>,
 }
 
+impl FileReport {
+    fn error_count(&self) -> usize {
+        self.messages
+            .iter()
+            .filter(|m| m.severity == Severity::Error)
+            .count()
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct LintReport {
     pub files: Vec<FileReport>,
@@ -46,18 +57,28 @@ impl LintReport {
         self.files.iter().map(|f| f.messages.len()).sum()
     }
 
+    /// The number of findings that are errors.
+    pub fn error_count(&self) -> usize {
+        self.files.iter().map(FileReport::error_count).sum()
+    }
+
+    /// The number of findings that are warnings.
+    pub fn warning_count(&self) -> usize {
+        self.violation_count() - self.error_count()
+    }
+
     /// The number of repaired findings over all files.
     pub fn applied_count(&self) -> usize {
         self.files.iter().map(|f| f.applied.len()).sum()
     }
 
-    /// `E_LINT_FAILURE` when there are findings.
+    /// `E_LINT_FAILURE` when there are errors.
     pub fn failure(&self) -> Option<Diagnostic> {
-        let count = self.violation_count();
+        let count = self.error_count();
         if count == 0 {
             return None;
         }
-        let files = self.files.iter().filter(|f| !f.messages.is_empty()).count();
+        let files = self.files.iter().filter(|f| f.error_count() > 0).count();
         Some(Diagnostic::new(
             codes::E_LINT_FAILURE,
             format!(

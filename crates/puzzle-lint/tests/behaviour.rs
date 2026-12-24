@@ -12,8 +12,11 @@
 
 use std::path::{Path, PathBuf};
 
-use puzzle_diag::codes;
-use puzzle_lint::{LintConfig, Linter, Preset, RuleSetting, lint, lint_text, stylish};
+use puzzle_diag::{Severity, codes};
+use puzzle_lint::{
+    BrokenHeading, DeadUrl, Forbid, LintConfig, Linter, Preset, RuleSetting, lint, lint_text,
+    stylish,
+};
 use serde_json::{Value, json};
 
 fn spacing() -> LintConfig {
@@ -620,4 +623,321 @@ fn stylish_output_has_textlints_layout() {
     );
     assert_eq!(out, expected);
     assert_eq!(stylish(&lint(&[], &spacing(), false), false), "");
+}
+
+fn forbid(pattern: &str, severity: Severity) -> LintConfig {
+    LintConfig {
+        forbid: vec![Forbid {
+            pattern: pattern.into(),
+            message: "書き直す".into(),
+            severity,
+        }],
+        ..LintConfig::default()
+    }
+}
+
+/// `line:column rule` of each finding.
+fn places(text: &str, config: &LintConfig) -> Vec<String> {
+    lint_text(text, config, false)
+        .unwrap()
+        .messages
+        .into_iter()
+        .map(|m| format!("{}:{} {}", m.line, m.column, m.rule))
+        .collect()
+}
+
+#[test]
+fn forbid_finds_words_in_all_text_and_not_in_code() {
+    let text = "# 適宜\n\n[適宜](a.md) `適宜`\n\n| 適宜 |\n| --- |\n| x |\n\n```\n適宜\n```\n";
+    assert_eq!(
+        places(text, &forbid("適宜", Severity::Error)),
+        ["1:3 forbid", "3:2 forbid", "5:3 forbid"]
+    );
+    let report = lint_text(
+        "a\n/ \nb\n",
+        &forbid("/^\\/\\s*$/m", Severity::Error),
+        false,
+    )
+    .unwrap();
+    assert_eq!(report.messages.len(), 1);
+    assert_eq!(report.messages[0].message, "/ : 書き直す");
+    // A pattern that can match nothing does not report nothing.
+    assert!(places("abc", &forbid("/x*/", Severity::Error)).is_empty());
+}
+
+#[test]
+fn a_bad_pattern_names_its_key() {
+    let bad = lint_text("a", &forbid("/(/", Severity::Error), false).unwrap_err();
+    let bad = bad.iter().next().unwrap();
+    assert_eq!(bad.code, codes::E_CONFIG_SCHEMA);
+    assert!(bad.message.contains("forbid[0].pattern"), "{}", bad.message);
+    let config = LintConfig {
+        allow: vec!["ok".into(), "/[/".into()],
+        ..LintConfig::default()
+    };
+    let bad = lint_text("a", &config, false).unwrap_err();
+    assert!(bad.iter().next().unwrap().message.contains("allow[1]"));
+}
+
+#[test]
+fn allow_silences_the_findings_inside_its_match() {
+    let mut config = forbid("等", Severity::Error);
+    config.allow = vec!["同等".into(), "/（ 例\\d）/".into()];
+    assert_eq!(places("同等で、等しい。", &config), ["1:5 forbid"]);
+    // A fix that touches an allowed range is not applied.
+    config.presets = vec![Preset::JaSpacing];
+    let report = lint_text("（ 例1）と（ 例）", &config, true).unwrap();
+    assert_eq!(report.fixed.as_deref(), Some("（ 例1）と（例）"));
+    assert!(report.messages.is_empty());
+}
+
+#[test]
+fn allow_does_not_silence_rules_about_sentences() {
+    let mut config = rule_config("sentence-length", options(json!({"max": 5})));
+    config.allow = vec!["あいうえお".into()];
+    assert_eq!(rules_of("あいうえおかきくけこ。", &config).len(), 1);
+}
+
+#[test]
+fn comments_switch_rules_off() {
+    let config = forbid("等", Severity::Error);
+    let off = |comment: &str| places(&format!("等 {comment}\n\n等\n"), &config);
+    assert_eq!(off("<!-- puzzle-lint-disable-line -->"), ["3:1 forbid"]);
+    assert_eq!(
+        off("<!-- puzzle-lint-disable-line prh, forbid -->"),
+        ["3:1 forbid"]
+    );
+    assert_eq!(off("<!-- puzzle-lint-disable-line prh -->").len(), 2);
+    assert_eq!(off("`<!-- puzzle-lint-disable-line -->`").len(), 2);
+
+    let text = "等\n\n<!-- puzzle-lint-disable -->\n\n等\n\n<!-- puzzle-lint-enable prh -->\n\n等\n\n<!-- puzzle-lint-enable forbid -->\n\n等\n";
+    assert_eq!(places(text, &config), ["1:1 forbid", "13:1 forbid"]);
+    let text = "<!-- puzzle-lint-disable forbid -->\n\n等\n\n<!-- puzzle-lint-enable -->\n\n等\n";
+    assert_eq!(places(text, &config), ["7:1 forbid"]);
+}
+
+#[test]
+fn a_switched_off_line_is_not_fixed_and_the_comment_is_not_counted() {
+    let text = "（ 例） <!-- puzzle-lint-disable-line ja-spacing/ja-no-space-around-parentheses -->\n\n（ 例）\n";
+    let report = lint_text(text, &spacing(), true).unwrap();
+    let fixed = report.fixed.unwrap();
+    assert!(fixed.starts_with("（ 例） <!--"), "{fixed}");
+    assert!(fixed.ends_with("（例）\n"), "{fixed}");
+
+    let config = rule_config("sentence-length", options(json!({"max": 10})));
+    assert!(
+        rules_of(
+            "短い文 <!-- puzzle-lint-disable-line prh -->です。",
+            &config
+        )
+        .is_empty()
+    );
+}
+
+#[test]
+fn severity_keeps_the_preset_options_and_decides_the_failure() {
+    let mut config = LintConfig {
+        presets: vec![Preset::JaTechnicalWriting],
+        ..LintConfig::default()
+    };
+    for rule in ["max-ten", "no-mix-dearu-desumasu", "no-doubled-conjunction"] {
+        config
+            .rules
+            .insert(rule.into(), RuleSetting::Enabled(false));
+    }
+    let only = |rule: &str, value: Value| {
+        // `max-comma` is 4 on its own and 3 in the preset.
+        LintConfig {
+            presets: Vec::new(),
+            rules: [(rule.to_string(), options(value))].into(),
+            ..config.clone()
+        }
+    };
+    let text = "a, b, c, d, e.";
+    let own = lint_text(
+        text,
+        &only("max-comma", json!({"severity": "warning"})),
+        false,
+    )
+    .unwrap();
+    assert!(own.messages.is_empty());
+    let strict = json!({"max": 3, "severity": "warning"});
+    let report = lint_text(text, &only("max-comma", strict), false).unwrap();
+    assert_eq!(report.messages[0].severity, Severity::Warning);
+
+    let report = puzzle_lint::LintReport {
+        files: vec![report],
+        ..Default::default()
+    };
+    assert!(report.failure().is_none());
+    assert_eq!((report.error_count(), report.warning_count()), (0, 1));
+    let shown = stylish(&report, false);
+    assert!(shown.contains("  warning  "), "{shown}");
+    assert!(
+        shown.contains("1 problem (0 errors, 1 warning, 0 infos)"),
+        "{shown}"
+    );
+
+    let bad = lint_text("a", &only("max-comma", json!({"severity": "info"})), false).unwrap_err();
+    assert_eq!(bad.iter().next().unwrap().code, codes::E_CONFIG_SCHEMA);
+}
+
+#[test]
+fn a_rule_severity_goes_before_the_one_of_an_entry() {
+    let mut config = forbid("等", Severity::Error);
+    config
+        .rules
+        .insert("forbid".into(), options(json!({"severity": "warning"})));
+    let report = lint_text("等", &config, false).unwrap();
+    assert_eq!(report.messages[0].severity, Severity::Warning);
+}
+
+#[test]
+fn overrides_replace_the_same_rule_under_another_name() {
+    let mut config = forbid("等", Severity::Error);
+    config.presets = vec![Preset::Links];
+    assert!(config.uses("link-heading"));
+    config
+        .rules
+        .insert("links/link-heading".into(), RuleSetting::Enabled(true));
+    config.override_rules(
+        &[
+            ("link-heading".to_string(), RuleSetting::Enabled(false)),
+            ("forbid".to_string(), RuleSetting::Enabled(false)),
+        ]
+        .into(),
+    );
+    assert!(!config.uses("link-heading"));
+    assert!(!config.uses("forbid"));
+    assert!(config.uses("link-file"));
+}
+
+#[test]
+fn links_that_lead_nowhere() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("a.md");
+    std::fs::write(dir.path().join("b c.md"), "").unwrap();
+    let text = "[1](b%20c.md#x) [2](missing.md?q#y) [3](/abs.md) [4](mailto:a@example.com) [5](#gone)\n\n[include](gone.md)\n\n[6][r] https://dead.example/#top\n\n[r]: other.md\n\n[7](%2F)\n\n語 [8][r] [9](#gone)\n";
+    std::fs::write(&path, text).unwrap();
+    let broken = |id: &str, suggestion: Option<&str>, line| BrokenHeading {
+        id: id.into(),
+        suggestion: suggestion.map(Into::into),
+        line,
+        column: 1,
+    };
+    let config = LintConfig {
+        presets: vec![Preset::Links],
+        broken_headings: [(
+            path.clone(),
+            vec![
+                broken("gone", Some("1-gone"), 1),
+                broken("by-ref", None, 5),
+                // The same target again, as `[8][ref]` in another line would be.
+                BrokenHeading {
+                    column: 3,
+                    ..broken("gone", None, 11)
+                },
+                BrokenHeading {
+                    column: 3,
+                    ..broken("other", None, 11)
+                },
+            ],
+        )]
+        .into(),
+        dead_urls: [(
+            "https://dead.example/".to_string(),
+            DeadUrl {
+                reason: "HTTP 503".into(),
+                severity: Severity::Warning,
+            },
+        )]
+        .into(),
+        ..LintConfig::default()
+    };
+    let report = lint(std::slice::from_ref(&path), &config, false);
+    let found: Vec<String> = report.files[0]
+        .messages
+        .iter()
+        .map(|m| format!("{}:{} {}: {}", m.line, m.column, m.rule, m.message))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            "1:17 links/link-file: link target `missing.md` does not exist",
+            "1:76 links/link-heading: link target `#gone` does not exist; did you mean `#1-gone`?",
+            "5:1 links/link-heading: link target `#by-ref` does not exist",
+            "5:8 links/link-url: https://dead.example/ did not answer: HTTP 503",
+            "7:1 links/link-file: link target `other.md` does not exist",
+            "9:1 links/link-file: link target `%2F` does not exist",
+            "11:3 links/link-heading: link target `#other` does not exist",
+            "11:10 links/link-heading: link target `#gone` does not exist; did you mean `#1-gone`?",
+        ]
+    );
+    assert_eq!(report.error_count(), 7);
+    assert_eq!(
+        puzzle_lint::external_urls(&[path])
+            .into_iter()
+            .collect::<Vec<_>>(),
+        ["https://dead.example/"]
+    );
+}
+
+fn english() -> LintConfig {
+    LintConfig {
+        presets: vec![Preset::En],
+        ..LintConfig::default()
+    }
+}
+
+#[test]
+fn english_rules_find_sure_mistakes() {
+    let text = "We recieve the the frame.\n\nIt is a error to wait an long time.\n";
+    let report = lint_text(text, &english(), false).unwrap();
+    let found: Vec<String> = report
+        .messages
+        .iter()
+        .map(|m| format!("{}:{} {}: {}", m.line, m.column, m.rule, m.message))
+        .collect();
+    assert_eq!(
+        found[1..],
+        [
+            "1:16 en/en-repeated-word: \"the\" is repeated",
+            "3:7 en/en-article: use \"an\" before \"error\"",
+            "3:23 en/en-article: use \"a\" before \"long\"",
+        ]
+    );
+    assert!(
+        found[0].starts_with(
+            "1:4 en/en-spelling: \"recieve\" is not in the dictionary; did you mean \"receive\""
+        ),
+        "{}",
+        found[0]
+    );
+    let mut allowed = english();
+    allowed.allow = vec!["recieve".into()];
+    assert!(!rules_of(text, &allowed).contains(&"en/en-spelling".to_string()));
+    assert!(rules_of(text, &LintConfig::default()).is_empty());
+}
+
+#[test]
+fn english_rules_leave_right_and_unknown_text_alone() {
+    for text in [
+        // Both spellings, sounds, names and abbreviations.
+        "The colour and the color of a unit, a user, an hour, a one-time key and an honest answer.",
+        "A FIFO of an MCU had had that that value for a while.",
+        "Option a is right and Type A error handling stays.",
+        // Not text to check.
+        "Run `recieve` with foo.recieve, a/recieve, --recieve and x_recieve as shown &nbsp; here.",
+        "See https://recieve.example/recieve for the rest of it.",
+        // Japanese, and cells with IDs only.
+        "設定 recieve the the value of it を読む。",
+        "| ITEM-A-1, ITEM-A-2 | Recieve |\n| --- | --- |\n| recieve | x |",
+        "Don't trust the users' own word's meaning.",
+    ] {
+        let report = lint_text(text, &english(), false).unwrap();
+        assert!(report.messages.is_empty(), "{text}: {:?}", report.messages);
+    }
+    // A table cell with a sentence is text.
+    let text = "| a |\n| --- |\n| We recieve one more frame |\n";
+    assert_eq!(rules_of(text, &english()), ["en/en-spelling"]);
 }

@@ -564,6 +564,10 @@ pub enum LintPreset {
     JaSpacing,
     #[serde(rename = "ja-technical-writing")]
     JaTechnicalWriting,
+    #[serde(rename = "links")]
+    Links,
+    #[serde(rename = "en")]
+    En,
 }
 
 /// The setting of one lint rule: on or off, or its options.
@@ -572,6 +576,35 @@ pub enum LintPreset {
 pub enum RuleSetting {
     Enabled(bool),
     Options(#[schemars(with = "serde_json::Map<String, serde_json::Value>")] toml::Table),
+}
+
+/// How a finding counts: an error fails the lint, a warning does not.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum LintSeverity {
+    #[default]
+    Error,
+    Warning,
+}
+
+/// One entry of `[[lint.forbid]]`: a word or a `/regular expression/flags`
+/// that must not be in the text.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+pub struct ForbidRule {
+    pub pattern: String,
+    pub message: String,
+    #[serde(default)]
+    pub severity: LintSeverity,
+}
+
+/// One entry of `[[lint.overrides]]`: rule settings for the files that match.
+#[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+pub struct LintOverride {
+    /// Globs relative to the workspace root; a leading `!` excludes.
+    pub files: Vec<String>,
+    pub rules: BTreeMap<String, RuleSetting>,
 }
 
 /// `[lint]`. `patterns` is `None` when not written.
@@ -584,6 +617,10 @@ pub struct Lint {
     pub prh: Vec<PathBuf>,
     pub dictionary: Option<PathBuf>,
     pub rules: BTreeMap<String, RuleSetting>,
+    /// Words, or `/regular expressions/flags`, that no rule reports.
+    pub allow: Vec<String>,
+    pub forbid: Vec<ForbidRule>,
+    pub overrides: Vec<LintOverride>,
 }
 
 impl Default for Lint {
@@ -595,6 +632,9 @@ impl Default for Lint {
             prh: Vec::new(),
             dictionary: None,
             rules: BTreeMap::new(),
+            allow: Vec::new(),
+            forbid: Vec::new(),
+            overrides: Vec::new(),
         }
     }
 }
@@ -675,6 +715,28 @@ fn check_families(problems: &mut Vec<String>, key: &str, value: Option<&Vec<Stri
     }
 }
 
+fn check_lint(problems: &mut Vec<String>, lint: &Lint) {
+    for (n, word) in lint.allow.iter().enumerate() {
+        if word.is_empty() {
+            problems.push(format!("lint.allow[{n}] must not be empty"));
+        }
+    }
+    for (n, rule) in lint.forbid.iter().enumerate() {
+        for (key, value) in [("pattern", &rule.pattern), ("message", &rule.message)] {
+            if value.is_empty() {
+                problems.push(format!("lint.forbid[{n}].{key} must not be empty"));
+            }
+        }
+    }
+    for (n, entry) in lint.overrides.iter().enumerate() {
+        if entry.files.is_empty() {
+            problems.push(format!(
+                "lint.overrides[{n}].files must list at least one glob"
+            ));
+        }
+    }
+}
+
 impl Profile {
     /// Value checks beyond what the types express. Each problem names its key.
     pub(crate) fn problems(&self) -> Vec<String> {
@@ -738,6 +800,7 @@ impl Profile {
             }
         }
 
+        check_lint(&mut problems, &self.lint);
         if self.preview.port == 0 {
             problems.push("preview.port must be between 1 and 65535".to_owned());
         }
@@ -844,12 +907,23 @@ patterns = ["a/**/*.md"]
 [lint]
 enabled = true
 patterns = ["a/**/*.md"]
-presets = ["ja-spacing", "ja-technical-writing"]
+presets = ["ja-spacing", "ja-technical-writing", "links"]
 prh = ["dict.yml"]
 dictionary = "ipadic"
+allow = ["MODE", '/MODE-\d+/']
 [lint.rules]
 sentence-length = { max = 120 }
 no-exclamation-question-mark = false
+[[lint.forbid]]
+pattern = "TBD"
+message = "write the value"
+[[lint.forbid]]
+pattern = "/maybe/i"
+message = "decide"
+severity = "warning"
+[[lint.overrides]]
+files = ["**/history.md"]
+rules = { sentence-length = false }
 [verify]
 lint = true
 [preview]
@@ -867,7 +941,14 @@ drawio = ["flatpak", "run", "com.jgraph.drawio.desktop"]
         assert_eq!(p.dsl.packet.font_sizes.label, Some(7.5));
         assert_eq!(p.dsl.packet.width, PacketWidth::Fixed);
         assert_eq!(p.format.list_marker, ListMarker::Star);
-        assert_eq!(p.lint.presets.len(), 2);
+        assert_eq!(p.lint.presets.len(), 3);
+        assert_eq!(p.lint.allow.len(), 2);
+        assert_eq!(p.lint.forbid[0].severity, LintSeverity::Error);
+        assert_eq!(p.lint.forbid[1].severity, LintSeverity::Warning);
+        assert_eq!(
+            p.lint.overrides[0].rules["sentence-length"],
+            RuleSetting::Enabled(false)
+        );
         assert_eq!(
             p.lint.rules["no-exclamation-question-mark"],
             RuleSetting::Enabled(false)
@@ -887,6 +968,7 @@ drawio = ["flatpak", "run", "com.jgraph.drawio.desktop"]
             "[toc]\nlevels = 2",
             "[dsl.packet]\nfont-family = \"x\"",
             "[lint]\nconfig-file = \"x\"",
+            "[[lint.forbid]]\npattern = \"x\"\nmessage = \"y\"\nlevel = \"error\"",
         ] {
             let err = parse(text).unwrap_err().to_string();
             assert!(err.contains("unknown field"), "{text}: {err}");
@@ -933,6 +1015,19 @@ drawio = ["flatpak", "run", "com.jgraph.drawio.desktop"]
             ("[preview]\nport = 0", "preview.port"),
             ("[fonts]\nbody = []", "fonts.body"),
             ("[tools]\ndrawio = []", "tools.drawio"),
+            ("[lint]\nallow = [\"a\", \"\"]", "lint.allow[1]"),
+            (
+                "[[lint.forbid]]\npattern = \"\"\nmessage = \"m\"",
+                "lint.forbid[0].pattern",
+            ),
+            (
+                "[[lint.forbid]]\npattern = \"p\"\nmessage = \"\"",
+                "lint.forbid[0].message",
+            ),
+            (
+                "[[lint.overrides]]\nfiles = []\nrules = {}",
+                "lint.overrides[0].files",
+            ),
             (
                 "[dsl.packet.font-sizes]\nbadge = 0",
                 "dsl.packet.font-sizes.badge",

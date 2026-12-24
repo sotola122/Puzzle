@@ -187,10 +187,13 @@ For `puzzle lint`; see [Linting](lint.md).
 | --- | --- | --- | --- |
 | `enabled` | boolean | `true` | When `false`, `puzzle lint` does nothing |
 | `patterns` | list of globs | same as `[format] patterns` | Files to check |
-| `presets` | list | `[]` | `"ja-spacing"` and `"ja-technical-writing"` switch on groups of rules |
+| `presets` | list | `[]` | `"ja-spacing"`, `"ja-technical-writing"`, `"en"` and `"links"` switch on groups of rules |
 | `prh` | list of paths | `[]` | prh dictionaries |
 | `dictionary` | path | none | Morphological analysis dictionary |
-| `rules` | table | empty | A rule id mapped to `true`, `false` or a table of options |
+| `rules` | table | empty | A rule id mapped to `true`, `false` or a table of options. `severity = "warning"` works for every rule |
+| `allow` | list of text | `[]` | Words, or `/regular expressions/`, that are not reported |
+| `forbid` | list of tables | `[]` | Words that must not appear: `pattern`, `message` and `severity` (`"error"` or `"warning"`, default `"error"`) |
+| `overrides` | list of tables | `[]` | Rules for some files: `files` (globs) and `rules` |
 
 ### `[verify]`
 
@@ -276,7 +279,7 @@ list-marker = "-"
 
 [lint]
 enabled = true
-presets = ["ja-spacing"]
+presets = ["ja-spacing", "links"]
 
 [verify]
 lint = false

@@ -1,6 +1,6 @@
 # Linting
 
-`puzzle lint` checks the Japanese prose of your Markdown sources. It has 35 rules. Rule ids, options and messages follow [textlint](https://textlint.github.io/) and its rule sets `textlint-rule-preset-ja-spacing`, `textlint-rule-preset-ja-technical-writing` and `textlint-rule-prh`, so a configuration moves over by name. The rules are built into Puzzle; there is nothing else to install, except a dictionary for the rules that read parts of speech.
+`puzzle lint` checks the prose and the links of your Markdown sources. It has 35 rules for Japanese, three for English, three for links, and a list of forbidden words that you write. The ids, options and messages of the Japanese rules follow [textlint](https://textlint.github.io/) and its rule sets `textlint-rule-preset-ja-spacing`, `textlint-rule-preset-ja-technical-writing` and `textlint-rule-prh`, so a configuration moves over by name. The rules are built into Puzzle; there is nothing else to install, except a dictionary for the rules that read parts of speech.
 
 ```text
 $ puzzle lint
@@ -16,7 +16,7 @@ Try to run: $ puzzle lint --fix
 [E_LINT_FAILURE] 3 lint problems in 1 file
 ```
 
-A mark `✓` means the finding can be fixed with `--fix`. The command exits with 1 when it finds anything.
+A mark `✓` means the finding can be fixed with `--fix`. The command exits with 1 when a finding is an error; every finding is one unless its [severity](#severity) says `warning`.
 
 ## Files checked
 
@@ -28,7 +28,7 @@ Rules are switched on in `config/build-profile.toml`:
 
 ```toml
 [lint]
-presets = ["ja-spacing"]
+presets = ["ja-spacing", "links"]
 prh = ["config/terms.yml"]
 
 [lint.rules]
@@ -38,13 +38,64 @@ ja-no-space-around-parentheses = false
 ja-space-around-code = { before = true, after = true }
 ```
 
-- `presets` switches on a group of rules with the options textlint's preset gives them. There are two groups, `ja-spacing` and `ja-technical-writing`.
+- `presets` switches on a group of rules. The groups are `ja-spacing` and `ja-technical-writing`, with the options textlint's presets give them, [`en`](#en-3-rules) and [`links`](#links-3-rules).
 - `[lint.rules]` maps a rule id to `false` (off), `true` (on, with the preset's options, or the rule's own defaults when no preset applies) or a table of options. Options override the preset's values for that rule.
 - `prh` lists prh dictionaries. The `prh` rule is on when the list is not empty.
 - `validate-section-refs` is always on.
-- Rule keys may carry textlint's prefixes: `ja-spacing/ja-space-around-code`, `preset-ja-spacing/...` and `@textlint-rule/...` are the same as the bare id. A key that is not one of the 35 ids gives the warning `W_LINT_RULE_UNAVAILABLE` and is ignored.
+- Rule keys may carry the prefix the report shows or textlint's: `ja-spacing/ja-space-around-code`, `links/link-file`, `preset-ja-spacing/...` and `@textlint-rule/...` are the same as the bare id. A key that is not a rule id gives the warning `W_LINT_RULE_UNAVAILABLE` and is ignored.
 
-The new workspace from `puzzle init` has `presets = ["ja-spacing"]`.
+The new workspace from `puzzle init` has `presets = ["ja-spacing", "links"]`.
+
+### Severity
+
+A finding is an error unless its rule says otherwise. The option `severity` works for every rule and keeps the other options of the preset. A run with warnings only exits with 0.
+
+```toml
+[lint.rules]
+max-comma = { severity = "warning" }
+sentence-length = { max = 120, severity = "warning" }
+```
+
+### Allowed and forbidden words
+
+```toml
+[lint]
+allow = ["同等", "/MODE-\\d+/"]
+
+[[lint.forbid]]
+pattern = "適宜"
+message = "条件を具体的に書く"
+severity = "warning"
+
+[[lint.forbid]]
+pattern = "/(?<!同)等/"
+message = "対象を並べて書く"
+```
+
+- `forbid` lists words that must not appear in the text, headings, tables and link texts included. Code is not searched. `pattern` is a plain string or a `/regular expression/flags`, `message` says what to write instead, and `severity` is `"error"` when left out. Every entry is reported as the rule `forbid`. To replace a word automatically, write a [prh dictionary](#prh-dictionaries) instead.
+- `allow` lists strings or regular expressions that are right as they are. A finding inside a match is dropped, and `--fix` does not change the match. It has no effect on the rules about whole sentences and paragraphs (`sentence-length`, `max-comma`, `max-ten`, `no-mix-dearu-desumasu`, `ja-no-mixed-period`, `no-doubled-conjunction`, `no-doubled-conjunctive-particle-ga`, `no-doubled-joshi`, `no-unmatched-pair`), on `validate-section-refs` and on links; use one of the next two ways for those.
+
+### Rules for some files
+
+`[[lint.overrides]]` changes rules for the files that match its globs, which are relative to the workspace; a leading `!` excludes. When several entries match a file, the later one wins.
+
+```toml
+[[lint.overrides]]
+files = ["**/revision-history.md"]
+rules = { sentence-length = false, forbid = { severity = "warning" } }
+```
+
+### Comments in the text
+
+```markdown
+<!-- puzzle-lint-disable forbid -->
+The rules named here are off up to the matching `enable`, or to the end of the file.
+<!-- puzzle-lint-enable forbid -->
+
+This line is not checked. <!-- puzzle-lint-disable-line -->
+```
+
+Name rules separated by spaces or commas; without names the comment is about every rule. `--fix` does not touch what is switched off. The comments do not appear in the output.
 
 ## The rules
 
@@ -118,6 +169,42 @@ Word substitution from dictionaries; see below. Findings are fixable.
 
 Reports `§` followed by a digit or a space. Always on. Not fixable.
 
+### `links` (3 rules)
+
+| Rule | Checks |
+| --- | --- |
+| `link-heading` | A link `#id` points at a heading of the document. Included files count, so a link may point into another file of the same document |
+| `link-file` | A relative link points at a file or directory that exists, seen from the file that holds the link |
+| `link-url` | An `http` or `https` URL answers. Only with `puzzle lint --external` |
+
+`link-heading` names the heading that was probably meant, when one heading has the same letters or the same section number:
+
+```text
+  5:1  error  link target `#12-見出し（注）` does not exist; did you mean `#12-見出し注`?  links/link-heading
+```
+
+`--external` runs the `curl` of your machine, eight URLs at a time. `404`, `410`, an unknown host, a refused connection and a certificate that does not verify are errors. Anything else that is not a success, such as `503` or a timeout, is a warning, because it may pass.
+
+### `en` (3 rules)
+
+For English paragraphs, headings and table cells: the ones without Japanese and with at least three lower-case words. Inline code, URLs and HTML are not read. There are no fixes.
+
+| Rule | Checks |
+| --- | --- |
+| `en-spelling` | Words of three letters or more, lower case after the first letter. American and British spellings are both right |
+| `en-repeated-word` | The same word twice in a row (`the the`) |
+| `en-article` | `a` before a vowel sound and `an` before a consonant sound. Only before lower-case words |
+
+Grammar is not checked. Add the terms of your field to `allow`:
+
+```toml
+[lint]
+presets = ["en", "links"]
+allow = ["enum", "/[Mm]utex(es)?/"]
+```
+
+To keep one of two right spellings, forbid the other: `pattern = "/\\bcolour\\b/"`.
+
 ## prh dictionaries
 
 A prh dictionary is a YAML file, listed in `[lint] prh`. Each rule gives the expected spelling and what to replace:
@@ -165,3 +252,31 @@ Either set the dictionary or switch those rules off in `[lint.rules]`. With only
 $ puzzle lint --fix
 ✔ Fixed 4 problems
 ```
+
+## JSON output
+
+`puzzle lint --json` prints one object on standard output. Files without findings are left out, and diagnostics go to standard error as usual. The exit code is the same as without `--json`.
+
+```json
+{
+  "format": "puzzle-lint/v1",
+  "files": [
+    {
+      "path": "docs/src/index.md",
+      "findings": [
+        {
+          "line": 5,
+          "column": 1,
+          "severity": "error",
+          "rule": "forbid",
+          "message": "適宜: 条件を具体的に書く",
+          "fixable": false
+        }
+      ]
+    }
+  ],
+  "summary": { "errors": 1, "warnings": 0, "fixable": 0, "fixed": 0 }
+}
+```
+
+`column` counts UTF-16 units. With `--fix`, the findings are the ones left, and `fixed` is the number of repairs.

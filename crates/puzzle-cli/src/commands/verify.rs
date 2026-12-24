@@ -6,7 +6,7 @@ use std::process::ExitCode;
 use puzzle_build::{BuildOptions, Formats, Silent};
 
 use super::build::print_report;
-use super::lint::lint_files;
+use super::lint::{LintOptions, lint_files};
 use crate::args::TargetsArgs;
 use crate::ctx::Ctx;
 use crate::files::{select_targets, source_files};
@@ -35,7 +35,7 @@ pub fn run(ctx: &Ctx, args: &TargetsArgs) -> ExitCode {
             Ok(files) => files,
             Err(d) => return printer.fail(&d),
         };
-        if !lint_files(printer, &workspace, &files, false) {
+        if !lint_files(printer, &workspace, &linted, &files, LintOptions::default()) {
             return ExitCode::from(EXIT_FAILURE);
         }
     }

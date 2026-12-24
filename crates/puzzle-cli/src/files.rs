@@ -76,7 +76,8 @@ pub fn source_files(
     Ok(files)
 }
 
-fn glob_sets(patterns: &[String]) -> Result<(GlobSet, GlobSet), Diagnostics> {
+/// The globs of `patterns` that include and the ones (`!`) that exclude.
+pub fn glob_sets(patterns: &[String]) -> Result<(GlobSet, GlobSet), Diagnostics> {
     let mut include = GlobSetBuilder::new();
     let mut exclude = GlobSetBuilder::new();
     let mut errors = Diagnostics::new();

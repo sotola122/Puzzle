@@ -2,6 +2,17 @@
 
 All notable changes to Puzzle are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, a minor version may change behaviour.
 
+## Unreleased
+
+### Added
+
+- `puzzle lint` finds broken links with the new preset `links`, which `puzzle init` switches on: `link-heading` for `#id` links to a heading the document does not have, with the heading that was probably meant, and `link-file` for relative paths that do not exist. `puzzle lint --external` also asks with `curl` whether the URLs answer (`link-url`).
+- `[[lint.forbid]]` lists words, or regular expressions, that must not appear, each with a message and a severity. `[lint] allow` lists the ones no rule reports.
+- Every lint rule takes `severity = "warning"`. Warnings are shown and do not change the exit code.
+- `[[lint.overrides]]` sets rules for the files that match its globs. The comments `<!-- puzzle-lint-disable [rule...] -->`, `<!-- puzzle-lint-enable [rule...] -->` and `<!-- puzzle-lint-disable-line [rule...] -->` switch rules off inside a document; `--fix` leaves such text as it is.
+- The preset `en` checks English text: spelling (`en-spelling`, with American and British word lists built in), a word written twice (`en-repeated-word`) and `a` or `an` before the wrong sound (`en-article`).
+- `puzzle lint --json` prints the findings as `puzzle-lint/v1` JSON.
+
 ## 0.2.2 - 2026-12-22
 
 ### Fixed

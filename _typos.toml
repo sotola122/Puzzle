@@ -7,6 +7,8 @@ extend-exclude = [
     "crates/dsl/puzzle-dsl-wavedrom/vendor/**",
     # prh test data misspells words on purpose: the rule under test must flag them.
     "crates/puzzle-lint/tests/data/**",
+    # English word lists, taken over from SCOWL.
+    "crates/puzzle-lint/src/data/en_*",
 ]
 
 [default.extend-words]
@@ -21,4 +23,6 @@ extend-ignore-re = [
     '"pPnN"',
     # A deliberately unknown apidoc table id in a diagnostics test.
     '\[adress\]',
+    # The misspelling the tests of the rule en-spelling look for.
+    '\w*[Rr]ecieve',
 ]

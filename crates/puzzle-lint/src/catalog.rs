@@ -1,4 +1,4 @@
-//! The 35 rule IDs Puzzle accepts.
+//! The rule IDs Puzzle accepts: the 35 of md-docs and Puzzle's own.
 
 use crate::config::{LintConfig, Preset, RuleSetting};
 use serde_json::{Map, Value, json};
@@ -9,6 +9,9 @@ pub(crate) enum Group {
     JaTechnicalWriting,
     Prh,
     Own,
+    Forbid,
+    En,
+    Links,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -17,6 +20,9 @@ pub(crate) struct RuleInfo {
     pub group: Group,
     /// Whether the rule reads morphemes, so it needs the dictionary.
     pub needs_dictionary: bool,
+    /// Whether `[lint] allow` silences it. Not for rules about a sentence, a
+    /// paragraph or a link, where one allowed word says nothing.
+    pub allow: bool,
 }
 
 const fn info(id: &'static str, group: Group) -> RuleInfo {
@@ -24,6 +30,7 @@ const fn info(id: &'static str, group: Group) -> RuleInfo {
         id,
         group,
         needs_dictionary: false,
+        allow: true,
     }
 }
 
@@ -33,15 +40,25 @@ const fn dict(id: &'static str, group: Group) -> RuleInfo {
         id,
         group,
         needs_dictionary: true,
+        allow: true,
+    }
+}
+
+/// `info` for a rule that `[lint] allow` does not silence.
+const fn whole(info: RuleInfo) -> RuleInfo {
+    RuleInfo {
+        allow: false,
+        ..info
     }
 }
 
 /// In the order textlint runs them: `prh` first (textlint runs standalone
 /// rules before the rules of presets), then the `ja-spacing` preset's order,
-/// then the `ja-technical-writing` preset's order, then the own rule. The
+/// then the `ja-technical-writing` preset's order, then the own rules. The
 /// order decides which fix applies first.
-pub(crate) const CATALOG: [RuleInfo; 35] = [
+pub(crate) const CATALOG: [RuleInfo; 42] = [
     info("prh", Group::Prh),
+    info("forbid", Group::Forbid),
     info(
         "ja-nakaguro-or-halfwidth-space-between-katakana",
         Group::JaSpacing,
@@ -55,20 +72,20 @@ pub(crate) const CATALOG: [RuleInfo; 35] = [
     info("ja-space-around-emphasis", Group::JaSpacing),
     info("ja-space-around-link", Group::JaSpacing),
     info("ja-space-around-strong", Group::JaSpacing),
-    info("sentence-length", Group::JaTechnicalWriting),
-    info("max-comma", Group::JaTechnicalWriting),
-    dict("max-ten", Group::JaTechnicalWriting),
+    whole(info("sentence-length", Group::JaTechnicalWriting)),
+    whole(info("max-comma", Group::JaTechnicalWriting)),
+    whole(dict("max-ten", Group::JaTechnicalWriting)),
     info("max-kanji-continuous-len", Group::JaTechnicalWriting),
-    dict("no-mix-dearu-desumasu", Group::JaTechnicalWriting),
-    info("ja-no-mixed-period", Group::JaTechnicalWriting),
+    whole(dict("no-mix-dearu-desumasu", Group::JaTechnicalWriting)),
+    whole(info("ja-no-mixed-period", Group::JaTechnicalWriting)),
     info("arabic-kanji-numbers", Group::JaTechnicalWriting),
-    dict("no-doubled-conjunction", Group::JaTechnicalWriting),
-    dict(
+    whole(dict("no-doubled-conjunction", Group::JaTechnicalWriting)),
+    whole(dict(
         "no-doubled-conjunctive-particle-ga",
         Group::JaTechnicalWriting,
-    ),
+    )),
     dict("no-double-negative-ja", Group::JaTechnicalWriting),
-    dict("no-doubled-joshi", Group::JaTechnicalWriting),
+    whole(dict("no-doubled-joshi", Group::JaTechnicalWriting)),
     dict("no-dropping-the-ra", Group::JaTechnicalWriting),
     info("no-nfd", Group::JaTechnicalWriting),
     info("no-exclamation-question-mark", Group::JaTechnicalWriting),
@@ -79,9 +96,15 @@ pub(crate) const CATALOG: [RuleInfo; 35] = [
     dict("ja-no-abusage", Group::JaTechnicalWriting),
     dict("ja-no-redundant-expression", Group::JaTechnicalWriting),
     info("ja-unnatural-alphabet", Group::JaTechnicalWriting),
-    info("no-unmatched-pair", Group::JaTechnicalWriting),
+    whole(info("no-unmatched-pair", Group::JaTechnicalWriting)),
     info("no-zero-width-spaces", Group::JaTechnicalWriting),
-    info("validate-section-refs", Group::Own),
+    whole(info("validate-section-refs", Group::Own)),
+    info("en-spelling", Group::En),
+    info("en-repeated-word", Group::En),
+    info("en-article", Group::En),
+    whole(info("link-heading", Group::Links)),
+    whole(info("link-file", Group::Links)),
+    whole(info("link-url", Group::Links)),
 ];
 
 impl RuleInfo {
@@ -90,12 +113,14 @@ impl RuleInfo {
         match self.group {
             Group::JaSpacing => format!("ja-spacing/{}", self.id),
             Group::JaTechnicalWriting => format!("ja-technical-writing/{}", self.id),
-            Group::Prh | Group::Own => self.id.to_string(),
+            Group::En => format!("en/{}", self.id),
+            Group::Links => format!("links/{}", self.id),
+            Group::Prh | Group::Own | Group::Forbid => self.id.to_string(),
         }
     }
 }
 
-/// Drops textlint's group and package prefixes from a rule key.
+/// Drops the group and package prefixes from a rule key.
 pub(crate) fn normalize_key(key: &str) -> &str {
     let key = key.trim();
     let key = key.strip_prefix("@textlint-rule/").unwrap_or(key);
@@ -105,6 +130,8 @@ pub(crate) fn normalize_key(key: &str) -> &str {
         "ja-spacing/",
         "preset-ja-technical-writing/",
         "ja-technical-writing/",
+        "en/",
+        "links/",
     ] {
         if let Some(rest) = key.strip_prefix(prefix) {
             return rest;
@@ -119,6 +146,8 @@ pub(crate) struct Enabled {
     pub info: RuleInfo,
     /// `None` means the default options.
     pub options: Option<Map<String, Value>>,
+    /// The `severity` written with the options, not checked yet.
+    pub severity: Option<Value>,
 }
 
 /// The rules that are on for `config`, in catalog order, and the rule keys
@@ -153,17 +182,37 @@ pub(crate) fn select(config: &LintConfig) -> Selection {
             Group::JaTechnicalWriting => config.presets.contains(&Preset::JaTechnicalWriting),
             Group::Prh => !config.prh.is_empty(),
             Group::Own => true,
+            Group::Forbid => !config.forbid.is_empty(),
+            Group::En => config.presets.contains(&Preset::En),
+            Group::Links if info.id == "link-url" => !config.dead_urls.is_empty(),
+            Group::Links => config.presets.contains(&Preset::Links),
         };
+        let mut severity = None;
         // `true` and no setting mean the preset's options when the preset is
         // on, else the rule's own defaults.
         let options = match setting {
             Some(RuleSetting::Enabled(false)) if info.group != Group::Own => continue,
-            Some(RuleSetting::Options(map)) => Some(map.clone()),
+            Some(RuleSetting::Options(map)) => {
+                let mut map = map.clone();
+                severity = map.remove("severity");
+                // Only a severity means `true`: the options stay the preset's.
+                if !map.is_empty() || severity.is_none() {
+                    Some(map)
+                } else if preset_on {
+                    preset_defaults(info.id)
+                } else {
+                    None
+                }
+            }
             Some(RuleSetting::Enabled(_)) | None if preset_on => preset_defaults(info.id),
             Some(RuleSetting::Enabled(_)) => None,
             None => continue,
         };
-        enabled.push(Enabled { info, options });
+        enabled.push(Enabled {
+            info,
+            options,
+            severity,
+        });
     }
     Selection { enabled, unknown }
 }

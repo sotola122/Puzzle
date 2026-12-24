@@ -1,4 +1,4 @@
-//! Asking whether URLs answer, with the `curl` of this machine.
+//! Running the `curl` of this machine, and asking with it whether URLs answer.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::process::Command;
@@ -10,7 +10,19 @@ use puzzle_lint::DeadUrl;
 /// How many URLs are asked at the same time.
 const PARALLEL: usize = 8;
 
-const NULL_DEVICE: &str = if cfg!(windows) { "NUL" } else { "/dev/null" };
+pub const NULL_DEVICE: &str = if cfg!(windows) { "NUL" } else { "/dev/null" };
+
+/// A silent `curl` that follows redirects and takes URLs literally.
+pub fn curl() -> Command {
+    let mut command = Command::new("curl");
+    command
+        .args(["--silent", "--show-error", "--location", "--globoff"])
+        .args([
+            "--user-agent",
+            concat!("puzzle/", env!("CARGO_PKG_VERSION")),
+        ]);
+    command
+}
 
 /// The URLs that did not answer. An error is an answer that does not go away
 /// by itself (`404`, no such host); anything else is a warning.
@@ -42,15 +54,10 @@ pub fn dead_urls(urls: &BTreeSet<String>) -> Result<BTreeMap<String, DeadUrl>, D
 }
 
 fn ask(url: &str) -> Result<Option<DeadUrl>, Diagnostic> {
-    let output = Command::new("curl")
-        .args(["--silent", "--show-error", "--location"])
+    let output = curl()
         .args(["--max-time", "20", "--retry", "1", "--range", "0-0"])
-        .args(["--globoff", "--proto", "=http,https"])
+        .args(["--proto", "=http,https"])
         .args(["--proto-redir", "=http,https"])
-        .args([
-            "--user-agent",
-            concat!("puzzle/", env!("CARGO_PKG_VERSION")),
-        ])
         .args(["--output", NULL_DEVICE, "--write-out", "%{http_code}"])
         .args(["--url", url])
         .output()

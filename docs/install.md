@@ -18,9 +18,11 @@ Windows (PowerShell):
 powershell -ExecutionPolicy Bypass -c "irm https://github.com/sotola122/Puzzle/releases/latest/download/puzzle-cli-installer.ps1 | iex"
 ```
 
-Both scripts download the archive for your platform from the release, check it, and put `puzzle` in `$CARGO_HOME/bin` (`~/.cargo/bin` by default). They add that directory to `PATH` if needed; set `PUZZLE_CLI_NO_MODIFY_PATH=1` (shell) or pass `-NoModifyPath` (PowerShell) to skip that. Set `PUZZLE_CLI_INSTALL_DIR` to install somewhere else.
+Both scripts download the archive for your platform from the release and put `puzzle` in `$CARGO_HOME/bin` (`~/.cargo/bin` by default). The Linux script also compares the SHA-256 of the archive. They add that directory to `PATH` if needed; set `PUZZLE_CLI_NO_MODIFY_PATH=1` (shell) or pass `-NoModifyPath` (PowerShell) to skip that. Set `PUZZLE_CLI_INSTALL_DIR` to install in the `bin` directory of another place.
 
 To pin a version, replace `latest/download` with `download/v<version>`, for example `download/v0.2.2`.
+
+`puzzle update` installs the latest release over this one, and `puzzle update --check` only says whether there is one. See [Commands](commands.md#puzzle-update).
 
 ## mise
 
@@ -28,7 +30,7 @@ To pin a version, replace `latest/download` with `download/v<version>`, for exam
 mise use github:sotola122/Puzzle
 ```
 
-Pin a version with `mise use github:sotola122/Puzzle@0.2.2`. In a `mise.toml`:
+`mise upgrade github:sotola122/Puzzle` updates it. Pin a version with `mise use github:sotola122/Puzzle@0.2.2`. In a `mise.toml`:
 
 ```toml
 [tools]

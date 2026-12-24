@@ -41,6 +41,10 @@ pub const E_PREVIEW_WATCH: &str = "E_PREVIEW_WATCH";
 pub const E_REVIEW_STORE: &str = "E_REVIEW_STORE";
 /// A review comment that does not exist or does not take the change.
 pub const E_REVIEW_COMMENT: &str = "E_REVIEW_COMMENT";
+/// `puzzle update` could not get or run the installer of the latest release.
+pub const E_UPDATE_FAILURE: &str = "E_UPDATE_FAILURE";
+/// This `puzzle` was not put here by the installer script.
+pub const E_UPDATE_UNMANAGED: &str = "E_UPDATE_UNMANAGED";
 pub const E_CLEAN_FAILURE: &str = "E_CLEAN_FAILURE";
 pub const E_MIGRATE_CONFLICT: &str = "E_MIGRATE_CONFLICT";
 /// A file could not be read or written.

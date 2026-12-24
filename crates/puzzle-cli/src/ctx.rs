@@ -17,6 +17,11 @@ pub struct Environment {
     /// There is a display to open a browser on (`DISPLAY` or
     /// `WAYLAND_DISPLAY`; it matters on Linux only).
     pub display: bool,
+    /// Where the releases are, for a mirror of GitHub. The installer scripts
+    /// read the same variable.
+    pub github_base_url: Option<String>,
+    /// The receipt the installer scripts write.
+    pub install_receipt: Option<PathBuf>,
 }
 
 impl Environment {
@@ -31,6 +36,18 @@ impl Environment {
             display: ["DISPLAY", "WAYLAND_DISPLAY"]
                 .into_iter()
                 .any(|name| non_empty(name).is_some()),
+            github_base_url: non_empty("PUZZLE_CLI_INSTALLER_GITHUB_BASE_URL")
+                .map(|v| v.to_string_lossy().into_owned()),
+            install_receipt: non_empty("XDG_CONFIG_HOME")
+                .map(PathBuf::from)
+                .or_else(|| {
+                    if cfg!(windows) {
+                        non_empty("LOCALAPPDATA").map(PathBuf::from)
+                    } else {
+                        non_empty("HOME").map(|home| PathBuf::from(home).join(".config"))
+                    }
+                })
+                .map(|config| config.join("puzzle-cli").join("puzzle-cli-receipt.json")),
         }
     }
 }

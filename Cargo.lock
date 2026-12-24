@@ -3805,6 +3805,7 @@ dependencies = [
  "puzzle-review",
  "puzzle-theme",
  "puzzle-verify",
+ "semver",
  "serde-saphyr",
  "serde_json",
  "tempfile",

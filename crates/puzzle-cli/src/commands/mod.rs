@@ -13,6 +13,7 @@ pub mod review;
 pub mod schema;
 pub mod theme;
 pub mod unnumber;
+pub mod update;
 pub mod verify;
 pub mod watch;
 

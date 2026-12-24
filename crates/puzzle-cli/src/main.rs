@@ -130,5 +130,6 @@ fn dispatch(ctx: &Ctx, command: Command) -> ExitCode {
         Command::Theme(args) => commands::theme::run(ctx, &args),
         Command::Schema(args) => commands::schema::run(&args),
         Command::Model(args) => commands::model::run(ctx, &args),
+        Command::Update(args) => commands::update::run(ctx, &args),
     }
 }

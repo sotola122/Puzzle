@@ -14,6 +14,7 @@ All notable changes to Puzzle are listed here. The format follows [Keep a Change
 - `puzzle lint --json` prints the findings as `puzzle-lint/v1` JSON.
 - `puzzle review` opens a document in the browser and takes comments on the selected text, in paragraphs, tables, code, alerts, figures and footnotes. The comments follow their text when the document changes, and the page also lists the lint findings. For a coding agent, `puzzle review list --json` gives the comments with their source lines, or with the element of the design model that a generated table row or diagram shows; `puzzle review reply` answers, and `puzzle review wait` waits for the next comment. `puzzle --skill review` prints the page about it.
 - `[review] dir` names the directory of the comments, `.puzzle/_review` by default. `puzzle clean` does not remove it.
+- `puzzle update` installs the latest release over a `puzzle` that an installer script installed. `--check` only says whether there is one, with exit code 1 if so.
 
 ## 0.2.2 - 2026-12-22
 

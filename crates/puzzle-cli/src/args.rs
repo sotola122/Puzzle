@@ -71,6 +71,15 @@ pub enum Command {
     Schema(SchemaArgs),
     /// Check, export and look up the design model
     Model(ModelArgs),
+    /// Replace this puzzle with the latest release
+    Update(UpdateArgs),
+}
+
+#[derive(Debug, Args)]
+pub struct UpdateArgs {
+    /// Say whether there is a newer release, with exit code 1 if so, and change nothing
+    #[arg(long)]
+    pub check: bool,
 }
 
 #[derive(Debug, Args)]

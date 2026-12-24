@@ -21,6 +21,7 @@ puzzle --skill [TOPIC]
 | [`theme`](#puzzle-theme) | List, show and switch themes |
 | [`model`](#puzzle-model) | Check, export and query the design model |
 | [`schema`](#puzzle-schema) | Print the JSON Schema of a configuration file |
+| [`update`](#puzzle-update) | Replace this `puzzle` with the latest release |
 
 ## Common options
 
@@ -42,7 +43,7 @@ Commands that work on documents take `--target <ID>`. Repeat it to name several 
 | Code | Meaning |
 | --- | --- |
 | `0` | Success |
-| `1` | Failure: an error diagnostic, or a check that found something (`format --check`, `lint`, `verify`) |
+| `1` | Failure: an error diagnostic, or a check that found something (`format --check`, `lint`, `verify`, `update --check`) |
 | `2` | Usage error: unknown option or command, options that cannot be combined, a missing required argument |
 
 Diagnostics are printed as `[CODE] message`, with `file:line:column` in front when the position is known, and an indented `hint:` line when there is one. Errors go to standard error. When a target has an error, its output is not written; other targets still build.
@@ -253,6 +254,22 @@ puzzle schema [profile|targets]
 ```
 
 Prints the JSON Schema of `config/build-profile.toml` (the default) or `build-targets.toml` to standard output. See [Configuration](configuration.md#json-schema).
+
+## puzzle update
+
+```text
+puzzle update [--check]
+```
+
+Installs the latest [release](https://github.com/sotola122/Puzzle/releases) in place of this `puzzle`, or says that this is the latest version. It needs no workspace. It gets the installer script of that release with `curl` and runs it for the directory `puzzle` is in; `PATH` is not changed.
+
+- `--check` says whether there is a newer release and changes nothing. The exit code is 1 when there is one.
+- Only a `puzzle` that an [installer script](install.md#installer-scripts) installed is replaced. Any other is `E_UPDATE_UNMANAGED`: update it with the tool that installed it, for example `mise upgrade github:sotola122/Puzzle`.
+- A failed download or installer is `E_UPDATE_FAILURE`, and the old `puzzle` stays.
+- On Windows the old program stays next to the new one as `puzzle.exe.old`, because a running program cannot be removed. The next update replaces it.
+- `PUZZLE_CLI_INSTALLER_GITHUB_BASE_URL` replaces `https://github.com` for a mirror.
+
+A repository that pins a version, for example in its CI, is not changed.
 
 ## puzzle --skill
 

@@ -92,17 +92,52 @@ if(b)b.outerHTML=e.data;}});}})();</script>"
     )
 }
 
-/// Adds the banner, its style and the reload script to a finished HTML page,
-/// before the last `</body>` (or at the end when there is none).
+/// Adds the banner, its style and the reload script to a finished HTML page.
 pub(crate) fn inject(html: &str, generation: u64, banner: &str) -> String {
-    let addition = format!("{STYLE}{banner}{}", script(generation));
+    insert(html, &format!("{STYLE}{banner}{}", script(generation)))
+}
+
+/// What the script of a review page has to know.
+#[derive(Debug, serde::Serialize)]
+pub(crate) struct ReviewConfig<'a> {
+    pub target: &'a str,
+    /// The build of the server when the page was sent.
+    pub generation: u64,
+    /// The build the text of the page came from.
+    pub text: u64,
+    /// Sent back with every change.
+    pub token: &'a str,
+}
+
+/// Adds the banner and the review panel to a page of `puzzle review`.
+pub(crate) fn inject_review(html: &str, banner: &str, config: &ReviewConfig) -> String {
+    // A `<` in a string could end the script element.
+    let config = serde_json::json!(config)
+        .to_string()
+        .replace('<', "\\u003c");
+    insert(
+        html,
+        &format!(
+            "{STYLE}<style>{}</style>{banner}\
+<template id=\"puzzle-review-panel\"><style>{}</style></template>\
+<script type=\"application/json\" id=\"puzzle-review-config\">{config}</script>\
+<script>{}</script>",
+            include_str!("review.css"),
+            include_str!("review-panel.css"),
+            include_str!("review.js"),
+        ),
+    )
+}
+
+/// Puts `addition` before the last `</body>` (or at the end when there is none).
+fn insert(html: &str, addition: &str) -> String {
     let at = html
         .to_ascii_lowercase()
         .rfind("</body>")
         .unwrap_or(html.len());
     let mut out = String::with_capacity(html.len() + addition.len());
     out.push_str(&html[..at]);
-    out.push_str(&addition);
+    out.push_str(addition);
     out.push_str(&html[at..]);
     out
 }
@@ -212,6 +247,28 @@ mod tests {
         let out = inject("plain", 1, "");
         assert!(out.starts_with("plain<style>"));
         assert!(out.ends_with("</script>"));
+    }
+
+    #[test]
+    fn a_review_page_has_its_values_as_data() {
+        let config = ReviewConfig {
+            target: "</script><b>",
+            generation: 3,
+            text: 2,
+            token: "abc",
+        };
+        let out = inject_review(
+            "<body>x</body>",
+            "<div id=\"puzzle-banner\"></div>",
+            &config,
+        );
+        assert!(out.contains(r#""text":2,"#), "{out}");
+        assert!(!out.contains("</script><b>"));
+        assert!(!include_str!("review.js").contains("</script"));
+        assert!(!include_str!("review.css").contains("</style"));
+        assert!(!include_str!("review-panel.css").contains("</style"));
+        assert_eq!(out.matches("<script").count(), 2);
+        assert!(out.ends_with("</script></body>"));
     }
 
     #[test]

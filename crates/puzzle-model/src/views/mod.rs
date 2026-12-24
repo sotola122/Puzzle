@@ -31,6 +31,79 @@ pub(crate) mod table;
 pub(crate) mod test;
 pub(crate) mod trace;
 
+/// The Markdown a view writes, and the elements its lines stand for. It
+/// derefs to the text.
+#[derive(Debug, Default)]
+pub(crate) struct Out {
+    text: String,
+    /// A line of `text` (1-based) that is a table row or opens a diagram, and
+    /// the id of its element, in line order.
+    elements: Vec<(usize, String)>,
+    /// The element the view is about: the one of a diagram, and of the rows
+    /// that have no element of their own.
+    owner: Option<String>,
+}
+
+impl std::ops::Deref for Out {
+    type Target = String;
+    fn deref(&self) -> &String {
+        &self.text
+    }
+}
+
+impl std::ops::DerefMut for Out {
+    fn deref_mut(&mut self) -> &mut String {
+        &mut self.text
+    }
+}
+
+impl Out {
+    /// Sets the element the view is about.
+    pub(crate) fn about(&mut self, element: &Element) {
+        self.owner = Some(element.id.clone());
+    }
+
+    /// The number of the line that is written next.
+    fn next_line(&self) -> usize {
+        self.text.matches('\n').count() + 1
+    }
+
+    fn mark(&mut self, line: usize, id: Option<&str>) {
+        if let Some(id) = id.map(str::to_owned).or_else(|| self.owner.clone()) {
+            self.elements.push((line, id));
+        }
+    }
+
+    /// Adds the lines of `other` with their elements.
+    pub(crate) fn append(&mut self, other: Out) {
+        let before = self.next_line() - 1;
+        self.text.push_str(&other.text);
+        self.elements.extend(
+            other
+                .elements
+                .into_iter()
+                .map(|(line, id)| (line + before, id)),
+        );
+    }
+}
+
+/// A row of a table view.
+pub(crate) trait Row {
+    /// The id of the element the row shows, when it shows one.
+    fn element(&self) -> Option<&str> {
+        None
+    }
+}
+
+impl Row for &Element {
+    fn element(&self) -> Option<&str> {
+        Some(&self.id)
+    }
+}
+
+/// A computed row (`coverage-rows`).
+impl Row for Value {}
+
 pub(crate) trait View: Sync {
     /// The `view:` value.
     fn name(&self) -> &'static str;
@@ -39,7 +112,7 @@ pub(crate) trait View: Sync {
     fn schema(&self) -> Value;
     /// Appends the Markdown of the view to `out`: whole lines, each ending
     /// with `\n`, no leading or trailing blank line.
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics>;
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics>;
 }
 
 /// Every view, file by file. Each view file lists its views in its own
@@ -81,8 +154,17 @@ fn body_span(pos: Pos) -> Span {
     }
 }
 
+/// What a `model` fence becomes.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Expanded {
+    pub markdown: String,
+    /// The lines of `markdown` (1-based) that show an element of the model, a
+    /// table row or the opening line of a diagram, each with the element's id.
+    pub elements: Vec<(usize, String)>,
+}
+
 /// The Markdown of one `model` fence body.
-pub(crate) fn expand(model: &Model, body: &str) -> Result<String, Diagnostics> {
+pub(crate) fn expand(model: &Model, body: &str) -> Result<Expanded, Diagnostics> {
     if !model.present {
         return Err(error(
             codes::E_MODEL_NOT_FOUND,
@@ -146,9 +228,12 @@ pub(crate) fn expand(model: &Model, body: &str) -> Result<String, Diagnostics> {
             return Err(unknown);
         }
     }
-    let mut out = String::new();
+    let mut out = Out::default();
     view.render(model, &parsed.value, &mut out)?;
-    Ok(out)
+    Ok(Expanded {
+        markdown: out.text,
+        elements: out.elements,
+    })
 }
 
 /// One diagnostic without a position (placed on the fence's opening line).
@@ -351,8 +436,8 @@ pub(crate) fn column<'a, R>(
 /// `E_MODEL_VIEW` listing the names; no rows is `E_MODEL_VIEW_EMPTY`.
 /// `directives` (the `table:` argument) become a `<!-- pdf-table: ... -->`
 /// line before the table.
-pub(crate) fn table<R>(
-    out: &mut String,
+pub(crate) fn table<R: Row>(
+    out: &mut Out,
     columns: &[Column<'_, R>],
     specs: Option<&[ColumnSpec]>,
     defaults: &[&str],
@@ -411,16 +496,18 @@ pub(crate) fn table<R>(
                 .collect()
         })
         .collect();
-    write_table(out, &headers, &body, directives);
+    let ids: Vec<Option<&str>> = rows.iter().map(Row::element).collect();
+    write_table(out, &headers, &body, &ids, directives);
     Ok(())
 }
 
 /// Writes a GFM pipe table. `headers` are escaped here; `rows` are cells
-/// already rendered (escaped, empty as `-`).
+/// already rendered (escaped, empty as `-`), and `ids` the element of each row.
 pub(crate) fn write_table(
-    out: &mut String,
+    out: &mut Out,
     headers: &[String],
     rows: &[Vec<String>],
+    ids: &[Option<&str>],
     directives: &[String],
 ) {
     if !directives.is_empty() {
@@ -440,7 +527,9 @@ pub(crate) fn write_table(
         }),
     );
     write_row(out, headers.iter().map(|_| Cow::Borrowed("---")));
-    for row in rows {
+    let first = out.next_line();
+    for (index, (row, id)) in rows.iter().zip(ids).enumerate() {
+        out.mark(first + index, *id);
         write_row(out, row.iter().map(|cell| Cow::Borrowed(cell.as_str())));
     }
 }
@@ -560,7 +649,9 @@ impl Diagram {
 /// Writes a diagram fence. `title` becomes the `title:` line of `packet`,
 /// `registermap` and `memorymap` (docs/diagrams.md); it is dropped for
 /// `mermaid`, which has no caption. `body` is the rest of the description.
-pub(crate) fn fence(out: &mut String, diagram: Diagram, title: Option<&str>, body: &str) {
+pub(crate) fn fence(out: &mut Out, diagram: Diagram, title: Option<&str>, body: &str) {
+    let line = out.next_line();
+    out.mark(line, None);
     out.push_str("```");
     out.push_str(diagram.lang());
     out.push('\n');
@@ -678,7 +769,7 @@ mod tests {
 
     #[test]
     fn mermaid_gets_no_title_and_packet_does() {
-        let mut out = String::new();
+        let mut out = Out::default();
         fence(
             &mut out,
             Diagram::Mermaid,
@@ -692,7 +783,7 @@ mod tests {
             "cols: 2\nB1-2: Len @data role=len\n",
         );
         assert_eq!(
-            out,
+            *out,
             "```mermaid\nflowchart LR\n  A --> B\n```\n```packet\ntitle: Frame\ncols: 2\nB1-2: Len @data role=len\n```\n"
         );
     }

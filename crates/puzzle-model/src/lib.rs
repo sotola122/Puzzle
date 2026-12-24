@@ -28,6 +28,7 @@ use puzzle_diag::Diagnostics;
 
 pub use docs::{DocIndex, Outline, OutlineHeading};
 pub use model::{Element, Link, Model, Origin, Rel};
+pub use views::Expanded;
 
 /// A model that loaded without errors, and its warnings.
 #[derive(Debug, Clone)]
@@ -44,11 +45,11 @@ pub fn load(workspace_root: &Path, docs: &dyn DocIndex) -> Result<Loaded, Diagno
     load::run(workspace_root, docs, &[])
 }
 
-/// The Markdown of one `model` fence. `body` is the fence content without the
+/// The Markdown of one `model` fence, and the elements its lines show. `body` is the fence content without the
 /// opening and closing lines. Diagnostics have no span (the fence's opening
 /// line) or a span whose `line` counts from the first body line (1) and whose
 /// `file` is empty.
-pub fn expand_view(model: &Model, body: &str) -> Result<String, Diagnostics> {
+pub fn expand_view(model: &Model, body: &str) -> Result<Expanded, Diagnostics> {
     views::expand(model, body)
 }
 

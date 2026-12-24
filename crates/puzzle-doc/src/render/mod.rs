@@ -27,6 +27,7 @@ use weavon_core::shared::stringify;
 
 use crate::document::{Body, Document, FenceOutput, Format, RenderOptions};
 use crate::emit;
+use crate::located;
 use locate::Locator;
 
 pub(crate) use heading::{strip_number, strip_number_text};
@@ -128,6 +129,8 @@ impl Ctx<'_> {
         let mut directive: Option<table::Directive> = None;
         for b in blocks {
             let pending = directive.take();
+            let (b, place) = located::take(b);
+            let first = out.len();
             match b {
                 Block::RawBlock(raw) if raw.0.0 == "html" => {
                     let text = raw.1.trim();
@@ -143,6 +146,12 @@ impl Ctx<'_> {
                     }
                 }
                 other => out.extend(self.block(other, top, pending)),
+            }
+            if let Some(place) = place
+                && self.fmt == Format::Html
+            {
+                let written = out.split_off(first);
+                out.extend(written.into_iter().map(|b| located::put(b, &place)));
             }
         }
         out

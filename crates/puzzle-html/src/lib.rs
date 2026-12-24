@@ -14,6 +14,7 @@ mod css;
 mod highlight;
 mod page;
 mod rewrite;
+mod text;
 
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -25,6 +26,8 @@ use crate::assets::Assets;
 use crate::css::Origin;
 use crate::highlight::Highlighter;
 use crate::rewrite::CodeOptions;
+
+pub use text::{PageText, TextBlock, page_text};
 
 /// Everything `render` needs.
 #[derive(Debug)]

@@ -13,6 +13,7 @@ puzzle --skill [TOPIC]
 | [`assets`](#puzzle-assets) | Export draw.io and WaveDrom sources to SVG only |
 | [`clean`](#puzzle-clean) | Remove generated files |
 | [`watch`](#puzzle-watch) | Rebuild on change and serve a preview |
+| [`review`](#puzzle-review) | Read a document in the browser and comment on it |
 | [`verify`](#puzzle-verify) | Build the PDF and check it |
 | [`format`](#puzzle-format) | Format the Markdown sources |
 | [`unnumber`](#puzzle-unnumber) | Remove paragraph numbers from the sources |
@@ -94,7 +95,7 @@ Exports `<root>/assets/resources/drawio/*.drawio` and `<root>/assets/resources/w
 puzzle clean [--target <ID>]...
 ```
 
-With `--target`, removes that target's `.puzzle/<id>/`, its PDF and HTML, and `<root>/assets/generated/`. Without it, does the same for every enabled target and also removes the whole `.puzzle/` directory, including the caches. Run it after updating draw.io, because the draw.io cache is keyed on the drawing and not on the draw.io version.
+With `--target`, removes that target's `.puzzle/<id>/`, its PDF and HTML, and `<root>/assets/generated/`. Without it, does the same for every enabled target and also removes everything in `.puzzle/`, including the caches, except the [review](review.md) comments in `.puzzle/_review/`. Run it after updating draw.io, because the draw.io cache is keyed on the drawing and not on the draw.io version.
 
 ## puzzle watch
 
@@ -110,6 +111,22 @@ Builds the PDF and the HTML, then serves them and rebuilds when something change
 | `/pdf` | The PDF |
 
 The port is `--port`, then `[preview] port`, which defaults to 8000. The watcher follows the files the last build read: the sources, included files, images, files read by diagrams, and the configuration files. Changes within 300 ms are merged into one rebuild. Editing the configuration reloads it. A broken edit shows its diagnostics in the browser, and the preview recovers when you fix it. Stop with Ctrl-C.
+
+## puzzle review
+
+```text
+puzzle review [--target <ID>] [--port <N>] [--no-open]
+puzzle review list [--target <ID>]... [--all] [--json]
+puzzle review reply <ID> <TEXT>
+puzzle review wait [--target <ID>]... [--timeout <SECONDS>] [--json]
+```
+
+`review` serves the HTML of a document on `127.0.0.1`, takes comments on its text, and builds again when a source changes ([Reviewing](review.md)). The other three are for the agent that handles the comments; they work with and without a running server.
+
+- `review` prints the URL and opens the browser; `--no-open` leaves the browser alone. `--target` can be left out when the workspace has exactly one enabled target. Without `--port`, the port is `[preview] port`, or a free one when that is in use. Stop with Ctrl-C.
+- `list` prints the comments that were sent and are not resolved; `--all` adds the resolved ones. `--json` prints [JSON](review.md#the-comments-as-json).
+- `reply` answers the comment `<target>/<number>`. The text `-` is read from standard input. A comment that does not exist or is resolved is `E_REVIEW_COMMENT`.
+- `wait` prints the comments that need an answer from the agent as soon as there is one. After `--timeout` seconds (60 by default) it prints an empty list, with exit code 0.
 
 ## puzzle verify
 
@@ -261,6 +278,7 @@ The skill is short. It lists the workspace layout, the work loop, the mistakes t
 | `commands` | This page |
 | `themes` | [Themes](themes.md) |
 | `lint` | [Linting](lint.md) |
+| `review` | [Reviewing](review.md) |
 | `model` | [Design model](model.md) |
 | `migrating` | [Migrating](migrating.md) |
 

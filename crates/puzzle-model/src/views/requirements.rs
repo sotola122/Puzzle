@@ -6,7 +6,7 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::{Cell, ColumnSpec, OneOrMany, View, column, table};
+use super::{Cell, ColumnSpec, OneOrMany, Out, View, column, table};
 use crate::domains::requirements::{KIND, Status};
 use crate::model::{Element, Model, Rel};
 
@@ -47,7 +47,7 @@ impl View for RequirementsView {
         crate::schema::view_schema::<Args>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: Args = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let rows: Vec<&Element> = model

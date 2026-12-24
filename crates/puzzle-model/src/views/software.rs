@@ -9,7 +9,7 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::{Cell, ColumnSpec, Diagram, View, column, fence, nonempty, table};
+use super::{Cell, ColumnSpec, Diagram, Out, Row, View, column, fence, nonempty, table};
 use crate::domains::software::{
     KIND_COMPONENT, KIND_INTERFACE, KIND_STATE, KIND_STATE_MACHINE, KIND_TASK,
 };
@@ -98,7 +98,7 @@ impl View for ComponentsView {
         crate::schema::view_schema::<TableArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: TableArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let rows: Vec<&Element> = model
@@ -141,7 +141,7 @@ impl View for ComponentDiagramView {
         crate::schema::view_schema::<ComponentDiagramArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: ComponentDiagramArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let components: Vec<&Element> = model
@@ -227,7 +227,7 @@ impl View for InterfacesView {
         crate::schema::view_schema::<TableArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: TableArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let rows: Vec<&Element> = model
@@ -267,7 +267,7 @@ impl View for TasksView {
         crate::schema::view_schema::<TableArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: TableArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let rows: Vec<&Element> = model
@@ -328,10 +328,11 @@ impl View for StateDiagramView {
         crate::schema::view_schema::<StateDiagramArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: StateDiagramArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let machine = super::target(model, &args.machine, KIND_STATE_MACHINE)?;
+        out.about(machine);
         let data = machine_data(model, machine, args.variant.as_deref());
         let visible: Vec<&StateInfo> = data.states.iter().filter(|state| state.applies).collect();
         nonempty(&visible)?;
@@ -395,10 +396,11 @@ impl View for StateTableView {
         crate::schema::view_schema::<StateTableArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: StateTableArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let machine = super::target(model, &args.machine, KIND_STATE_MACHINE)?;
+        out.about(machine);
         let data = machine_data(model, machine, args.variant.as_deref());
         let included: HashSet<String> = data
             .states
@@ -479,6 +481,8 @@ struct StateRow {
     action: Option<String>,
     to: String,
 }
+
+impl Row for StateRow {}
 
 fn machine_data(model: &Model, machine: &Element, variant: Option<&str>) -> MachineData {
     let states = machine

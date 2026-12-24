@@ -9,6 +9,7 @@ pub mod init;
 pub mod lint;
 pub mod migrate;
 pub mod model;
+pub mod review;
 pub mod schema;
 pub mod theme;
 pub mod unnumber;

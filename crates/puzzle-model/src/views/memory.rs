@@ -8,7 +8,7 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::{Cell, ColumnSpec, View, column, table};
+use super::{Cell, ColumnSpec, Out, Row, View, column, table};
 use crate::domains::memory::{
     KIND_FIELD, KIND_REGION, KIND_REGISTER, KIND_REGISTER_BLOCK, KIND_SPACE, attr_u64, block_width,
     field_bits, local_id, parent_id, region_kind, region_range, region_tone,
@@ -47,10 +47,11 @@ impl View for MemoryMap {
         crate::schema::view_schema::<MemoryMapArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: MemoryMapArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let space = super::target(model, &args.space, KIND_SPACE)?;
+        out.about(space);
         ensure_variant(space, args.variant.as_deref())?;
         let regions: Vec<&Element> = model
             .of_kind(KIND_REGION)
@@ -130,10 +131,11 @@ impl View for Regions {
         crate::schema::view_schema::<RegionsArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: RegionsArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let space = super::target(model, &args.space, KIND_SPACE)?;
+        out.about(space);
         ensure_variant(space, args.variant.as_deref())?;
         let rows: Vec<&Element> = model
             .of_kind(KIND_REGION)
@@ -200,10 +202,11 @@ impl View for RegisterMap {
         crate::schema::view_schema::<RegisterMapArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: RegisterMapArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let register = super::target(model, &args.register, KIND_REGISTER)?;
+        out.about(register);
         ensure_variant(register, args.variant.as_deref())?;
         let width = parent_id(&register.id)
             .and_then(|block_id| model.element(block_id))
@@ -273,6 +276,8 @@ struct RegistersArgs {
 struct Registers;
 
 struct FieldRow {
+    /// The field, or the register when it has no fields.
+    id: String,
     register: String,
     offset: u64,
     address: u64,
@@ -284,6 +289,12 @@ struct FieldRow {
     description: Option<String>,
 }
 
+impl Row for FieldRow {
+    fn element(&self) -> Option<&str> {
+        Some(&self.id)
+    }
+}
+
 impl View for Registers {
     fn name(&self) -> &'static str {
         "registers"
@@ -293,10 +304,11 @@ impl View for Registers {
         crate::schema::view_schema::<RegistersArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: RegistersArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let block = super::target(model, &args.block, KIND_REGISTER_BLOCK)?;
+        out.about(block);
         ensure_variant(block, args.variant.as_deref())?;
         let block_registers: Vec<&Element> = model
             .of_kind(KIND_REGISTER)
@@ -346,6 +358,7 @@ impl View for Registers {
                 .collect();
             if fields.is_empty() {
                 rows.push(FieldRow {
+                    id: register.id.clone(),
                     register: local_id(&register.id).to_owned(),
                     offset,
                     address,
@@ -359,6 +372,7 @@ impl View for Registers {
             } else {
                 for field in fields {
                     rows.push(FieldRow {
+                        id: field.id.clone(),
                         register: local_id(&register.id).to_owned(),
                         offset,
                         address,

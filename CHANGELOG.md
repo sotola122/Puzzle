@@ -12,6 +12,8 @@ All notable changes to Puzzle are listed here. The format follows [Keep a Change
 - `[[lint.overrides]]` sets rules for the files that match its globs. The comments `<!-- puzzle-lint-disable [rule...] -->`, `<!-- puzzle-lint-enable [rule...] -->` and `<!-- puzzle-lint-disable-line [rule...] -->` switch rules off inside a document; `--fix` leaves such text as it is.
 - The preset `en` checks English text: spelling (`en-spelling`, with American and British word lists built in), a word written twice (`en-repeated-word`) and `a` or `an` before the wrong sound (`en-article`).
 - `puzzle lint --json` prints the findings as `puzzle-lint/v1` JSON.
+- `puzzle review` opens a document in the browser and takes comments on the selected text, in paragraphs, tables, code, alerts, figures and footnotes. The comments follow their text when the document changes, and the page also lists the lint findings. For a coding agent, `puzzle review list --json` gives the comments with their source lines, or with the element of the design model that a generated table row or diagram shows; `puzzle review reply` answers, and `puzzle review wait` waits for the next comment. `puzzle --skill review` prints the page about it.
+- `[review] dir` names the directory of the comments, `.puzzle/_review` by default. `puzzle clean` does not remove it.
 
 ## 0.2.2 - 2026-12-22
 

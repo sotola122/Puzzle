@@ -8,7 +8,7 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::{Cell, Column, ColumnSpec, Diagram, View, column, table};
+use super::{Cell, Column, ColumnSpec, Diagram, Out, Row, View, column, table};
 use crate::domains::protocol::{
     API_KIND, Frame, FrameValue, MESSAGE_KIND, OPERATION_KIND, SCHEMA_KIND, local_pointer,
     parse_frame, unescape_token,
@@ -347,6 +347,8 @@ struct SchemaRow {
     example: Option<Value>,
 }
 
+impl Row for SchemaRow {}
+
 fn flatten_schema<'m>(
     model: &'m Model,
     api: &str,
@@ -475,7 +477,7 @@ fn schema_columns() -> [Column<'static, SchemaRow>; 5] {
 }
 
 fn render_schema_rows(
-    out: &mut String,
+    out: &mut Out,
     rows: &[SchemaRow],
     specs: Option<&[ColumnSpec]>,
     directives: &[String],
@@ -509,11 +511,13 @@ struct ParameterRow {
     example: Option<Value>,
 }
 
+impl Row for ParameterRow {}
+
 fn render_parameters(
     model: &Model,
     api: &str,
     element: &Element,
-    out: &mut String,
+    out: &mut Out,
     directives: &[String],
 ) -> Result<bool, Diagnostics> {
     let Some(parameters) = element.attrs.get("parameters").and_then(Value::as_array) else {
@@ -592,7 +596,7 @@ fn render_request(
     model: &Model,
     api: &str,
     element: &Element,
-    out: &mut String,
+    out: &mut Out,
     directives: &[String],
 ) -> Result<bool, Diagnostics> {
     let Some(body) = element.attrs.get("requestBody") else {
@@ -619,11 +623,13 @@ struct ResponseRow {
     example: Option<Value>,
 }
 
+impl Row for ResponseRow {}
+
 fn render_responses(
     model: &Model,
     api: &str,
     element: &Element,
-    out: &mut String,
+    out: &mut Out,
     directives: &[String],
 ) -> Result<bool, Diagnostics> {
     let Some(responses) = element.attrs.get("responses").and_then(Value::as_object) else {
@@ -715,6 +721,12 @@ struct OperationMessageRow {
     example: Option<Value>,
 }
 
+impl Row for OperationMessageRow {
+    fn element(&self) -> Option<&str> {
+        self.message.as_deref()
+    }
+}
+
 fn operation_message_ids(model: &Model, api: &str, element: &Element) -> Vec<String> {
     if let Some(list) = element.attrs.get("messages").and_then(Value::as_array) {
         let ids: Vec<String> = list
@@ -741,7 +753,7 @@ fn render_operation_messages(
     model: &Model,
     api: &str,
     element: &Element,
-    out: &mut String,
+    out: &mut Out,
     directives: &[String],
 ) -> Result<bool, Diagnostics> {
     let mut rows = Vec::new();
@@ -832,7 +844,7 @@ impl View for OperationsView {
         crate::schema::view_schema::<OperationsArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: OperationsArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         super::target(model, &args.api, API_KIND)?;
@@ -880,10 +892,11 @@ impl View for OperationView {
         crate::schema::view_schema::<OperationArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: OperationArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let element = super::target(model, &args.id, OPERATION_KIND)?;
+        out.about(element);
         require_variant(element, args.variant.as_deref())?;
         let kinds = args.tables.unwrap_or_else(|| {
             vec![
@@ -899,7 +912,10 @@ impl View for OperationView {
         let api = api_of(element);
         let mut sections = Vec::new();
         for kind in kinds {
-            let mut section = String::new();
+            let mut section = Out {
+                owner: out.owner.clone(),
+                ..Out::default()
+            };
             let rendered = match kind {
                 TableKind::Parameters => {
                     render_parameters(model, api, element, &mut section, &args.table)?
@@ -924,7 +940,12 @@ impl View for OperationView {
                 "the operation has none of the selected tables",
             ));
         }
-        out.push_str(&sections.join("\n"));
+        for (index, section) in sections.into_iter().enumerate() {
+            if index > 0 {
+                out.push('\n');
+            }
+            out.append(section);
+        }
         Ok(())
     }
 }
@@ -938,7 +959,7 @@ impl View for MessagesView {
         crate::schema::view_schema::<MessagesArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: MessagesArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         super::target(model, &args.api, API_KIND)?;
@@ -988,10 +1009,11 @@ impl View for SchemaView {
         crate::schema::view_schema::<SchemaArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: SchemaArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let element = super::target(model, &args.id, SCHEMA_KIND)?;
+        out.about(element);
         require_variant(element, args.variant.as_deref())?;
         let rows = flatten_element(model, element);
         render_schema_rows(out, &rows, args.columns.as_deref(), &args.table)
@@ -1029,10 +1051,11 @@ impl View for FrameView {
         crate::schema::view_schema::<FrameArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: FrameArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let (element, frame) = schema_with_frame(model, &args.id, args.variant.as_deref())?;
+        out.about(element);
         if frame.fields.is_empty() {
             return Err(super::error(
                 codes::E_MODEL_VIEW_EMPTY,
@@ -1093,6 +1116,8 @@ struct FrameRow {
     description: Option<String>,
 }
 
+impl Row for FrameRow {}
+
 impl View for FrameTableView {
     fn name(&self) -> &'static str {
         "frame-table"
@@ -1102,10 +1127,11 @@ impl View for FrameTableView {
         crate::schema::view_schema::<FrameTableArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: FrameTableArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let (element, frame) = schema_with_frame(model, &args.id, args.variant.as_deref())?;
+        out.about(element);
         let properties = element.attrs.get("properties").and_then(Value::as_object);
         let mut rows = Vec::new();
         let mut offset = 0u64;

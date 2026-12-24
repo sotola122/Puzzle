@@ -8,6 +8,7 @@ use std::time::Duration;
 
 use puzzle_config::{Env, Target, Workspace};
 use puzzle_diag::{Diagnostic, Diagnostics, codes};
+use puzzle_review::Store;
 use tempfile::TempDir;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
@@ -66,6 +67,7 @@ impl Builder for Arc<Fake> {
 struct Running {
     dir: TempDir,
     fake: Arc<Fake>,
+    settle: Duration,
     address: SocketAddr,
     stop: oneshot::Sender<()>,
     task: tokio::task::JoinHandle<Result<(), Diagnostics>>,
@@ -76,6 +78,15 @@ async fn start(port: u16) -> Result<Running, Diagnostics> {
 }
 
 async fn start_settling(port: u16, settle: Duration) -> Result<Running, Diagnostics> {
+    start_with(port, settle, false, |_| None).await
+}
+
+async fn start_with(
+    port: u16,
+    settle: Duration,
+    any_port: bool,
+    review: impl FnOnce(&Path) -> Option<crate::review::Settings>,
+) -> Result<Running, Diagnostics> {
     let dir = tempfile::tempdir().unwrap();
     workspace(dir.path());
     let fake = Arc::new(Fake {
@@ -93,11 +104,15 @@ async fn start_settling(port: u16, settle: Duration) -> Result<Running, Diagnost
             env,
             target: "docs".into(),
             port,
+            any_port,
             workspace: loaded,
             builder: Arc::new(fake.clone()),
             log,
-            bound: Some(bound_tx),
+            bound: Some(Box::new(move |address| {
+                let _ = bound_tx.send(address);
+            })),
             settle,
+            review: review(dir.path()),
         },
         async {
             let _ = stop_rx.await;
@@ -107,6 +122,7 @@ async fn start_settling(port: u16, settle: Duration) -> Result<Running, Diagnost
         Ok(Ok(address)) => Ok(Running {
             dir,
             fake,
+            settle,
             address,
             stop,
             task,
@@ -138,6 +154,21 @@ impl Running {
                 return reader;
             }
         }
+    }
+
+    /// Waits until no build follows, and opens `/events` with the generation of the last one.
+    /// The watcher can report the files `start_with` wrote late, as a change of its own.
+    async fn quiet(&self) -> (BufReader<TcpStream>, u64) {
+        until_generation(&mut self.events().await, 1).await;
+        let mut builds = 0;
+        while builds != self.fake.builds.load(Ordering::SeqCst) {
+            builds = self.fake.builds.load(Ordering::SeqCst);
+            tokio::time::sleep(self.settle + Duration::from_millis(500)).await;
+        }
+        let mut events = self.events().await;
+        let (name, generation) = next_event(&mut events).await;
+        assert_eq!(name, "hello");
+        (events, generation.parse().unwrap())
     }
 
     async fn get(&self, path: &str) -> String {
@@ -255,16 +286,16 @@ async fn builds_at_start_and_again_after_a_source_change() {
 async fn a_burst_of_edits_is_one_build() {
     const SETTLE_FOR_TEST: Duration = Duration::from_millis(1500);
     let running = start_settling(0, SETTLE_FOR_TEST).await.unwrap();
-    let mut events = running.events().await;
-    until_generation(&mut events, 1).await;
+    let (mut events, built) = running.quiet().await;
+    let builds = running.fake.builds.load(Ordering::SeqCst);
     for n in 0..10 {
         std::fs::write(running.path("docs/src/index.md"), format!("# Doc\n\n{n}\n")).unwrap();
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
-    until_generation(&mut events, 2).await;
-    // Nothing else is queued: no third build follows.
+    until_generation(&mut events, built + 1).await;
+    // Nothing else is queued: no other build follows.
     tokio::time::sleep(SETTLE_FOR_TEST + Duration::from_millis(500)).await;
-    assert_eq!(running.fake.builds.load(Ordering::SeqCst), 2);
+    assert_eq!(running.fake.builds.load(Ordering::SeqCst), builds + 1);
     let seen = running.fake.seen.lock().unwrap().clone();
     assert_eq!(seen.last().map(String::as_str), Some("# Doc\n\n9\n"));
     running.stop().await;
@@ -288,21 +319,21 @@ async fn a_config_change_reloads_the_workspace_before_building() {
 #[tokio::test(flavor = "multi_thread")]
 async fn a_failed_build_shows_a_banner_over_the_last_good_page_and_recovers() {
     let running = start(0).await.unwrap();
-    let mut events = running.events().await;
-    until_generation(&mut events, 1).await;
+    let (mut events, built) = running.quiet().await;
 
     running.fake.fail.store(true, Ordering::SeqCst);
     std::fs::write(running.path("docs/src/index.md"), "# Doc\n\nbroken\n").unwrap();
-    let (name, data) = until_generation(&mut events, 2).await;
+    let (name, data) = until_generation(&mut events, built + 1).await;
     assert_eq!(name, "failed");
     assert!(data.contains("&lt;broken&gt;"), "{data}");
     let page = running.get("/").await;
     assert!(page.contains("built"));
     assert!(page.contains("&lt;broken&gt;"));
 
+    let (mut events, built) = running.quiet().await;
     running.fake.fail.store(false, Ordering::SeqCst);
     std::fs::write(running.path("docs/src/index.md"), "# Doc\n\nfixed\n").unwrap();
-    let (name, _) = until_generation(&mut events, 3).await;
+    let (name, _) = until_generation(&mut events, built + 1).await;
     assert_eq!(name, "reload");
     assert!(!running.get("/").await.contains("&lt;broken&gt;"));
     running.stop().await;
@@ -311,11 +342,10 @@ async fn a_failed_build_shows_a_banner_over_the_last_good_page_and_recovers() {
 #[tokio::test(flavor = "multi_thread")]
 async fn a_broken_config_file_is_reported_and_loaded_again_once_fixed() {
     let running = start(0).await.unwrap();
-    let mut events = running.events().await;
-    until_generation(&mut events, 1).await;
+    let (mut events, built) = running.quiet().await;
 
     std::fs::write(running.path("config/build-profile.toml"), "version = [\n").unwrap();
-    let (name, data) = until_generation(&mut events, 2).await;
+    let (name, data) = until_generation(&mut events, built + 1).await;
     assert_eq!(name, "failed");
     assert!(data.contains("E_CONFIG_PARSE"), "{data}");
 
@@ -343,4 +373,61 @@ fn serve_refuses_a_missing_workspace_and_an_unknown_target() {
     let first = error.iter().next().unwrap();
     assert_eq!(first.code, codes::E_TARGET_UNKNOWN);
     assert!(first.hint.as_deref().unwrap().contains("docs"));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_review_takes_a_free_port_when_the_usual_one_is_busy() {
+    let taken = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let port = taken.local_addr().unwrap().port();
+    let running = start_with(port, SETTLE, true, |_| None).await.unwrap();
+    assert_ne!(running.address.port(), port);
+    running.stop().await;
+}
+
+/// The reply of an agent comes from another process, through the comment file.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_change_of_the_comments_reaches_the_page_without_a_build() {
+    let running = start_with(0, SETTLE, false, |root| {
+        let store = Store::new(root, &root.join("reviews"), "docs");
+        store.update(|_| ()).unwrap();
+        Some(crate::review::Settings {
+            store,
+            lint: Arc::new(|_, target| {
+                vec![crate::Finding {
+                    severity: puzzle_diag::Severity::Warning,
+                    rule: "forbid".into(),
+                    message: format!("in {}", target.id),
+                    file: "docs/src/index.md".into(),
+                    line: 1,
+                    column: 1,
+                }]
+            }),
+            token: "t".into(),
+        })
+    })
+    .await
+    .unwrap();
+    let mut events = running.events().await;
+    until_generation(&mut events, 1).await;
+    // The findings of the first build may be there before the page listens.
+    loop {
+        let state = running.get("/review").await;
+        if state.contains("in docs") {
+            assert!(state.contains(r#""severity":"warning""#), "{state}");
+            break;
+        }
+        assert_eq!(next_event(&mut events).await.0, "review");
+    }
+
+    let (mut events, _) = running.quiet().await;
+    let builds = running.fake.builds.load(Ordering::SeqCst);
+    let root = running.path("");
+    Store::new(&root, &root.join("reviews"), "docs")
+        .update(|r| r.add(None, 1))
+        .unwrap();
+    while next_event(&mut events).await.0 != "review" {}
+    assert!(running.get("/review").await.contains(r#""turn":"draft""#));
+    tokio::time::sleep(SETTLE + Duration::from_millis(500)).await;
+    assert_eq!(running.fake.builds.load(Ordering::SeqCst), builds);
+    running.stop().await;
 }

@@ -309,6 +309,8 @@ dependencies = [
  "percent-encoding",
  "pin-project-lite",
  "serde_core",
+ "serde_json",
+ "serde_path_to_error",
  "sync_wrapper",
  "tokio",
  "tower",
@@ -3800,6 +3802,7 @@ dependencies = [
  "puzzle-lint",
  "puzzle-model",
  "puzzle-preview",
+ "puzzle-review",
  "puzzle-theme",
  "puzzle-verify",
  "serde-saphyr",
@@ -4008,15 +4011,31 @@ name = "puzzle-preview"
 version = "0.2.2"
 dependencies = [
  "axum",
+ "getrandom 0.4.3",
  "http-body-util",
  "notify-debouncer-full",
  "puzzle-build",
  "puzzle-config",
  "puzzle-diag",
+ "puzzle-html",
+ "puzzle-review",
+ "serde",
+ "serde_json",
  "tempfile",
  "tokio",
  "tokio-stream",
  "tower",
+]
+
+[[package]]
+name = "puzzle-review"
+version = "0.2.2"
+dependencies = [
+ "puzzle-diag",
+ "puzzle-html",
+ "serde",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

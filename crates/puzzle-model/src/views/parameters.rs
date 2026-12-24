@@ -6,7 +6,7 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::{Cell, ColumnSpec, View, column, scalar_text, table};
+use super::{Cell, ColumnSpec, Out, View, column, scalar_text, table};
 use crate::domains::parameters::KIND;
 use crate::model::{Element, Model};
 
@@ -103,7 +103,7 @@ impl View for ParametersView {
         crate::schema::view_schema::<Args>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: Args = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         let rows: Vec<&Element> = model

@@ -33,6 +33,7 @@ pub struct Profile {
     pub lint: Lint,
     pub verify: Verify,
     pub preview: Preview,
+    pub review: Review,
     pub tools: Tools,
 }
 
@@ -54,6 +55,7 @@ impl Default for Profile {
             lint: Lint::default(),
             verify: Verify::default(),
             preview: Preview::default(),
+            review: Review::default(),
             tools: Tools::default(),
         }
     }
@@ -660,6 +662,25 @@ impl Default for Preview {
     }
 }
 
+/// Where the comments of `puzzle review` are kept by default.
+pub const REVIEW_DIR: &str = ".puzzle/_review";
+
+/// `[review]`
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
+pub struct Review {
+    /// The directory of the comment files, relative to the workspace root.
+    pub dir: String,
+}
+
+impl Default for Review {
+    fn default() -> Self {
+        Self {
+            dir: REVIEW_DIR.to_owned(),
+        }
+    }
+}
+
 /// `[tools]`: the draw.io executable and the arguments placed before the
 /// file arguments.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
@@ -689,6 +710,17 @@ pub(crate) fn is_workspace_relative(value: &str) -> bool {
         && !slashed.starts_with('/')
         && !slashed.split('/').any(|part| part == "..")
         && (slashed.len() < 2 || slashed.as_bytes()[1] != b':')
+}
+
+/// True for a path in `.puzzle/` that `puzzle clean` removes: everything but `_review`.
+fn is_cleaned(value: &str) -> bool {
+    let slashed = value.replace('\\', "/");
+    let mut parts = slashed.split('/').filter(|p| !matches!(*p, "" | "."));
+    // The file system may not tell letter cases apart.
+    parts
+        .next()
+        .is_some_and(|p| p.eq_ignore_ascii_case(".puzzle"))
+        && parts.next() != Some("_review")
 }
 
 fn check_depth(problems: &mut Vec<String>, key: &str, depth: u8) {
@@ -804,6 +836,17 @@ impl Profile {
         if self.preview.port == 0 {
             problems.push("preview.port must be between 1 and 65535".to_owned());
         }
+        if !is_workspace_relative(&self.review.dir) {
+            problems.push(format!(
+                "review.dir must be a relative path inside the workspace, got \"{}\"",
+                self.review.dir
+            ));
+        } else if is_cleaned(&self.review.dir) {
+            problems.push(format!(
+                "review.dir must not be in .puzzle/ outside .puzzle/_review, because `puzzle clean` removes it, got \"{}\"",
+                self.review.dir
+            ));
+        }
         if self.tools.drawio.is_empty() || self.tools.drawio[0].trim().is_empty() {
             problems.push("tools.drawio must start with the executable name".to_owned());
         }
@@ -839,6 +882,7 @@ mod tests {
         assert_eq!(p.tables.multiline_cell, 3);
         assert_eq!(p.pdf.standard, None);
         assert_eq!(p.preview.port, 8000);
+        assert_eq!(p.review.dir, ".puzzle/_review");
         assert_eq!(p.tools.drawio, ["drawio"]);
         assert_eq!(p.fonts.dirs, [PathBuf::from("config/assets/fonts")]);
         assert!(p.problems().is_empty());
@@ -928,6 +972,8 @@ rules = { sentence-length = false }
 lint = true
 [preview]
 port = 9000
+[review]
+dir = "reviews"
 [tools]
 drawio = ["flatpak", "run", "com.jgraph.drawio.desktop"]
 "##,
@@ -1013,6 +1059,9 @@ drawio = ["flatpak", "run", "com.jgraph.drawio.desktop"]
             ("[tables]\nlong-cell = 19", "tables.long-cell"),
             ("[tables]\nmultiline-cell = 0", "tables.multiline-cell"),
             ("[preview]\nport = 0", "preview.port"),
+            ("[review]\ndir = \"../reviews\"", "review.dir"),
+            ("[review]\ndir = \".puzzle\"", "review.dir"),
+            ("[review]\ndir = \"./.puzzle/spec\"", "review.dir"),
             ("[fonts]\nbody = []", "fonts.body"),
             ("[tools]\ndrawio = []", "tools.drawio"),
             ("[lint]\nallow = [\"a\", \"\"]", "lint.allow[1]"),

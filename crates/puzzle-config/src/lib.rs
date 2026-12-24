@@ -23,15 +23,15 @@ use puzzle_diag::{Diagnostic, Diagnostics, Span};
 
 pub use edit::{ComponentEdit, set_components, set_theme};
 pub use init::{add_target, check_target_name, init_document_files, init_files};
-pub use load::{Env, FormatSettings, LintSettings, Target, Workspace, load};
+pub use load::{Env, FormatSettings, LintSettings, ReviewSettings, Target, Workspace, load};
 pub use migrate::{Migration, migrate};
 pub use profile::{
     ALERT_STYLES, AlertSettings, BreakMode, CAPTION_POSITIONS, CAPTION_STYLES, CODE_STYLES,
     CaptionSettings, CodeSettings, Cover, Document, Dsl, Fonts, ForbidRule, Format, HEADING_STYLES,
     HeadingSettings, Html, LIST_STYLES, Lint, LintOverride, LintPreset, LintSeverity, ListMarker,
     ListSettings, Numbering, NumberingStyle, PROFILE_VERSION, PacketFontSizes, PacketSettings,
-    PacketWidth, Pdf, PdfStandard, Preview, Profile, QUOTE_STYLES, QuoteSettings, RuleSetting,
-    TABLE_STYLES, TableSettings, Tables, ThemeSelection, Toc, Tools, Verify,
+    PacketWidth, Pdf, PdfStandard, Preview, Profile, QUOTE_STYLES, QuoteSettings, REVIEW_DIR,
+    Review, RuleSetting, TABLE_STYLES, TableSettings, Tables, ThemeSelection, Toc, Tools, Verify,
 };
 pub use schema::{SchemaKind, schema};
 

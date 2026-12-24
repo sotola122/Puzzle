@@ -43,6 +43,19 @@ pub struct Expansion {
     pub markdown: String,
     /// Files the Markdown was made from; they are inputs of the target.
     pub inputs: Vec<PathBuf>,
+    /// The lines of `markdown` that show an element of the design model.
+    pub elements: Vec<ElementLine>,
+}
+
+/// A line of generated Markdown (a table row, the opening line of a diagram)
+/// and the element of the design model it shows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ElementLine {
+    /// 1-based line of [`Expansion::markdown`].
+    pub line: usize,
+    pub id: String,
+    /// `<file>:<line>` of the element, the file relative to the workspace.
+    pub source: String,
 }
 
 /// A directory of files the build draws again for each document, such as the
@@ -77,28 +90,74 @@ impl Assembled {
             inputs: Vec::new(),
             map: LineMap {
                 files: vec![PathBuf::from("index.md")],
-                lines: (1..=lines as u32).map(|l| (0, l)).collect(),
+                lines: (1..=lines as u32)
+                    .map(|line| Origin {
+                        file: 0,
+                        line,
+                        element: None,
+                    })
+                    .collect(),
+                ..LineMap::default()
             },
         }
     }
 }
 
+/// Where an assembled line came from. `file` and `element` are indexes into the
+/// lists of the [`LineMap`].
+#[derive(Debug, Clone, Copy)]
+struct Origin {
+    file: u32,
+    line: u32,
+    element: Option<u32>,
+}
+
+/// An element of the design model: its id and its `<file>:<line>`.
+pub(crate) type ModelElement = (String, String);
+
 /// For each assembled line, the file and the line it came from.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct LineMap {
+    /// Source ranges name files relative to this directory.
+    workspace_root: PathBuf,
     files: Vec<PathBuf>,
-    lines: Vec<(u32, u32)>,
+    lines: Vec<Origin>,
+    elements: Vec<ModelElement>,
 }
 
 impl LineMap {
     /// `line` and `column` are 1-based positions in the assembled text.
     pub(crate) fn span(&self, line: u32, column: u32) -> Option<Span> {
-        let (file, origin) = *self.lines.get(line.checked_sub(1)? as usize)?;
+        let origin = self.origin(line)?;
         Some(Span {
-            file: self.files[file as usize].clone(),
-            line: origin,
+            file: self.files[origin.file as usize].clone(),
+            line: origin.line,
             column,
         })
+    }
+
+    fn origin(&self, line: u32) -> Option<Origin> {
+        self.lines.get(line.checked_sub(1)? as usize).copied()
+    }
+
+    /// Where the assembled lines `first` to `last` came from, as
+    /// `<file>:<first line>-<last line>` with the file relative to the workspace. Lines
+    /// from another file than the first one do not count.
+    pub(crate) fn source(&self, first: u32, last: u32) -> Option<String> {
+        let start = self.origin(first)?;
+        let end = (first..=last)
+            .filter_map(|line| self.origin(line))
+            .filter(|origin| origin.file == start.file)
+            .map(|origin| origin.line)
+            .max()?;
+        let path = &self.files[start.file as usize];
+        let shown = path.strip_prefix(&self.workspace_root).unwrap_or(path);
+        Some(format!("{}:{}-{end}", slash(shown), start.line))
+    }
+
+    /// The element of the design model the assembled line shows.
+    pub(crate) fn element(&self, line: u32) -> Option<&ModelElement> {
+        self.elements.get(self.origin(line)?.element? as usize)
     }
 }
 
@@ -227,7 +286,10 @@ fn run(
         expander: source.expand,
         check_images,
         lines: Vec::new(),
-        map: LineMap::default(),
+        map: LineMap {
+            workspace_root: normalize(source.workspace_root),
+            ..LineMap::default()
+        },
         inputs: Vec::new(),
         seen: HashSet::new(),
         diags: Diagnostics::new(),
@@ -331,7 +393,11 @@ impl Assembler<'_> {
 
     fn push(&mut self, text: String, file: u32, line: u32) {
         self.lines.push(text);
-        self.map.lines.push((file, line));
+        self.map.lines.push(Origin {
+            file,
+            line,
+            element: None,
+        });
     }
 
     fn fail(&mut self, code: &'static str, message: String, at: Option<At>) {
@@ -481,13 +547,21 @@ impl Assembler<'_> {
                 let first = generated.iter().position(|l| !is_blank(l));
                 let last = generated.iter().rposition(|l| !is_blank(l));
                 if let (Some(first), Some(last)) = (first, last) {
-                    for l in &generated[first..=last] {
+                    let mut elements = expansion.elements.into_iter().peekable();
+                    for (index, l) in generated.iter().enumerate().take(last + 1).skip(first) {
                         let out = if l.is_empty() {
                             String::new()
                         } else {
                             format!("{indent}{l}")
                         };
                         self.push(out, file, at.line);
+                        while elements.next_if(|e| e.line < index + 1).is_some() {}
+                        if let Some(element) = elements.next_if(|e| e.line == index + 1)
+                            && let Some(origin) = self.map.lines.last_mut()
+                        {
+                            origin.element = Some(self.map.elements.len() as u32);
+                            self.map.elements.push((element.id, element.source));
+                        }
                     }
                 }
                 self.push(String::new(), file, at.line);
@@ -709,6 +783,11 @@ mod tests {
                 _ => Ok(Expansion {
                     markdown: format!("\n\nGEN[{body}]\nGEN-2\n\n"),
                     inputs: vec![PathBuf::from("/model/index.yaml")],
+                    elements: vec![ElementLine {
+                        line: 4,
+                        id: "E".to_owned(),
+                        source: "model/m.yaml:7".to_owned(),
+                    }],
                 }),
             }
         }
@@ -734,6 +813,32 @@ mod tests {
         assert!(a.inputs[0].ends_with("docs/src/index.md"));
         assert!(a.inputs[1].ends_with("docs/src/a.md"));
         assert!(a.inputs[2].ends_with("docs/src/sub/b.md"));
+    }
+
+    #[test]
+    fn source_ranges_and_elements_follow_the_lines() {
+        let ws = Ws::new(&[
+            ("docs/src/index.md", "# T\n[include](a.md)\nend\n"),
+            ("docs/src/a.md", "p\n\n```model\nq\n```\nlast\n"),
+        ]);
+        let a = ws.run_with(Some(&Echo)).unwrap();
+        let lines: Vec<&str> = a.text.split('\n').collect();
+        let at = |text: &str| lines.iter().position(|l| *l == text).unwrap() as u32 + 1;
+        assert_eq!(a.map.source(1, 1).as_deref(), Some("docs/src/index.md:1-1"));
+        assert_eq!(
+            a.map.source(at("p"), at("last")).as_deref(),
+            Some("docs/src/a.md:1-6")
+        );
+        // The lines of another file do not count.
+        assert_eq!(
+            a.map.source(at("last"), at("end")).as_deref(),
+            Some("docs/src/a.md:6-6")
+        );
+        assert_eq!(
+            a.map.element(at("GEN-2")),
+            Some(&("E".to_owned(), "model/m.yaml:7".to_owned()))
+        );
+        assert_eq!(a.map.element(at("GEN[q]")), None);
     }
 
     #[test]
@@ -1064,6 +1169,7 @@ mod tests {
                 Ok(Expansion {
                     markdown: "[include](nope.md)\n![x](nope.png)".to_owned(),
                     inputs: Vec::new(),
+                    elements: Vec::new(),
                 })
             }
         }
@@ -1127,6 +1233,7 @@ mod tests {
                     Ok(Expansion {
                         markdown: "X".to_owned(),
                         inputs: Vec::new(),
+                        elements: Vec::new(),
                     })
                 }
             }

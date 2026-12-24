@@ -1380,6 +1380,187 @@ mod lint {
     }
 }
 
+mod review {
+    use super::*;
+
+    /// The comment file of `docs`: 1 waits for the agent, 2 for the reviewer, 3 is resolved,
+    /// 4 is a draft.
+    fn commented() -> Workspace {
+        let ws = Workspace::init();
+        let anchor = serde_json::json!({
+            "quote": "the interval\nis 60 s", "heading": "2. Sending", "position": "changed",
+            "current": "the interval is 30 s",
+            "sources": [{"file": "docs/src/index.md", "first": 5, "last": 6}],
+            "element": {"id": "main.U1", "source": "model/hardware.yaml:34"},
+            "prefix": "", "suffix": "", "before": "", "after": "",
+            "nth": 0, "of": 1, "unique": []
+        });
+        let message = |author: &str, body: &str, draft: bool| serde_json::json!({"author": author, "at": 1_766_467_200, "body": body, "draft": draft});
+        let file = serde_json::json!({
+            "format": "puzzle-review/v1", "target": "docs", "next": 5,
+            "comments": [
+                {"id": 1, "resolved": false, "anchor": anchor,
+                 "messages": [message("reviewer", "Why?\nSay it.", false)]},
+                {"id": 2, "resolved": false, "anchor": null,
+                 "messages": [message("reviewer", "Too long.", false), message("agent", "Cut.", false)]},
+                {"id": 3, "resolved": true, "anchor": null,
+                 "messages": [message("reviewer", "Old.", false)]},
+                {"id": 4, "resolved": false, "anchor": null,
+                 "messages": [message("reviewer", "Not se", true)]},
+            ]
+        });
+        ws.write(".puzzle/_review/docs.json", &file.to_string());
+        ws
+    }
+
+    fn ids(out: &Output) -> Vec<String> {
+        assert_eq!(code(out), 0, "{}", stderr(out));
+        let value: serde_json::Value = serde_json::from_str(&stdout(out)).unwrap();
+        assert_eq!(value["format"], "puzzle-review/v1");
+        assert_eq!(value["drafts"], 1);
+        value["comments"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| {
+                format!(
+                    "{} {}",
+                    c["id"].as_str().unwrap(),
+                    c["turn"].as_str().unwrap()
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn list_shows_what_was_sent() {
+        let ws = commented();
+        assert_eq!(
+            ids(&ws.run(&["review", "list", "--json"])),
+            ["docs/1 agent", "docs/2 reviewer"]
+        );
+        assert_eq!(
+            ids(&ws.run(&["review", "list", "--json", "--all"])),
+            ["docs/1 agent", "docs/2 reviewer", "docs/3 done"]
+        );
+        let out = ws.run(&["review", "list", "--target", "docs"]);
+        assert_eq!(
+            stdout(&out),
+            "docs/1  [agent]  docs/src/index.md:5-6  2. Sending\n  > the interval is 60 s\n  now: the interval is 30 s\n  element: main.U1 (model/hardware.yaml:34)\n  reviewer: Why?\n    Say it.\ndocs/2  [reviewer]  the whole document\n  reviewer: Too long.\n  agent: Cut.\n2 comments, 1 for the agent; 1 draft not sent\n"
+        );
+
+        let out = ws.run(&["review", "list", "--json"]);
+        let value: serde_json::Value = serde_json::from_str(&stdout(&out)).unwrap();
+        let first = value["comments"][0].as_object().unwrap();
+        let mut keys: Vec<&str> = first.keys().map(String::as_str).collect();
+        keys.sort_unstable();
+        assert_eq!(
+            keys,
+            [
+                "current", "element", "heading", "id", "messages", "position", "quote", "sources",
+                "target", "turn"
+            ]
+        );
+        assert_eq!(first["quote"], "the interval is 60 s");
+    }
+
+    #[test]
+    fn reply_gives_the_turn_back() {
+        let ws = commented();
+        let out = ws.run(&["review", "reply", "docs/1", "It is 30 s now."]);
+        assert_eq!(code(&out), 0, "{}", stderr(&out));
+        assert_eq!(
+            ids(&ws.run(&["review", "list", "--json"])),
+            ["docs/1 reviewer", "docs/2 reviewer"]
+        );
+        assert!(ws.read(".puzzle/_review/docs.json").contains("Not se"));
+
+        for (id, exit, expected) in [
+            ("docs/3", 1, "E_REVIEW_COMMENT"),
+            // A draft is not there for the agent.
+            ("docs/4", 1, "E_REVIEW_COMMENT"),
+            ("docs/9", 1, "E_REVIEW_COMMENT"),
+            ("nope/1", 1, "E_TARGET_UNKNOWN"),
+            ("docs", 2, "E_USAGE"),
+        ] {
+            let out = ws.run(&["review", "reply", id, "x"]);
+            assert_eq!(code(&out), exit, "{id}: {}", stderr(&out));
+            assert!(stderr(&out).contains(expected), "{id}: {}", stderr(&out));
+        }
+        assert_eq!(code(&ws.run(&["review", "reply", "docs/1", " "])), 2);
+    }
+
+    #[test]
+    fn reply_reads_standard_input() {
+        let ws = commented();
+        cargo_bin_cmd!("puzzle")
+            .args(["review", "reply", "docs/1", "-", "--cwd"])
+            .arg(ws.dir.path())
+            .write_stdin("From a pipe.\n")
+            .assert()
+            .success();
+        assert!(
+            ws.read(".puzzle/_review/docs.json")
+                .contains("\"From a pipe.\"")
+        );
+    }
+
+    #[test]
+    fn wait_ends_with_a_comment_or_with_the_time() {
+        let ws = commented();
+        assert_eq!(
+            ids(&ws.run(&["review", "wait", "--json"])),
+            ["docs/1 agent"]
+        );
+        ws.run(&["review", "reply", "docs/1", "x"]);
+        assert!(ids(&ws.run(&["review", "wait", "--json", "--timeout", "0"])).is_empty());
+    }
+
+    #[test]
+    fn a_broken_comment_file_stops_and_stays() {
+        let ws = commented();
+        ws.write(".puzzle/_review/docs.json", "{");
+        for args in [&["review", "list"][..], &["review", "reply", "docs/1", "x"]] {
+            let out = ws.run(args);
+            assert_eq!(code(&out), 1);
+            assert!(
+                stderr(&out).contains("[E_REVIEW_STORE]"),
+                "{}",
+                stderr(&out)
+            );
+        }
+        assert_eq!(ws.read(".puzzle/_review/docs.json"), "{");
+    }
+
+    #[test]
+    fn the_directory_is_configurable() {
+        let ws = commented();
+        let file = ws.read(".puzzle/_review/docs.json");
+        ws.write("reviews/docs.json", &file);
+        ws.write(".puzzle/_review/docs.json", "{");
+        let profile = ws.read("config/build-profile.toml");
+        ws.write(
+            "config/build-profile.toml",
+            &format!("{profile}\n[review]\ndir = \"reviews\"\n"),
+        );
+        assert_eq!(ids(&ws.run(&["review", "list", "--json"])).len(), 2);
+    }
+
+    #[test]
+    fn several_targets_need_a_choice() {
+        let ws = two_documents();
+        let out = ws.run(&["review", "--no-open"]);
+        assert_eq!(code(&out), 2);
+        assert!(
+            stderr(&out).contains("review needs --target"),
+            "{}",
+            stderr(&out)
+        );
+        let out = ws.run(&["review", "list", "--no-open"]);
+        assert_eq!(code(&out), 2);
+    }
+}
+
 mod theme {
     use super::*;
 

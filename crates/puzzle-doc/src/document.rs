@@ -208,6 +208,19 @@ pub struct OutlineHeading {
 pub(crate) const PAGE_BREAK: &str = "<!-- puzzle:page-break -->";
 
 pub fn parse(assembled: &Assembled) -> Result<Document, Diagnostics> {
+    parse_with(assembled, false)
+}
+
+/// [`parse`] for the HTML that is reviewed in the browser. The document renders to the same
+/// text, and in [`Format::Html`] the elements say where they come from: `data-src` is
+/// `<file>:<first line>-<last line>`, and `data-model` and `data-model-src` are the id and the
+/// `<file>:<line>` of the design model element that a table row or a diagram shows. Not for
+/// [`Format::Typst`].
+pub fn parse_located(assembled: &Assembled) -> Result<Document, Diagnostics> {
+    parse_with(assembled, true)
+}
+
+fn parse_with(assembled: &Assembled, located: bool) -> Result<Document, Diagnostics> {
     let mut lines: Vec<String> = assembled.text.split('\n').map(String::from).collect();
 
     let front = front_matter::cut(&mut lines);
@@ -231,7 +244,7 @@ pub fn parse(assembled: &Assembled) -> Result<Document, Diagnostics> {
             }
         }
     }
-    let read = match read::read(&text, &assembled.map) {
+    let read = match read::read(&text, &assembled.map, located) {
         Ok(r) => r,
         Err(e) => {
             diags.extend(e);

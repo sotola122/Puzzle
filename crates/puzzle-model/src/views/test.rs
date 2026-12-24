@@ -6,7 +6,7 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::{Cell, ColumnSpec, OneOrMany, View, column, table};
+use super::{Cell, ColumnSpec, OneOrMany, Out, View, column, table};
 use crate::domains::test::{CASE, ITEM, SUITE};
 use crate::model::{Element, Model};
 
@@ -131,7 +131,7 @@ impl View for TestItems {
         crate::schema::view_schema::<ItemsArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: ItemsArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         any_of(model, ITEM, "test items")?;
@@ -194,7 +194,7 @@ impl View for TestCases {
         crate::schema::view_schema::<CasesArgs>(self.name())
     }
 
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: CasesArgs = super::args(args)?;
         super::check_variant(model, args.variant.as_deref())?;
         any_of(model, CASE, "test cases")?;
@@ -253,9 +253,10 @@ impl View for TestCoverage {
     }
 
     /// One row per scope heading: the suite's computed `coverage-rows`.
-    fn render(&self, model: &Model, args: &Value, out: &mut String) -> Result<(), Diagnostics> {
+    fn render(&self, model: &Model, args: &Value, out: &mut Out) -> Result<(), Diagnostics> {
         let args: CoverageArgs = super::args(args)?;
         let suite = super::target(model, &args.suite, SUITE)?;
+        out.about(suite);
         let rows: &[Value] = suite
             .attrs
             .get("coverage-rows")
